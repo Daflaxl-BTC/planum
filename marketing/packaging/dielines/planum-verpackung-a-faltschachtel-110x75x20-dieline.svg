@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="318.0mm" height="206.0mm" viewBox="0 0 3180 2060">
+<title>Planum Verpackung A - Faltschachtel 110 x 75 x 20 mm - Stanzkontur</title>
+<desc>Planum Verpackung - Stanzkontur. Konvention: 10 SVG-Einheiten = 1 mm. Magenta durchgezogen = Stanzkontur (CutContour, Spot-Color, overprint). Blau gestrichelt = Rilllinie/Falz. Tuerkis gepunktet = Perforation.</desc>
+
+<!-- Planum Faltschachtel, Reverse Tuck End. Endmass 110 x 75 x 20 mm. Bogenformat (Stanzblatt) 272,0 x 137,0 mm. Karton: GD2/Chromokarton 350 g/m2 empfohlen. -->
+<rect x="0" y="0" width="3180" height="2060" fill="#ffffff"/>
+<g id="klebeflaechen">
+<polygon points="120,480 240,450 240,1200 120,1170" fill="#B07F45" opacity="0.16" stroke="none"/>
+</g>
+<g id="falzlinien">
+<line x1="240" y1="450" x2="240" y2="1200" fill="none" stroke="#0080FF" stroke-width="1.6" stroke-dasharray="24 12" stroke-linecap="butt"/>
+<line x1="1340" y1="450" x2="1340" y2="1200" fill="none" stroke="#0080FF" stroke-width="1.6" stroke-dasharray="24 12" stroke-linecap="butt"/>
+<line x1="1540" y1="450" x2="1540" y2="1200" fill="none" stroke="#0080FF" stroke-width="1.6" stroke-dasharray="24 12" stroke-linecap="butt"/>
+<line x1="2640" y1="450" x2="2640" y2="1200" fill="none" stroke="#0080FF" stroke-width="1.6" stroke-dasharray="24 12" stroke-linecap="butt"/>
+<line x1="1340" y1="450" x2="2840" y2="450" fill="none" stroke="#0080FF" stroke-width="1.6" stroke-dasharray="24 12" stroke-linecap="butt"/>
+<line x1="1545" y1="260" x2="2635" y2="260" fill="none" stroke="#0080FF" stroke-width="1.6" stroke-dasharray="24 12" stroke-linecap="butt"/>
+<line x1="240" y1="1200" x2="1540" y2="1200" fill="none" stroke="#0080FF" stroke-width="1.6" stroke-dasharray="24 12" stroke-linecap="butt"/>
+<line x1="2640" y1="1200" x2="2840" y2="1200" fill="none" stroke="#0080FF" stroke-width="1.6" stroke-dasharray="24 12" stroke-linecap="butt"/>
+<line x1="245" y1="1390" x2="1335" y2="1390" fill="none" stroke="#0080FF" stroke-width="1.6" stroke-dasharray="24 12" stroke-linecap="butt"/>
+</g>
+<g id="stanzkontur">
+<path d="M 240 450 L 1340 450 L 1355 280 L 1525 280 L 1540 450 L 1545 260 L 1575 260 L 1575 170 A 30 30 0 0 1 1605 140 L 2575 140 A 30 30 0 0 1 2605 170 L 2605 260 L 2635 260 L 2640 450 L 2655 280 L 2825 280 L 2840 450 L 2840 1200 L 2825 1370 L 2655 1370 L 2640 1200 L 1540 1200 L 1525 1370 L 1355 1370 L 1340 1200 L 1335 1390 L 1305 1390 L 1305 1480 A 30 30 0 0 1 1275 1510 L 305 1510 A 30 30 0 0 1 275 1480 L 275 1390 L 245 1390 L 240 1200 L 120 1170 L 120 480 L 240 450 Z" fill="none" stroke="#FF00FF" stroke-width="2" stroke-linejoin="round"/>
+</g>
+<g id="panel-beschriftung">
+<text x="790" y="810" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="34" font-weight="400" letter-spacing="12" fill="#8a8f80" text-anchor="middle" opacity="0.75">RUECKSEITE</text>
+<text x="790" y="860" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle" opacity="0.6">110 x 75 mm</text>
+<text x="1440" y="810" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="34" font-weight="400" letter-spacing="12" fill="#8a8f80" text-anchor="middle" opacity="0.75">SEITE</text>
+<text x="1440" y="860" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle" opacity="0.6">20 x 75 mm</text>
+<text x="2090" y="810" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="34" font-weight="400" letter-spacing="12" fill="#8a8f80" text-anchor="middle" opacity="0.75">VORDERSEITE</text>
+<text x="2090" y="860" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle" opacity="0.6">110 x 75 mm</text>
+<text x="2740" y="810" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="34" font-weight="400" letter-spacing="12" fill="#8a8f80" text-anchor="middle" opacity="0.75">SEITE</text>
+<text x="2740" y="860" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle" opacity="0.6">20 x 75 mm</text>
+<text x="2090" y="380" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle" opacity="0.6">STECKKLAPPE 19 mm</text>
+<text x="2090" y="215" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle" opacity="0.6">EINSTECKLASCHE 12 mm</text>
+<text x="790" y="1330" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle" opacity="0.6">STECKKLAPPE 19 mm</text>
+<text x="790" y="1465" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle" opacity="0.6">EINSTECKLASCHE 12 mm</text>
+<g transform="translate(185,825) rotate(-90)"><text x="0" y="0" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle" opacity="0.7">KLEBELASCHE 12 mm</text></g>
+<g transform="translate(1450,365) rotate(-90)"><text x="0" y="0" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="23" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle" opacity="0.6">STAUB 17</text></g>
+<g transform="translate(1450,1285) rotate(-90)"><text x="0" y="0" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="23" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle" opacity="0.6">STAUB 17</text></g>
+<g transform="translate(2750,365) rotate(-90)"><text x="0" y="0" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="23" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle" opacity="0.6">STAUB 17</text></g>
+<g transform="translate(2750,1285) rotate(-90)"><text x="0" y="0" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="23" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle" opacity="0.6">STAUB 17</text></g>
+</g>
+<g id="bemassung">
+<line x1="240" y1="1600" x2="2840" y2="1600" fill="none" stroke="#8a8f80" stroke-width="0.8"/>
+<line x1="240" y1="1586" x2="240" y2="1614" fill="none" stroke="#8a8f80" stroke-width="0.8"/>
+<line x1="2840" y1="1586" x2="2840" y2="1614" fill="none" stroke="#8a8f80" stroke-width="0.8"/>
+<text x="1540" y="1640" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle">Umfang 260,0 mm = 2 x (110 + 20)</text>
+<line x1="120" y1="1680" x2="2840" y2="1680" fill="none" stroke="#8a8f80" stroke-width="0.8"/>
+<line x1="120" y1="1666" x2="120" y2="1694" fill="none" stroke="#8a8f80" stroke-width="0.8"/>
+<line x1="2840" y1="1666" x2="2840" y2="1694" fill="none" stroke="#8a8f80" stroke-width="0.8"/>
+<text x="1480" y="1720" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle">Stanzblatt gesamt 272,0 mm</text>
+<line x1="2920" y1="450" x2="2920" y2="1200" fill="none" stroke="#8a8f80" stroke-width="0.8"/>
+<line x1="2906" y1="450" x2="2934" y2="450" fill="none" stroke="#8a8f80" stroke-width="0.8"/>
+<line x1="2906" y1="1200" x2="2934" y2="1200" fill="none" stroke="#8a8f80" stroke-width="0.8"/>
+<g transform="translate(2904,825) rotate(-90)"><text x="0" y="0" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle">Hoehe 75,0 mm</text></g>
+<line x1="3000" y1="140" x2="3000" y2="1510" fill="none" stroke="#8a8f80" stroke-width="0.8"/>
+<line x1="2986" y1="140" x2="3014" y2="140" fill="none" stroke="#8a8f80" stroke-width="0.8"/>
+<line x1="2986" y1="1510" x2="3014" y2="1510" fill="none" stroke="#8a8f80" stroke-width="0.8"/>
+<g transform="translate(2984,825) rotate(-90)"><text x="0" y="0" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle">Stanzblatt gesamt 137,0 mm</text></g>
+</g>
+<g id="legende">
+<line x1="120" y1="1860" x2="260" y2="1860" fill="none" stroke="#FF00FF" stroke-width="2" stroke-dasharray="none"/>
+<text x="290" y="1870" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="start">Stanzkontur / CutContour (Spot-Color, overprint)</text>
+<line x1="120" y1="1910" x2="260" y2="1910" fill="none" stroke="#0080FF" stroke-width="2" stroke-dasharray="24 12"/>
+<text x="290" y="1920" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="start">Rill-/Falzlinie (nicht schneiden)</text>
+<line x1="120" y1="1960" x2="260" y2="1960" fill="none" stroke="#00A0A0" stroke-width="2" stroke-dasharray="6 10"/>
+<text x="290" y="1970" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="start">Perforation / Aufreisslinie</text>
+</g>
+<text x="120" y="80" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="40" font-weight="700" letter-spacing="10" fill="#2e512e" text-anchor="start">PLANUM - VERPACKUNG A - FALTSCHACHTEL (REVERSE TUCK END)</text>
+<text x="120" y="1780" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="30" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="start">Endmass 110 x 75 x 20 mm - Stanzblatt 272,0 x 137,0 mm - Massstab 1:1 (10 SVG-Einheiten = 1 mm)</text>
+</svg>

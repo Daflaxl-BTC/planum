@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="276.0mm" height="268.0mm" viewBox="0 0 2760 2680">
+<title>Planum Verpackung B - Hangtag-Karte 112 x 185 mm - Stanzkontur</title>
+<desc>Planum Verpackung - Stanzkontur. Konvention: 10 SVG-Einheiten = 1 mm. Magenta durchgezogen = Stanzkontur (CutContour, Spot-Color, overprint). Blau gestrichelt = Rilllinie/Falz. Tuerkis gepunktet = Perforation.</desc>
+
+<!-- Planum Hangtag, gefalzt. Geschlossen 105 x 185 mm, Stanzblatt 210 x 185 mm. Karton 300-350 g/m2, Falz mittig. Euroloch nach Euro-Slot-Norm (5,08 / 6,35 / 12,7 mm) in beiden Panels deckungsgleich. Sichtfenster optional mit 0,2 mm PET-Folie hinterklebt. -->
+<rect x="0" y="0" width="2760" height="2680" fill="#ffffff"/>
+<g id="klebeflaechen">
+<rect x="160" y="440" width="1080" height="100" fill="#B07F45" opacity="0.16" stroke="none"/>
+<rect x="160" y="1870" width="1080" height="100" fill="#B07F45" opacity="0.16" stroke="none"/>
+<rect x="160" y="440" width="120" height="1430" fill="#B07F45" opacity="0.16" stroke="none"/>
+</g>
+<g id="stanzkontur">
+<path d="M 1260 160 L 180 160 L 180 160 A 40 40 0 0 1 140 200 L 140 1970 A 40 40 0 0 1 180 2010 L 2340 2010 L 2340 2010 A 40 40 0 0 1 2380 1970 L 2380 200 A 40 40 0 0 1 2340 160 Z" fill="none" stroke="#FF00FF" stroke-width="2" stroke-linejoin="round"/>
+<g id="euroloch">
+<path d="M 674.6 296.2 L 674.6 245.4 A 25.4 25.4 0 0 1 725.4 245.4 L 725.4 296.2 A 31.75 31.75 0 1 1 674.6 296.2 Z" fill="none" stroke="#FF00FF" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 1794.6 296.2 L 1794.6 245.4 A 25.4 25.4 0 0 1 1845.4 245.4 L 1845.4 296.2 A 31.75 31.75 0 1 1 1794.6 296.2 Z" fill="none" stroke="#FF00FF" stroke-width="2" stroke-linejoin="round"/>
+</g>
+<g id="sichtfenster">
+<rect x="1380" y="780" width="920" height="620" rx="30" fill="none" stroke="#FF00FF" stroke-width="2"/>
+</g>
+</g>
+<g id="falzlinien">
+<line x1="1260" y1="160" x2="1260" y2="2010" fill="none" stroke="#0080FF" stroke-width="1.6" stroke-dasharray="24 12" stroke-linecap="butt"/>
+</g>
+<g id="panel-beschriftung">
+<text x="700" y="1560" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="36" font-weight="400" letter-spacing="12" fill="#8a8f80" text-anchor="middle" opacity="0.75">RUECKPANEL</text>
+<text x="700" y="1620" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="27" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle" opacity="0.6">112 x 185 mm - bedruckt (Pflichtangaben)</text>
+<text x="1820" y="400" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="30" font-weight="400" letter-spacing="6" fill="#8a8f80" text-anchor="middle" opacity="0.7">FRONTPANEL 112 x 185 mm</text>
+<text x="1820" y="1090" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="34" font-weight="400" letter-spacing="12" fill="#8a8f80" text-anchor="middle" opacity="0.7">SICHTFENSTER</text>
+<text x="1820" y="1150" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="27" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle" opacity="0.6">92 x 62 mm, r = 3 mm</text>
+<text x="1820" y="1210" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle" opacity="0.5">optional mit PET-Folie 0,2 mm hinterklebt</text>
+<text x="340" y="400" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="25" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="start" opacity="0.7">KLEBESTREIFEN 10 / 12 mm, 3-seitig</text>
+<g id="traegerkarten-position">
+<rect x="280" y="860" width="950" height="450" fill="none" stroke="#8a8f80" stroke-width="0.8" stroke-dasharray="10 6"/>
+<rect x="288" y="868" width="950" height="450" fill="none" stroke="#8a8f80" stroke-width="0.8" stroke-dasharray="10 6"/>
+<rect x="296" y="876" width="950" height="450" fill="none" stroke="#8a8f80" stroke-width="0.8" stroke-dasharray="10 6"/>
+<text x="750" y="820" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="25" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle" opacity="0.8">Traegerkarten 95 x 45 mm (10 Stueck, gestapelt)</text>
+</g>
+</g>
+<g id="bemassung">
+<line x1="140" y1="2110" x2="1260" y2="2110" fill="none" stroke="#8a8f80" stroke-width="0.8"/>
+<line x1="140" y1="2096" x2="140" y2="2124" fill="none" stroke="#8a8f80" stroke-width="0.8"/>
+<line x1="1260" y1="2096" x2="1260" y2="2124" fill="none" stroke="#8a8f80" stroke-width="0.8"/>
+<text x="700" y="2150" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle">112,0 mm</text>
+<line x1="1260" y1="2110" x2="2380" y2="2110" fill="none" stroke="#8a8f80" stroke-width="0.8"/>
+<line x1="1260" y1="2096" x2="1260" y2="2124" fill="none" stroke="#8a8f80" stroke-width="0.8"/>
+<line x1="2380" y1="2096" x2="2380" y2="2124" fill="none" stroke="#8a8f80" stroke-width="0.8"/>
+<text x="1820" y="2150" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle">112,0 mm</text>
+<line x1="140" y1="2210" x2="2380" y2="2210" fill="none" stroke="#8a8f80" stroke-width="0.8"/>
+<line x1="140" y1="2196" x2="140" y2="2224" fill="none" stroke="#8a8f80" stroke-width="0.8"/>
+<line x1="2380" y1="2196" x2="2380" y2="2224" fill="none" stroke="#8a8f80" stroke-width="0.8"/>
+<text x="1260" y="2250" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle">Stanzblatt 224,0 mm</text>
+<line x1="2480" y1="160" x2="2480" y2="2010" fill="none" stroke="#8a8f80" stroke-width="0.8"/>
+<line x1="2466" y1="160" x2="2494" y2="160" fill="none" stroke="#8a8f80" stroke-width="0.8"/>
+<line x1="2466" y1="2010" x2="2494" y2="2010" fill="none" stroke="#8a8f80" stroke-width="0.8"/>
+<g transform="translate(2464,1085) rotate(-90)"><text x="0" y="0" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle">185,0 mm</text></g>
+<line x1="1380" y1="720" x2="2300" y2="720" fill="none" stroke="#8a8f80" stroke-width="0.8"/>
+<line x1="1380" y1="706" x2="1380" y2="734" fill="none" stroke="#8a8f80" stroke-width="0.8"/>
+<line x1="2300" y1="706" x2="2300" y2="734" fill="none" stroke="#8a8f80" stroke-width="0.8"/>
+<text x="1840" y="704" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle">92,0 mm</text>
+<text x="1320" y="500" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="start" opacity="0.8">Euroloch: Schlitz 5,08 / Bohrung 6,35 / Hoehe 12,7 mm, 6 mm vom Kopf</text>
+</g>
+<g id="legende">
+<line x1="140" y1="2460" x2="280" y2="2460" fill="none" stroke="#FF00FF" stroke-width="2" stroke-dasharray="none"/>
+<text x="310" y="2470" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="start">Stanzkontur / CutContour (Spot-Color, overprint)</text>
+<line x1="140" y1="2510" x2="280" y2="2510" fill="none" stroke="#0080FF" stroke-width="2" stroke-dasharray="24 12"/>
+<text x="310" y="2520" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="start">Rill-/Falzlinie (nicht schneiden)</text>
+<line x1="140" y1="2560" x2="280" y2="2560" fill="none" stroke="#00A0A0" stroke-width="2" stroke-dasharray="6 10"/>
+<text x="310" y="2570" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="start">Perforation / Aufreisslinie</text>
+</g>
+<text x="140" y="80" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="40" font-weight="700" letter-spacing="10" fill="#2e512e" text-anchor="start">PLANUM - VERPACKUNG B - HANGTAG-KARTE MIT SICHTFENSTER</text>
+<text x="140" y="2380" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="30" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="start">Geschlossen 112 x 185 mm - Stanzblatt 224,0 x 185,0 mm - Massstab 1:1 (10 SVG-Einheiten = 1 mm)</text>
+</svg>

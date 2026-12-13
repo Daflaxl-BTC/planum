@@ -11,6 +11,11 @@ export default function Settings() {
   const [activating, setActivating] = useState(false)
   const [activateMsg, setActivateMsg] = useState(null)
   const [activateErr, setActivateErr] = useState(null)
+  const [delStep, setDelStep] = useState('idle') // idle | intro | code
+  const [delCode, setDelCode] = useState('')
+  const [delBusy, setDelBusy] = useState(false)
+  const [delErr, setDelErr] = useState(null)
+  const [delInfo, setDelInfo] = useState(null)
 
   useEffect(() => {
     if (!user) return
@@ -60,6 +65,44 @@ export default function Settings() {
     } finally {
       setActivating(false)
     }
+  }
+
+  async function requestDeletionCode() {
+    if (delBusy || !user?.email) return
+    setDelBusy(true)
+    setDelErr(null)
+    setDelInfo(null)
+    const { error } = await supabase.auth.signInWithOtp({
+      email: user.email,
+      options: { shouldCreateUser: false },
+    })
+    setDelBusy(false)
+    if (error) {
+      setDelErr(error.message || 'Code konnte nicht gesendet werden.')
+      return
+    }
+    setDelStep('code')
+    setDelInfo(`Wir haben einen 6-stelligen Bestätigungscode an ${user.email} geschickt.`)
+  }
+
+  async function confirmDeletion() {
+    if (delBusy) return
+    if (!/^\d{6}$/.test(delCode.trim())) {
+      setDelErr('Bitte den 6-stelligen Code aus der E-Mail eingeben.')
+      return
+    }
+    setDelBusy(true)
+    setDelErr(null)
+    const { data, error } = await supabase.functions.invoke('delete-account', {
+      body: { token: delCode.trim() },
+    })
+    if (error || !data?.ok) {
+      setDelBusy(false)
+      setDelErr('Code ungültig oder abgelaufen. Bitte neuen Code anfordern.')
+      return
+    }
+    // Konto ist gelöscht — lokale Session beenden, AuthContext leitet aus.
+    await signOut()
   }
 
   return (
@@ -134,6 +177,87 @@ export default function Settings() {
           <LogoutIcon className="w-4 h-4" />
           Abmelden
         </button>
+
+        <div className="card p-5 border-red-100 mt-2">
+          <p className="font-medium text-red-700">Konto löschen</p>
+          <p className="text-xs text-sage-500 mt-0.5">
+            Löscht dauerhaft dein Profil und deine persönlichen Daten. Geteilte Haushalte und
+            die darin registrierten Pflanzen bleiben für die übrigen Mitglieder erhalten.
+          </p>
+
+          {delStep === 'idle' && (
+            <button
+              onClick={() => { setDelStep('intro'); setDelErr(null); setDelInfo(null) }}
+              className="mt-4 w-full py-3 rounded-full border border-red-200 text-red-600 font-medium hover:bg-red-50 transition-colors"
+            >
+              Konto löschen
+            </button>
+          )}
+
+          {delStep === 'intro' && (
+            <div className="mt-4 space-y-3">
+              <p className="text-sm text-sage-700">
+                Zur Sicherheit bestätigen wir die Löschung per E-Mail. Wir senden dir einen Code an
+                <span className="font-medium text-sage-900"> {user?.email}</span>.
+              </p>
+              {delErr && (
+                <p className="text-sm text-red-600 bg-red-50 border border-red-100 rounded-xl px-4 py-3">{delErr}</p>
+              )}
+              <div className="flex gap-2">
+                <button
+                  onClick={() => { setDelStep('idle'); setDelErr(null) }}
+                  className="flex-1 py-3 rounded-full border border-sage-200 text-sage-700 font-medium hover:bg-sage-50 transition-colors"
+                >
+                  Abbrechen
+                </button>
+                <button
+                  onClick={requestDeletionCode}
+                  disabled={delBusy}
+                  className="flex-1 py-3 rounded-full bg-red-600 text-white font-medium hover:bg-red-700 transition-colors disabled:opacity-50"
+                >
+                  {delBusy ? 'Sende…' : 'Code senden'}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {delStep === 'code' && (
+            <div className="mt-4 space-y-3">
+              {delInfo && (
+                <p className="text-sm text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-xl px-4 py-3">{delInfo}</p>
+              )}
+              <input
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                value={delCode}
+                onChange={(e) => setDelCode(e.target.value.replace(/\D/g, ''))}
+                placeholder="6-stelliger Code"
+                className="input font-mono tracking-[0.4em] text-center"
+                disabled={delBusy}
+              />
+              {delErr && (
+                <p className="text-sm text-red-600 bg-red-50 border border-red-100 rounded-xl px-4 py-3">{delErr}</p>
+              )}
+              <div className="flex gap-2">
+                <button
+                  onClick={() => { setDelStep('idle'); setDelCode(''); setDelErr(null); setDelInfo(null) }}
+                  className="flex-1 py-3 rounded-full border border-sage-200 text-sage-700 font-medium hover:bg-sage-50 transition-colors"
+                >
+                  Abbrechen
+                </button>
+                <button
+                  onClick={confirmDeletion}
+                  disabled={delBusy || delCode.length !== 6}
+                  className="flex-1 py-3 rounded-full bg-red-600 text-white font-medium hover:bg-red-700 transition-colors disabled:opacity-50"
+                >
+                  {delBusy ? 'Lösche…' : 'Endgültig löschen'}
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   )

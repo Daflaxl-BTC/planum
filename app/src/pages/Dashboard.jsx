@@ -85,7 +85,7 @@ export default function Dashboard() {
       {/* FAB */}
       <Link
         to="/plant/new"
-        className="fixed bottom-24 right-6 w-14 h-14 rounded-full bg-moss-600 text-white shadow-lg shadow-moss-600/30 flex items-center justify-center hover:bg-moss-700 transition-colors z-30"
+        className="fixed bottom-[calc(6rem+env(safe-area-inset-bottom))] right-6 w-14 h-14 rounded-full bg-moss-600 text-white shadow-lg shadow-moss-600/30 flex items-center justify-center hover:bg-moss-700 transition-colors z-30"
         aria-label="Pflanze hinzufügen"
       >
         <PlusIcon className="w-6 h-6" />
