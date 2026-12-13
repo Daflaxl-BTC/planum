@@ -22,14 +22,14 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
-            <!-- App Links: Chip-URL öffnet direkt die App (Verifikation über /.well-known/assetlinks.json) -->
+            <!-- App Links: Chip-URL öffnet direkt die App (Verifikation über /.well-known/assetlinks.json).
+                 Nur www: Apex leitet per 307 um, die Android-Verifikation folgt keinen Redirects. -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" />
                 <data android:host="www.planumplants.de" />
-                <data android:host="planumplants.de" />
                 <data android:pathPrefix="/p/" />
                 <data android:pathPrefix="/app/p/" />
                 <data android:pathPrefix="/app/qr/" />

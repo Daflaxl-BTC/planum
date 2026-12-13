@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "de.planumplants.app",
+      "sha256_cert_fingerprints": [
+        "BA:27:64:77:E5:8A:4E:3E:02:08:DD:46:6B:CB:85:6C:FA:8B:11:83:CD:1E:99:30:31:26:6C:C9:62:7A:12:DD"
+      ]
+    }
+  }
+]
