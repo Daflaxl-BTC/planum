@@ -74,6 +74,12 @@ nicht vorher.**
 
 ## 3. Die drei Blocker vor dem ersten Encoding
 
+> **Stand 13.12.2026: alle drei im Code geschlossen** (Branch `claude/awesome-perlman-1a6af7`, noch
+> nicht deployt). Route `/p/:slotUuid` öffentlich, `/qr/` Alias; Vercel **Redirect** (307)
+> `/p/:path*` → `/app/p/:path*` statt Rewrite, weil der Router-Basename `/app/` sonst nicht matcht;
+> Query bleibt erhalten. Gieß-Tap über RPC `log_care_via_slot` (Mitglied, Vertretungsfenster oder
+> `needs_join`), Undo 10 s über `undo_care_log`. Live verifiziert erst nach Deploy + Testcharge.
+
 ### Blocker 1 — Die Route `/p/:uuid` existiert nicht
 
 `app/src/App.jsx` kennt `qr/:slotUuid` (`ScanResolver`). Die Chips tragen `/p/{uuid}`. Ein Tap liefe
@@ -149,9 +155,10 @@ müsste. Genau das ist der Grund, warum der Token-Ansatz nicht nur unmöglich, s
 | # | Schritt | Blockiert |
 |---|---|---|
 | 1 | Domain final: `www.planumplants.de` (Inhaberschaft + DNS verifiziert) | alles |
-| 2 | Rewrite `/p/:path*` in `vercel.json` | Testcharge |
-| 3 | Route `/p/:slotUuid` + Login-Rücksprung in der App | Testcharge |
-| 4 | `?action=giessen` mit serverseitiger Prüfung und Undo | Testcharge |
+| 2 | Redirect `/p/:path*` → `/app/p/:path*` in `vercel.json` ✅ Code | Testcharge |
+| 3 | Route `/p/:slotUuid` + Login-Rücksprung in der App ✅ Code | Testcharge |
+| 4 | `?action=giessen` mit serverseitiger Prüfung und Undo ✅ Code | Testcharge |
+| 4b | Deploy (Migrationen 12–15, Functions, Vercel) + AASA/assetlinks live | Testcharge |
 | 5 | Testcharge selbst codieren, Abnahme nach `nfc-produktionsplan.md` §3 | Musterbestellung |
 | 6 | Encoding-CSV an Hersteller, Lock-Bit | Pilot |
 

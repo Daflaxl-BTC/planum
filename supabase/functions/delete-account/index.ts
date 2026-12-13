@@ -17,8 +17,10 @@
 //      Bestaetigung nicht clientseitig umgangen werden.
 //   3. reassign_before_account_deletion haengt geteilte Pflanzen/Logs auf ein
 //      verbleibendes Haushaltsmitglied um (Haushalt bleibt erhalten).
-//   4. admin.deleteUser loescht den Auth-User; Cascades raeumen den Rest
-//      (profiles, Mitgliedschaften, solo-Pflanzen).
+//   4. purge_solo_households loescht Haushalte, in denen der Nutzer allein war
+//      (Pflanzen, Logs, Fotos, Chats kaskadieren; Sticker-Pakete werden frei).
+//   5. admin.deleteUser loescht den Auth-User; Cascades raeumen den Rest.
+//   6. Storage-Ordner {household_id}/ der geloeschten Haushalte werden geleert.
 //
 // service-role wird ausschliesslich serverseitig verwendet, nie dem Client
 // exponiert.
@@ -109,11 +111,56 @@ Deno.serve(async (req) => {
     return jsonResponse({ error: "deletion failed" }, 500);
   }
 
-  const { error: delErr } = await adminClient.auth.admin.deleteUser(userId);
-  if (delErr) {
-    console.error("delete-account deleteUser failed", delErr);
+  // Haushalte ohne weitere Mitglieder löschen (Pflanzen, Logs, Fotos, Chats kaskadieren).
+  const { data: purged, error: purgeErr } = await adminClient.rpc("purge_solo_households", { p_uid: userId });
+  if (purgeErr) {
+    console.error("delete-account purge failed", purgeErr.message);
     return jsonResponse({ error: "deletion failed" }, 500);
   }
 
-  return jsonResponse({ ok: true });
+  const { error: delErr } = await adminClient.auth.admin.deleteUser(userId);
+  if (delErr) {
+    console.error("delete-account deleteUser failed", delErr.message);
+    return jsonResponse({ error: "deletion failed" }, 500);
+  }
+
+  // Storage: Ordner {household_id}/ der gelöschten Haushalte leeren. Fehler hier
+  // brechen die Löschung nicht ab (Konto ist schon weg), werden aber geloggt.
+  const householdIds = ((purged ?? []) as string[]).filter(Boolean);
+  let removed = 0;
+  for (const hid of householdIds) {
+    try {
+      removed += await removeFolder(adminClient, "plants", hid);
+    } catch (e) {
+      console.error("delete-account storage cleanup", hid, e instanceof Error ? e.message : String(e));
+    }
+  }
+
+  return jsonResponse({ ok: true, households_removed: householdIds.length, files_removed: removed });
 });
+
+// Löscht alle Dateien unter prefix/ rekursiv (Storage kennt keine echten Ordner).
+// deno-lint-ignore no-explicit-any
+async function removeFolder(admin: any, bucket: string, prefix: string): Promise<number> {
+  const files: string[] = [];
+  const queue = [prefix];
+  while (queue.length) {
+    const dir = queue.shift()!;
+    for (let offset = 0; ; offset += 100) {
+      const { data, error } = await admin.storage.from(bucket).list(dir, { limit: 100, offset });
+      if (error) throw error;
+      if (!data?.length) break;
+      for (const item of data as { name: string; id: string | null }[]) {
+        const path = `${dir}/${item.name}`;
+        if (item.id === null) queue.push(path); // Unterordner
+        else files.push(path);
+      }
+      if (data.length < 100) break;
+    }
+  }
+  for (let i = 0; i < files.length; i += 100) {
+    const { error } = await admin.storage.from(bucket).remove(files.slice(i, i + 100));
+    if (error) throw error;
+  }
+  return files.length;
+}

@@ -25,3 +25,6 @@ supabase/.temp/
 
 # Render-Prüfartefakte der Verpackungsrunde
 marketing/packaging/.proof/
+
+# Encoding-Generator: Aktivierungscodes und Seed mit Codes nie ins Repo
+scripts/output/**/*-intern-*

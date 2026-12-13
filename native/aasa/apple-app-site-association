@@ -4,8 +4,9 @@
       {
         "appIDs": ["L52X6JA945.de.planumplants.app"],
         "components": [
-          { "/": "/nfc/*", "comment": "Signierter NFC-Token — Redemption/Slot-Zuordnung" },
-          { "/": "/p/*", "comment": "Oeffentliche Pflanzenseite (ohne Token)" }
+          { "/": "/p/*", "comment": "Chip-URL Profil- und Gieß-Sticker (/p/{slot_uuid}, ?action=giessen)" },
+          { "/": "/app/p/*", "comment": "Kanonische App-Route nach Redirect" },
+          { "/": "/app/qr/*", "comment": "Alias für gedruckte Mai-Seeds" }
         ]
       }
     ]

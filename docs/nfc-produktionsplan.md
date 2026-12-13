@@ -1,6 +1,6 @@
 # Planum — NFC-Produktionsplan (Testcharge → Masse)
 
-**Stand:** 05.09.2026 · **Grundlage:** `docs/nfc-architektur.md`, `docs/print-specs-nfc-stickers.md`
+**Stand:** 13.12.2026 (Generator, Abnahme erweitert; Erstfassung 05.09.2026) · **Grundlage:** `docs/nfc-architektur.md`, `docs/print-specs-nfc-stickers.md`
 **Entscheid Felix (05.09.2026):** Testcharge selbst codieren, Masse beim Hersteller.
 
 ---
@@ -57,33 +57,25 @@ getrennt an den Papierproofs.
 
 ### 2.2 UUIDs erzeugen
 
-Der bestehende Generator liegt auf dem alten Größenmodell (25/30/40 mm) statt auf dem Paar-System und
-muss angepasst werden. Bis dahin genügt für die Testcharge:
+`scripts/generate-encoding-csv.mjs` erzeugt Paare (Profil + Gießen, gleiche `slot_uuid`), bündelt je
+10 Paare zu einem Paket mit Aktivierungscode und prüft das NTAG213-Budget (Gieß-URL 76 von 144 Byte).
 
 ```bash
-cd /Users/daflaxl/Gewerbe/Developer/planum
-node -e '
-const { randomUUID } = require("node:crypto");
-const base = "https://www.planumplants.de/p/";
-const rows = [["position","pair_id","sticker_type","plant_uuid","nfc_url_ndef_uri"]];
-for (let i = 1; i <= 25; i++) {
-  const u = randomUUID();
-  const p = "test-" + String(i).padStart(2, "0");
-  rows.push([2*i-1, p, "profil",  u, base + u]);
-  rows.push([2*i,   p, "giessen", u, base + u + "?action=giessen"]);
-}
-require("node:fs").writeFileSync(
-  "docs/sticker-variants-e/testcharge-encoding.csv",
-  rows.map(r => r.join(",")).join("\n") + "\n"
-);
-console.log("25 Paare = 50 Sticker geschrieben.");
-'
+node scripts/generate-encoding-csv.mjs --test          # 25 Paare = 50 Sticker, Lock-Bit "no"
+node scripts/generate-encoding-csv.mjs --packages 130  # Pilot 1.300 Paare = 2.600 Sticker
 ```
 
-Danach müssen diese Slots in Supabase existieren, sonst antwortet `lookup_plant_uuid` mit „unbekannt".
-Lege dazu ein Testpaket über `supabase/seed/test_package.sql` an und trage die 25 UUIDs als
-`qr_slots.uuid` ein. **Die CSV gehört ins Repo und zusätzlich verschlüsselt gesichert** — verlorene
-UUIDs machen aus Stickern Plastikscheiben.
+Ausgabe unter `scripts/output/<batch>/`:
+
+| Datei | Inhalt | Wohin |
+|---|---|---|
+| `…-hersteller.csv` | Encoding-Spalten nach §3.1 | Hersteller bzw. NFC Tools |
+| `…-master.csv` | Paket ↔ Paar ↔ UUID, ohne Codes | Repo + verschlüsseltes Backup |
+| `…-intern-codes.csv` | Aktivierungscode je Paket | **nur** Passwortmanager (gitignored) |
+| `…-intern-seed.sql` | legt `qr_packages` + `qr_slots` an | Supabase SQL Editor, **vor** dem Encoding (gitignored) |
+
+Ohne Seed antwortet `lookup_plant_uuid` für die Chips mit „unbekannt“. Der Seed ist idempotent.
+Die Testcharge vom 13.12.2026 liegt bereits unter `scripts/output/planum-testcharge-202612131359/`.
 
 ### 2.3 Schreiben
 
@@ -99,24 +91,34 @@ Zeitbedarf realistisch: 30–45 Minuten für 50 Stück.
 
 ### 2.4 Abnahmeprotokoll Testcharge
 
-Erst wenn **alle** Punkte bestanden sind, geht eine Encoding-CSV an einen Hersteller.
+Erst wenn **alle** Punkte bestanden sind, geht eine Encoding-CSV an einen Hersteller. Protokoll je
+Punkt: Datum, Gerät (Modell + OS), Sticker-Nr., Ergebnis, bei Fehler Screenshot.
 
 | # | Prüfung | Bestanden, wenn |
 |---|---|---|
-| 1 | Tap mit iPhone, App **nicht** installiert | Safari öffnet `…/p/{uuid}`, App lädt, kein 404 |
-| 2 | Tap mit Android | dito in Chrome |
-| 3 | Tap ohne Login | Login-Seite, danach Rücksprung auf **denselben** Slot |
+| 1 | Tap mit iPhone, App **nicht** installiert | Safari öffnet `…/p/{uuid}` → 307 auf `/app/p/{uuid}`, App lädt, kein 404 |
+| 2 | Tap mit Android, App nicht installiert | dito in Chrome |
+| 3 | Tap ohne Login | Login-Seite, danach Rücksprung auf **denselben** Slot inkl. `?action=giessen` |
 | 4 | Tap mit fremdem Konto | `needs_join`, **keine** Pflanzendaten sichtbar |
 | 5 | Paket nicht aktiviert | Code-Eingabe erscheint |
-| 6 | Profil-Tap, Slot frei | `/plant/new?slot=…` |
+| 6 | Profil-Tap, Slot frei | Registrierung mit vorbelegtem Slot |
 | 7 | Profil-Tap, Slot belegt | Pflanzendetail |
-| 8 | Gieß-Tap, eigener Haushalt | Log geschrieben, Ton, **Undo funktioniert** |
-| 9 | Gieß-Tap, fremdes Konto | **kein** Log geschrieben |
-| 10 | Zweiter Tap desselben Stickers | funktioniert identisch (Regressionstest gegen die alte Token-Idee) |
-| 11 | Tap durch Topfwand / auf Terracotta | Lesbar, ggf. Abstand notieren |
-| 12 | Fremdes Telefon, fremder Mensch, keine Erklärung | versteht in unter 30 Sekunden, was zu tun ist |
+| 8 | Gieß-Tap, eigener Haushalt | Log geschrieben, Wassertropfen-Quittung, **Undo funktioniert** |
+| 9 | Gieß-Tap, fremdes Konto, keine Vertretung | **kein** Log geschrieben |
+| 10 | Gieß-Tap ohne Konto **im** Vertretungsfenster | Gast-Seite, Name/Tätigkeit optional, Log mit Quelle „Vertretung“, Besitzer sieht es live |
+| 11 | Gieß-Tap ohne Konto **außerhalb** des Fensters | kein Log, Hinweis statt Formular |
+| 12 | Zwei Gast-Taps desselben Stickers innerhalb 30 min | zweiter wird abgewiesen (Rate-Limit) |
+| 13 | iPhone **mit** installierter App (TestFlight) | Tap öffnet direkt die App auf der Pflanze (Universal Link) |
+| 14 | Android mit installierter App | dito über App Link (`assetlinks.json` verifiziert) |
+| 15 | Zweiter Tap desselben Stickers | funktioniert identisch (Regressionstest gegen die alte Token-Idee) |
+| 16 | Tap durch Topfwand / auf Terracotta / am Bambus-Stecker | lesbar, Abstand notieren |
+| 17 | Fremdes Telefon, fremder Mensch, keine Erklärung | versteht in unter 30 Sekunden, was zu tun ist |
 
-Punkt 12 ist der wertvollste und der, den man am liebsten überspringt.
+Punkt 17 ist der wertvollste und der, den man am liebsten überspringt. Punkte 13/14 setzen voraus,
+dass AASA und `assetlinks.json` live ausgeliefert werden.
+
+**Bambus-/Holzstecker (Variante in Prüfung):** gleiches URL-Schema, gleiche CSV. Nur die Spalten
+`die_cut_shape`/`size` ändern sich; Punkt 16 mit dem Stecker in feuchter Erde wiederholen.
 
 ---
 

@@ -1,9 +1,14 @@
 import { useState } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
+import { Capacitor } from '@capacitor/core'
 import { supabase } from '../lib/supabase.js'
 import { useAuth } from '../contexts/AuthContext.jsx'
 import { signInWithApple } from '../lib/appleAuth.js'
 import { LeafIcon } from '../components/Icons.jsx'
+
+// Apple-Login läuft nur im Web (Supabase OAuth-Redirect); nativ fehlt das
+// Plugin noch, deshalb dort ausblenden statt einen toten Knopf zu zeigen.
+const SHOW_APPLE = !Capacitor.isNativePlatform()
 
 export default function Login() {
   const { session, loading } = useAuth()
@@ -179,18 +184,22 @@ export default function Login() {
           </button>
         </form>
 
-        <div className="flex items-center gap-3 my-6">
-          <div className="h-px bg-sage-200 flex-1" />
-          <span className="text-xs text-sage-400">oder</span>
-          <div className="h-px bg-sage-200 flex-1" />
-        </div>
+        {SHOW_APPLE && (
+          <>
+            <div className="flex items-center gap-3 my-6">
+              <div className="h-px bg-sage-200 flex-1" />
+              <span className="text-xs text-sage-400">oder</span>
+              <div className="h-px bg-sage-200 flex-1" />
+            </div>
 
-        <button onClick={handleApple} className="btn-ghost w-full flex items-center justify-center gap-2 border border-sage-200">
-          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M16.365 1.43c0 1.14-.42 2.2-1.14 3-.79.9-2.08 1.6-3.2 1.5-.14-1.1.42-2.28 1.1-3 .77-.83 2.1-1.44 3.24-1.5zM20.7 17.2c-.58 1.34-.86 1.93-1.6 3.12-1.05 1.66-2.53 3.72-4.36 3.74-1.63.02-2.05-1.06-4.26-1.05-2.2.01-2.67 1.07-4.3 1.05-1.83-.02-3.23-1.88-4.28-3.53C-.02 17.5-.34 12.8 1.5 10.35c1-1.35 2.55-2.14 4-2.14 1.5 0 2.44.82 3.68.82 1.2 0 1.93-.82 3.66-.82 1.32 0 2.72.72 3.72 1.96-3.27 1.79-2.74 6.46.14 7.03z" />
-          </svg>
-          Mit Apple anmelden
-        </button>
+            <button onClick={handleApple} className="btn-ghost w-full flex items-center justify-center gap-2 border border-sage-200">
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M16.365 1.43c0 1.14-.42 2.2-1.14 3-.79.9-2.08 1.6-3.2 1.5-.14-1.1.42-2.28 1.1-3 .77-.83 2.1-1.44 3.24-1.5zM20.7 17.2c-.58 1.34-.86 1.93-1.6 3.12-1.05 1.66-2.53 3.72-4.36 3.74-1.63.02-2.05-1.06-4.26-1.05-2.2.01-2.67 1.07-4.3 1.05-1.83-.02-3.23-1.88-4.28-3.53C-.02 17.5-.34 12.8 1.5 10.35c1-1.35 2.55-2.14 4-2.14 1.5 0 2.44.82 3.68.82 1.2 0 1.93-.82 3.66-.82 1.32 0 2.72.72 3.72 1.96-3.27 1.79-2.74 6.46.14 7.03z" />
+              </svg>
+              Mit Apple anmelden
+            </button>
+          </>
+        )}
 
         <p className="text-center text-sm text-sage-500 mt-6">
           {mode === 'signup' ? 'Schon ein Konto?' : 'Noch kein Konto?'}{' '}

@@ -16,7 +16,9 @@ let initialized = false
 
 export async function initPushNotifications() {
   if (initialized) return
-  if (!Capacitor.isNativePlatform()) return
+  // Android braucht Firebase (google-services.json) für FCM, sonst stürzt register() ab.
+  // Bis FCM eingerichtet ist, bleibt Push auf iOS beschränkt.
+  if (Capacitor.getPlatform() !== 'ios') return
   initialized = true
 
   const { PushNotifications } = await import('@capacitor/push-notifications')

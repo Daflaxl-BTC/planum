@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { fetchShopProducts } from '../lib/shopApi.js'
 import ShopCategoryFilter from '../components/ShopCategoryFilter.jsx'
 import ShopProductCard from '../components/ShopProductCard.jsx'
@@ -54,9 +53,9 @@ export default function Shop() {
           Alle Produktempfehlungen sind Affiliate-Links. Wenn du über sie kaufst,
           erhalten wir eine kleine Provision – für dich ändert sich nichts am
           Preis. Mehr dazu in unserer{' '}
-          <Link to="/datenschutz" className="underline hover:text-sage-700">
+          <a href="https://www.planumplants.de/datenschutz" target="_blank" rel="noopener noreferrer" className="underline hover:text-sage-700">
             Datenschutzerklärung
-          </Link>
+          </a>
           .
         </p>
       </div>

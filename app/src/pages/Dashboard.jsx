@@ -5,11 +5,28 @@ import { useAuth } from '../contexts/AuthContext.jsx'
 import StatusDot from '../components/StatusDot.jsx'
 import { PlusIcon, SparklesIcon } from '../components/Icons.jsx'
 import { overallStatus, statusForDueDate, formatDueLabel } from '../lib/careLogic.js'
+import { describeLog, useLiveCare } from '../lib/liveCare.js'
 
 export default function Dashboard() {
   const { user } = useAuth()
   const [plants, setPlants] = useState([])
   const [loading, setLoading] = useState(true)
+  const [toast, setToast] = useState(null)
+  const [reloadKey, setReloadKey] = useState(0)
+
+  // Live: andere Haushaltsmitglieder oder die Vertretung tragen ein
+  useLiveCare((ev) => {
+    setReloadKey((k) => k + 1)
+    if (ev.kind === 'log' && ev.new && ev.new.user_id !== user?.id) {
+      const name = plants.find((p) => p.id === ev.new.plant_id)?.nickname
+      setToast(describeLog(ev.new, name))
+    }
+  })
+  useEffect(() => {
+    if (!toast) return
+    const t = setTimeout(() => setToast(null), 6000)
+    return () => clearTimeout(t)
+  }, [toast])
 
   useEffect(() => {
     let active = true
@@ -29,7 +46,7 @@ export default function Dashboard() {
       setLoading(false)
     })()
     return () => { active = false }
-  }, [])
+  }, [reloadKey])
 
   const counts = plants.reduce((acc, p) => {
     const s = overallStatus(p)
@@ -43,6 +60,11 @@ export default function Dashboard() {
 
   return (
     <div>
+      {toast && (
+        <div role="status" className="fixed top-4 inset-x-4 z-50 mx-auto max-w-md rounded-2xl bg-moss-700 text-white text-sm px-4 py-3 shadow-lg animate-fade-up">
+          {toast}
+        </div>
+      )}
       {/* Header */}
       <header className="px-6 pt-10 pb-6">
         <p className="text-sm text-sage-500">Hallo, {firstName}</p>

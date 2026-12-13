@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import { useAuth } from '../contexts/AuthContext.jsx'
 import { LogoutIcon } from '../components/Icons.jsx'
+import CoverPanel from '../components/CoverPanel.jsx'
 
 export default function Settings() {
   const { user, signOut } = useAuth()
@@ -117,6 +118,8 @@ export default function Settings() {
           <p className="font-medium text-sage-900 mt-0.5 break-all">{user?.email}</p>
         </div>
 
+        <CoverPanel userId={user?.id} />
+
         <div className="card p-5">
           <div className="flex items-center justify-between">
             <div className="pr-4">
@@ -172,6 +175,22 @@ export default function Settings() {
             </button>
           </form>
         </div>
+
+        <nav aria-label="Rechtliches" className="card p-5 text-sm">
+          <p className="font-medium text-sage-900 mb-2">Rechtliches</p>
+          <ul className="space-y-2">
+            <li>
+              <a href="https://www.planumplants.de/datenschutz" target="_blank" rel="noopener noreferrer" className="text-sage-700 underline hover:text-sage-900">
+                Datenschutzerklärung
+              </a>
+            </li>
+            <li>
+              <a href="https://www.planumplants.de/impressum" target="_blank" rel="noopener noreferrer" className="text-sage-700 underline hover:text-sage-900">
+                Impressum
+              </a>
+            </li>
+          </ul>
+        </nav>
 
         <button onClick={signOut} className="w-full flex items-center justify-center gap-2 py-3 rounded-full bg-white border border-sage-200 text-sage-700 font-medium hover:bg-sage-50 transition-colors">
           <LogoutIcon className="w-4 h-4" />

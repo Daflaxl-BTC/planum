@@ -1,14 +1,17 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
-import { useAuth } from '../contexts/AuthContext.jsx'
 import StatusDot from '../components/StatusDot.jsx'
+import PlantChat from '../components/PlantChat.jsx'
+import PhotoDiagnosis, { DiagnosisResult } from '../components/PhotoDiagnosis.jsx'
+import OriginCard from '../components/OriginCard.jsx'
+import { useLiveCare } from '../lib/liveCare.js'
 import {
   ChevronLeftIcon, DropletIcon, FlaskIcon, RepotIcon,
   SparklesIcon, SunIcon,
 } from '../components/Icons.jsx'
 import {
-  overallStatus, formatDueLabel, prettyDate, prettyRelative, computeNextDue,
+  overallStatus, formatDueLabel, prettyDate, prettyRelative, prettyAgo,
 } from '../lib/careLogic.js'
 
 const ACTION_META = {
@@ -41,10 +44,12 @@ const ACTION_META = {
   },
 }
 
+// Nur für den Verlauf; Buttons gibt es für water/fertilize/repot.
+const LOG_LABELS = { mist: 'Besprüht', prune: 'Geschnitten', photo: 'Foto' }
+
 export default function PlantDetail() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { user } = useAuth()
   const [plant, setPlant] = useState(null)
   const [logs, setLogs] = useState([])
   const [photos, setPhotos] = useState([])
@@ -81,34 +86,32 @@ export default function PlantDetail() {
   }
 
   useEffect(() => { load() }, [id])
+  useLiveCare(() => load(), id)
 
-  async function logAction(action) {
+  async function logAction(action, force = false) {
     if (!plant || pendingAction) return
     setPendingAction(action)
-    const meta = ACTION_META[action]
-    const now = new Date()
-    const nextDue = computeNextDue(plant, plant.species, action, now)
-
-    const updates = {
-      [meta.lastField]: now.toISOString(),
-      [meta.dueField]: nextDue ? nextDue.toISOString() : null,
-    }
-
-    const { error: logErr } = await supabase.from('care_logs').insert({
-      plant_id: plant.id,
-      user_id: user.id,
-      action,
+    // Log + Fälligkeit serverseitig in einer Transaktion (Migration 12).
+    const { data, error } = await supabase.rpc('log_care', {
+      p_plant_id: plant.id,
+      p_action: action,
+      p_force: force,
     })
-    if (logErr) {
-      console.error(logErr)
-      setPendingAction(null)
+    setPendingAction(null)
+    if (error) {
+      console.error(error)
+      alert(error.message)
       return
     }
-    const { error: updErr } = await supabase.from('plants').update(updates).eq('id', plant.id)
-    if (updErr) console.error(updErr)
-
+    const row = Array.isArray(data) ? data[0] : data
+    if (row?.status === 'recently_logged') {
+      const meta = ACTION_META[action]
+      if (confirm(`${meta.label} wurde schon ${prettyAgo(row.last_logged_at)} eingetragen. Trotzdem nochmal?`)) {
+        await logAction(action, true)
+      }
+      return
+    }
     await load()
-    setPendingAction(null)
   }
 
   async function handleDelete() {
@@ -226,8 +229,29 @@ export default function PlantDetail() {
         </section>
       )}
 
-      {/* Zustand (letztes KI-Assessment) */}
-      {photos[0]?.assessment && (
+      {/* KI-Assistent + Foto-Diagnose */}
+      <section className="px-6 mt-6 space-y-3">
+        <PlantChat plant={plant} />
+        <PhotoDiagnosis plant={plant} onDone={load} />
+      </section>
+
+      {species && (
+        <section className="px-6 mt-6">
+          <OriginCard species={species} onUpdated={load} />
+        </section>
+      )}
+
+      {/* Zustand (letztes KI-Assessment; Claude-Format hat "health") */}
+      {photos[0]?.assessment?.health && (
+        <section className="px-6 mt-6">
+          <h2 className="font-display text-lg text-sage-900 mb-3">Zustand</h2>
+          <div className="card p-4">
+            <DiagnosisResult d={photos[0].assessment} />
+            <p className="text-xs text-sage-400 mt-3">{prettyRelative(photos[0].taken_at)}</p>
+          </div>
+        </section>
+      )}
+      {photos[0]?.assessment && !photos[0].assessment.health && (
         <section className="px-6 mt-6">
           <h2 className="font-display text-lg text-sage-900 mb-3">Zustand</h2>
           <div className="card p-4">
@@ -287,7 +311,13 @@ export default function PlantDetail() {
                     {Icon && <Icon className="w-4 h-4" />}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-sage-800">{meta?.label || log.action}</p>
+                    <p className="text-sm font-medium text-sage-800">
+                      {meta?.label || LOG_LABELS[log.action] || log.action}
+                      {log.source === 'vertretung' && (
+                        <span className="font-normal text-sage-500"> · Vertretung{log.guest_name ? ` (${log.guest_name})` : ''}</span>
+                      )}
+                    </p>
+                    {log.notes && <p className="text-xs text-sage-600 truncate">{log.notes}</p>}
                     <p className="text-xs text-sage-400">{prettyRelative(log.logged_at)} · {prettyDate(log.logged_at)}</p>
                   </div>
                 </li>

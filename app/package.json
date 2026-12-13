@@ -8,9 +8,12 @@
     "build": "vite build",
     "build:ios": "vite build --mode capacitor",
     "preview": "vite preview",
-    "cap:sync": "npm run build:ios && cap sync ios"
+    "cap:sync": "npm run build:ios && cap sync ios",
+    "build:android": "vite build --mode capacitor",
+    "cap:sync:android": "npm run build:android && cap sync android"
   },
   "dependencies": {
+    "@capacitor/android": "~8.4.1",
     "@capacitor/app": "^8.1.0",
     "@capacitor/core": "^8.4.1",
     "@capacitor/ios": "^8.4.1",

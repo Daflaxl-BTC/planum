@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
-import { isNfcAvailable, readSlotUuid } from '../lib/nfc.js'
+import { isNfcAvailable, readSticker } from '../lib/nfc.js'
 import { fileToBase64, assessNfc, assessSkip, confirmMatch } from '../lib/assessApi.js'
 import { CameraIcon, ChevronLeftIcon, SparklesIcon } from '../components/Icons.jsx'
 
@@ -31,7 +31,9 @@ export default function Scan() {
   async function startNfc() {
     setError(null); setPhase('nfc')
     try {
-      const slotUuid = await readSlotUuid()
+      const { uuid: slotUuid, action } = await readSticker()
+      // Gieß-Sticker: nicht fotografieren, sondern direkt den Gieß-Tap auslösen.
+      if (action) { navigate(`/p/${slotUuid}?action=${encodeURIComponent(action)}`); return }
       const plantId = await resolvePlantId(slotUuid)
       openCameraFor({ mode: 'nfc', plantId })
     } catch (e) { setError(e.message || 'NFC-Lesung fehlgeschlagen.'); setPhase('error') }
