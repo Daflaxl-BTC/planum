@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="276.0mm" height="268.0mm" viewBox="0 0 2760 2680">
+<title>Planum Verpackung B - Hangtag-Karte - Artwork</title>
+<desc>Bedrucktes Layout der gefalzten Hangtag-Karte 112 x 185 mm. Konvention: 10 SVG-Einheiten = 1 mm. Das Artwork liegt lagerichtig auf der zugehoerigen Stanzkontur. Magenta = Stanzkontur, Blau gestrichelt = Falz (beide Gruppen vor der Druckabgabe in eine Spot-Color CutContour bzw. auf eine technische Ebene legen).</desc>
+<!-- BEWUSST KEIN CE-ZEICHEN: passive NFC-Tags ohne eigene Sendefunktion fallen nicht unter die Funkanlagenrichtlinie RED 2014/53/EU. Siehe docs/produktionsfahrplan-2026-07.md, Abschnitt 2. -->
+
+<rect x="0" y="0" width="2760" height="2680" fill="#EFEFEA"/>
+<g id="druckflaechen">
+<rect x="140" y="160" width="1120" height="1850" fill="#FDF8ED" stroke="none"/>
+<rect x="1260" y="160" width="1120" height="1850" fill="#FDF8ED" stroke="none"/>
+</g>
+<g id="frontpanel">
+<g transform="translate(2220,1660) rotate(12) scale(24.0000)" fill="none" stroke="#D2D8C6" stroke-width="0.1667" stroke-linecap="round">
+<path d="M 0 3 C -0.3 1 0.3 -1.5 0 -3.4"/>
+<path d="M 0 2.00 q -0.83 -0.42 -1.50 -1.12"/>
+<path d="M 0 2.00 q 0.83 -0.42 1.50 -1.12"/>
+<path d="M 0 0.90 q -0.99 -0.50 -1.80 -1.35"/>
+<path d="M 0 0.90 q 0.99 -0.50 1.80 -1.35"/>
+<path d="M 0 -0.30 q -0.94 -0.48 -1.70 -1.27"/>
+<path d="M 0 -0.30 q 0.94 -0.48 1.70 -1.27"/>
+<path d="M 0 -1.50 q -0.72 -0.36 -1.30 -0.98"/>
+<path d="M 0 -1.50 q 0.72 -0.36 1.30 -0.98"/>
+</g>
+<g transform="translate(1411.92,434.16) scale(3.00833) translate(-12,-12)"><path d="M11 20A7 7 0 0 1 9.8 6.9C15.5 4.9 17 3.5 17 3.5s1 7.5-4.2 11.8" fill="none" stroke="#2E512E" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.7 17.3c3-3 4.7-7.6 5.1-11.3" fill="none" stroke="#2E512E" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="1459.8" y="460" font-family="Lora, Georgia, 'Times New Roman', serif" font-size="76" font-weight="700" letter-spacing="0" fill="#2E512E" text-anchor="start">Planum</text>
+<text x="1380" y="550" font-family="Lato, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="19.5" font-weight="700" letter-spacing="7" fill="#7A8963" text-anchor="start">NFC-PFLANZENMARKER FÜR ZIMMERPFLANZEN</text>
+<text x="1380" y="715" font-family="Lora, Georgia, 'Times New Roman', serif" font-size="115" font-weight="700" letter-spacing="0" fill="#2E512E" text-anchor="start">10 Pflanzen.</text>
+<g id="fensteraussparung">
+<rect x="1380" y="780" width="920" height="620" fill="#E7E7E2" stroke="none" rx="30"/>
+<text x="1840" y="1100" font-family="Lato, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="24" font-weight="400" letter-spacing="10" fill="#9aa093" text-anchor="middle">SICHTFENSTER – UNBEDRUCKT</text>
+</g>
+<text x="1380" y="1500" font-family="Lato, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="29" font-weight="400" letter-spacing="0" fill="#353C2E" text-anchor="start">20 NFC-Sticker – zwei für jede Pflanze:</text>
+<text x="1380" y="1545" font-family="Lato, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="29" font-weight="400" letter-spacing="0" fill="#353C2E" text-anchor="start">Profil und Gießen.</text>
+<line x1="1380" y1="1595" x2="1600" y2="1595" stroke="#B07F45" stroke-width="4" fill="none"/>
+<text x="1380" y="1665" font-family="Lora, Georgia, 'Times New Roman', serif" font-size="32" font-weight="700" letter-spacing="0" fill="#B07F45" text-anchor="start">Antippen statt aufschreiben.</text>
+<text x="1380" y="1780" font-family="Lato, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="21" font-weight="400" letter-spacing="0" fill="#7A8963" text-anchor="start">Kein Abo · wasserfest · ohne Batterie</text>
+<text x="1380" y="1825" font-family="Lato, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="21" font-weight="400" letter-spacing="0" fill="#7A8963" text-anchor="start">iPhone ab 7 · Android mit NFC</text>
+<text x="1380" y="1920" font-family="Lato, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="24" font-weight="400" letter-spacing="5" fill="#7A8963" text-anchor="start">planumplants.de</text>
+</g>
+<g id="rueckpanel">
+<text x="310" y="620" font-family="Lora, Georgia, 'Times New Roman', serif" font-size="34" font-weight="700" letter-spacing="0" fill="#2E512E" text-anchor="start">In drei Schritten eingerichtet</text>
+<line x1="310" y1="644" x2="510" y2="644" stroke="#B07F45" stroke-width="4" fill="none"/>
+<g id="onboarding">
+<text x="310" y="720.7" font-family="Lora, Georgia, 'Times New Roman', serif" font-size="42" font-weight="700" letter-spacing="0" fill="#B07F45" text-anchor="start">1</text>
+<text x="362.5" y="700" font-family="Lato, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="25.76" font-weight="700" letter-spacing="2" fill="#2E512E" text-anchor="start">Öffnen</text>
+<text x="362.5" y="735.5" font-family="Lato, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" letter-spacing="0" fill="#353C2E" text-anchor="start">planumplants.de aufrufen oder QR scannen.</text>
+<text x="362.5" y="767" font-family="Lato, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" letter-spacing="0" fill="#353C2E" text-anchor="start">Kostenloses Konto anlegen.</text>
+<text x="310" y="820.7" font-family="Lora, Georgia, 'Times New Roman', serif" font-size="42" font-weight="700" letter-spacing="0" fill="#B07F45" text-anchor="start">2</text>
+<text x="362.5" y="800" font-family="Lato, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="25.76" font-weight="700" letter-spacing="2" fill="#2E512E" text-anchor="start">Freischalten</text>
+<text x="362.5" y="835.5" font-family="Lato, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" letter-spacing="0" fill="#353C2E" text-anchor="start">Aktivierungscode eingeben – Planum Basis</text>
+<text x="362.5" y="867" font-family="Lato, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" letter-spacing="0" fill="#353C2E" text-anchor="start">bleibt dauerhaft aktiv, ohne Abo.</text>
+<text x="310" y="920.7" font-family="Lora, Georgia, 'Times New Roman', serif" font-size="42" font-weight="700" letter-spacing="0" fill="#B07F45" text-anchor="start">3</text>
+<text x="362.5" y="900" font-family="Lato, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="25.76" font-weight="700" letter-spacing="2" fill="#2E512E" text-anchor="start">Zuordnen</text>
+<text x="362.5" y="935.5" font-family="Lato, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" letter-spacing="0" fill="#353C2E" text-anchor="start">Profil-Sticker an den Topf, Gieß-Sticker</text>
+<text x="362.5" y="967" font-family="Lato, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" letter-spacing="0" fill="#353C2E" text-anchor="start">daneben. Handy antippen – fertig.</text>
+</g>
+<g id="aktivierungscode">
+<rect x="310" y="1040" width="520" height="120" fill="#FFFFFF" stroke="#B07F45" stroke-width="0.4" rx="12"/>
+<text x="332" y="1082" font-family="Lato, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="20" font-weight="700" letter-spacing="7" fill="#B07F45" text-anchor="start">AKTIVIERUNGSCODE</text>
+<text x="332" y="1136" font-family="'Courier New', monospace" font-size="34" font-weight="400" letter-spacing="4" fill="#353C2E" text-anchor="start">PLNM – XXXX – XXXX</text>
+</g>
+<g id="qr-platzhalter">
+<rect x="940" y="1020" width="260" height="260" fill="#FFFFFF" stroke="none"/>
+<rect x="940" y="1020" width="260" height="260" fill="none" stroke="#D2D8C6" stroke-width="0.3"/>
+<rect x="970" y="1050" width="200" height="200" fill="none" stroke="#B07F45" stroke-width="0.4" stroke-dasharray="12 8"/>
+<rect x="970" y="1050" width="57.143" height="57.143" fill="none" stroke="#353C2E" stroke-width="0.45" opacity="0.55"/>
+<rect x="985.714" y="1065.714" width="25.714" height="25.714" fill="#353C2E" opacity="0.55" stroke="none"/>
+<rect x="1112.857" y="1050" width="57.143" height="57.143" fill="none" stroke="#353C2E" stroke-width="0.45" opacity="0.55"/>
+<rect x="1128.571" y="1065.714" width="25.714" height="25.714" fill="#353C2E" opacity="0.55" stroke="none"/>
+<rect x="970" y="1192.857" width="57.143" height="57.143" fill="none" stroke="#353C2E" stroke-width="0.45" opacity="0.55"/>
+<rect x="985.714" y="1208.571" width="25.714" height="25.714" fill="#353C2E" opacity="0.55" stroke="none"/>
+<text x="1070" y="1160" font-family="Lato, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="32" font-weight="700" letter-spacing="0" fill="#353C2E" text-anchor="middle" opacity="0.35">QR</text>
+<text x="1070" y="1314" font-family="Lato, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="24" font-weight="700" letter-spacing="3" fill="#2E512E" text-anchor="middle">Onboarding starten</text>
+<text x="1070" y="1346" font-family="Lato, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" letter-spacing="0" fill="#7A8963" text-anchor="middle">www.planumplants.de</text>
+</g>
+<text x="310" y="1260" font-family="Lato, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="20" font-weight="400" letter-spacing="0" fill="#353C2E" text-anchor="start">Inhalt: 10 Trägerkarten mit je 2 Stickern (20 Sticker).</text>
+<text x="310" y="1289" font-family="Lato, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="20" font-weight="400" letter-spacing="0" fill="#353C2E" text-anchor="start">Material: PET-Folie · Transponder NTAG213 (passiv, ohne Batterie).</text>
+<text x="310" y="1318" font-family="Lato, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="20" font-weight="400" letter-spacing="0" fill="#353C2E" text-anchor="start">Nutzung erfordert NFC-Smartphone und die kostenlose Planum-App;</text>
+<text x="310" y="1347" font-family="Lato, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="20" font-weight="400" letter-spacing="0" fill="#353C2E" text-anchor="start">ohne App keine Funktion. QR-Code auf jeder Trägerkarte.</text>
+<text x="310" y="1376" font-family="Lato, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="20" font-weight="400" letter-spacing="0" fill="#353C2E" text-anchor="start">Verpackung: Karton – Altpapier (PAP 21).</text>
+<text x="310" y="1405" font-family="Lato, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="20" font-weight="400" letter-spacing="0" fill="#353C2E" text-anchor="start">Kein Spielzeug. Kleinteile – nicht für Kinder unter 3 Jahren.</text>
+<g id="pflichtangaben">
+<text x="310" y="1480" font-family="Lato, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17.94" font-weight="700" letter-spacing="3.5" fill="#2E512E" text-anchor="start">VERANTWORTLICHER WIRTSCHAFTSAKTEUR (EU) 2023/988</text>
+<text x="310" y="1511.05" font-family="Lato, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="19.5" font-weight="400" letter-spacing="0" fill="#353C2E" text-anchor="start">Felix Ventures, Inhaber Felix Bredl</text>
+<text x="310" y="1538.05" font-family="Lato, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="19.5" font-weight="400" letter-spacing="0" fill="#353C2E" text-anchor="start">[STRASSE UND HAUSNUMMER EINTRAGEN]</text>
+<text x="310" y="1565.05" font-family="Lato, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="19.5" font-weight="400" letter-spacing="0" fill="#353C2E" text-anchor="start">[PLZ UND ORT EINTRAGEN], Deutschland</text>
+<text x="310" y="1592.05" font-family="Lato, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="19.5" font-weight="400" letter-spacing="0" fill="#353C2E" text-anchor="start">[KONTAKT-E-MAIL EINTRAGEN]</text>
+<text x="310" y="1619.05" font-family="Lato, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="19.5" font-weight="400" letter-spacing="0" fill="#353C2E" text-anchor="start">Hersteller: [HERSTELLERNAME UND ANSCHRIFT EINTRAGEN], China</text>
+<text x="310" y="1646.05" font-family="Lato, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="19.5" font-weight="400" letter-spacing="0" fill="#353C2E" text-anchor="start">Modell PLANUM-NFC-20 · Charge [JJJJ-MM-NNN]</text>
+</g>
+<g id="barcode-platzhalter">
+<rect x="310" y="1710" width="340" height="180" fill="#FFFFFF" stroke="#D2D8C6" stroke-width="0.3"/>
+<rect x="340" y="1735" width="3.3" height="100" fill="#111111" stroke="none"/>
+<rect x="346.6" y="1735" width="6.6" height="100" fill="#111111" stroke="none"/>
+<rect x="356.5" y="1735" width="3.3" height="100" fill="#111111" stroke="none"/>
+<rect x="369.7" y="1735" width="3.3" height="100" fill="#111111" stroke="none"/>
+<rect x="379.6" y="1735" width="6.6" height="100" fill="#111111" stroke="none"/>
+<rect x="389.5" y="1735" width="6.6" height="100" fill="#111111" stroke="none"/>
+<rect x="399.4" y="1735" width="3.3" height="100" fill="#111111" stroke="none"/>
+<rect x="406" y="1735" width="6.6" height="100" fill="#111111" stroke="none"/>
+<rect x="419.2" y="1735" width="3.3" height="100" fill="#111111" stroke="none"/>
+<rect x="425.8" y="1735" width="3.3" height="100" fill="#111111" stroke="none"/>
+<rect x="439" y="1735" width="6.6" height="100" fill="#111111" stroke="none"/>
+<rect x="448.9" y="1735" width="6.6" height="100" fill="#111111" stroke="none"/>
+<rect x="458.8" y="1735" width="3.3" height="100" fill="#111111" stroke="none"/>
+<rect x="472" y="1735" width="3.3" height="100" fill="#111111" stroke="none"/>
+<rect x="485.2" y="1735" width="6.6" height="100" fill="#111111" stroke="none"/>
+<rect x="498.4" y="1735" width="3.3" height="100" fill="#111111" stroke="none"/>
+<rect x="505" y="1735" width="3.3" height="100" fill="#111111" stroke="none"/>
+<rect x="518.2" y="1735" width="3.3" height="100" fill="#111111" stroke="none"/>
+<rect x="528.1" y="1735" width="6.6" height="100" fill="#111111" stroke="none"/>
+<rect x="538" y="1735" width="6.6" height="100" fill="#111111" stroke="none"/>
+<rect x="547.9" y="1735" width="6.6" height="100" fill="#111111" stroke="none"/>
+<rect x="561.1" y="1735" width="6.6" height="100" fill="#111111" stroke="none"/>
+<rect x="571" y="1735" width="3.3" height="100" fill="#111111" stroke="none"/>
+<rect x="584.2" y="1735" width="6.6" height="100" fill="#111111" stroke="none"/>
+<rect x="594.1" y="1735" width="3.3" height="100" fill="#111111" stroke="none"/>
+<rect x="600.7" y="1735" width="6.6" height="100" fill="#111111" stroke="none"/>
+<rect x="610.6" y="1735" width="6.6" height="100" fill="#111111" stroke="none"/>
+<text x="480" y="1872" font-family="'Courier New', monospace" font-size="21" font-weight="400" letter-spacing="4" fill="#111111" text-anchor="middle">4 260000 000000</text>
+<text x="310" y="1920" font-family="Lato, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" font-weight="400" letter-spacing="0" fill="#7A8963" text-anchor="start">EAN-13 / FNSKU – Platzhalter</text>
+</g>
+<g id="optional-weee" display="none">
+<g transform="translate(1100,1740) scale(10.0000)" fill="none" stroke="#353C2E" stroke-width="0.75" stroke-linejoin="round" stroke-linecap="round">
+<path d="M1.6 3.1 h7.8 l-0.75 6.6 a0.9 0.9 0 0 1 -0.9 0.8 h-3.5 a0.9 0.9 0 0 1 -0.9 -0.8 z"/>
+<path d="M0.7 2.3 h9.6"/>
+<path d="M4.2 2.3 v-0.9 a0.5 0.5 0 0 1 0.5 -0.5 h1.6 a0.5 0.5 0 0 1 0.5 0.5 v0.9"/>
+<path d="M4.1 4.6 v4.6 M5.5 4.6 v4.6 M6.9 4.6 v4.6"/>
+<path d="M0.2 11.6 L10.8 -0.2" stroke-width="1.0"/>
+</g>
+<text x="1100" y="1880" font-family="Lato, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="19" font-weight="400" letter-spacing="0" fill="#353C2E" text-anchor="start">Nicht in den Hausmüll</text>
+</g>
+<g class="proof-hinweis">
+<rect x="1085" y="1725" width="130" height="160" fill="none" stroke="#B07F45" stroke-width="0.3" stroke-dasharray="8 6" opacity="0.85"/>
+<text x="1150" y="1795" font-family="Lato, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17" font-weight="400" letter-spacing="0" fill="#B07F45" text-anchor="middle">FLÄCHE</text>
+<text x="1150" y="1819" font-family="Lato, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17" font-weight="400" letter-spacing="0" fill="#B07F45" text-anchor="middle">FREIHALTEN</text>
+<text x="1150" y="1843" font-family="Lato, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17" font-weight="400" letter-spacing="0" fill="#B07F45" text-anchor="middle">WEEE</text>
+</g>
+<text x="310" y="1970" font-family="Lato, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="21" font-weight="400" letter-spacing="4" fill="#7A8963" text-anchor="start">planumplants.de</text>
+</g>
+<g id="falzlinien" opacity="0.55">
+<line x1="1260" y1="160" x2="1260" y2="2010" fill="none" stroke="#0080FF" stroke-width="1.6" stroke-dasharray="24 12" stroke-linecap="butt"/>
+</g>
+<g id="stanzkontur-referenz" opacity="0.8">
+<path d="M 1260 160 L 180 160 L 180 160 A 40 40 0 0 1 140 200 L 140 1970 A 40 40 0 0 1 180 2010 L 2340 2010 L 2340 2010 A 40 40 0 0 1 2380 1970 L 2380 200 A 40 40 0 0 1 2340 160 Z" fill="none" stroke="#FF00FF" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 674.6 296.2 L 674.6 245.4 A 25.4 25.4 0 0 1 725.4 245.4 L 725.4 296.2 A 31.75 31.75 0 1 1 674.6 296.2 Z" fill="none" stroke="#FF00FF" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 1794.6 296.2 L 1794.6 245.4 A 25.4 25.4 0 0 1 1845.4 245.4 L 1845.4 296.2 A 31.75 31.75 0 1 1 1794.6 296.2 Z" fill="none" stroke="#FF00FF" stroke-width="2" stroke-linejoin="round"/>
+<rect x="1380" y="780" width="920" height="620" rx="30" fill="none" stroke="#FF00FF" stroke-width="2"/>
+</g>
+<text x="140" y="90" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="36" font-weight="700" letter-spacing="8" fill="#2e512e" text-anchor="start">PLANUM - VERPACKUNG B - HANGTAG-KARTE - ARTWORK</text>
+<text x="140" y="2260" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="29" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="start">Links Rueckpanel (Pflichtangaben), rechts Frontpanel. Massstab 1:1 - 10 SVG-Einheiten = 1 mm.</text>
+<text x="140" y="2330" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="start">Gestrichelte Akzentrahmen = Proof-Hinweise, vor der Druckabgabe loeschen (Gruppe .proof-hinweis).</text>
+<text x="140" y="2400" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="start">WEEE-Symbol liegt in optional-weee (display=none) - erst nach Einstufungsentscheid aktivieren.</text>
+<text x="140" y="2470" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="start">Kein CE-Zeichen: passive NFC-Tags fallen nicht unter RED 2014/53/EU.</text>
+</svg>

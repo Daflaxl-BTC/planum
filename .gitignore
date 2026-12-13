@@ -19,3 +19,9 @@ supabase/.temp/
 
 # Versehentlich reinkopiertes npm-Paket @next/env (gehoert nicht ins Repo)
 /env/
+
+# Visual-brainstorm mockups (superpowers)
+.superpowers/
+
+# Render-Prüfartefakte der Verpackungsrunde
+marketing/packaging/.proof/

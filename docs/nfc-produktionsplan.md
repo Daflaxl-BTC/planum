@@ -1,0 +1,252 @@
+# Planum — NFC-Produktionsplan (Testcharge → Masse)
+
+**Stand:** 05.09.2026 · **Grundlage:** `docs/nfc-architektur.md`, `docs/print-specs-nfc-stickers.md`
+**Entscheid Felix (05.09.2026):** Testcharge selbst codieren, Masse beim Hersteller.
+
+---
+
+## 0. Executive Summary
+
+Zwei Wege, klar getrennt. Für die Testcharge kaufst du **blanko** NTAG213-Sticker und beschreibst sie
+selbst — Hardwarebedarf: dein iPhone, sonst nichts. Für die Masse liefert der Hersteller bedruckt,
+codiert und gesperrt; du lieferst ihm eine CSV und ein Abnahmeprotokoll. Die Gesamtkosten der
+Selbstcodierung liegen unter 40 €.
+
+Der Plan ist deshalb „wasserfest", weil er an genau zwei Stellen Kontrollpunkte setzt, an denen ein
+Fehler noch reversibel ist: vor der Musterbestellung (Testcharge, umschreibbar) und vor dem Lock-Bit
+(Stichprobenprotokoll des Herstellers). Danach ist nichts mehr korrigierbar.
+
+**Merksatz:** *Was du nicht selbst gescannt hast, hast du nicht geprüft.*
+
+---
+
+## 1. Warum überhaupt eine Testcharge
+
+Der Hersteller bedruckt, codiert und sperrt in einem Durchlauf. Fehlerklassen, die dabei entstehen,
+sind nicht die des Druckers, sondern deine: eine Route, die es in der App nicht gibt; ein Rewrite,
+der fehlt; ein Gieß-Parameter, den niemand liest. Diese drei sind heute offen
+(`docs/nfc-architektur.md` §3) und würden sich in 1.300 gesperrten Chips manifestieren.
+
+Die Testcharge kostet dich einen Nachmittag und beantwortet die einzig relevante Frage: *Was passiert,
+wenn ein fremder Mensch mit einem fremden Telefon meinen Sticker antippt?*
+
+---
+
+## 2. Testcharge selbst codieren
+
+### 2.1 Einkaufsliste
+
+| Position | Spezifikation | Menge | Kosten |
+|---|---|---|---|
+| Blanko-NFC-Sticker | NTAG213, Ø 25–30 mm, PET oder Papier, **nicht gesperrt** | 50 | ca. 12–18 € |
+| App | NFC Tools (wakdev), iOS oder Android | 1 | kostenlos |
+| App-Erweiterung | NFC Tools PRO (Serienschreiben, Auto-Modus) | 1 | ca. 3–5 € |
+| **Summe** | | | **ca. 15–23 €** |
+
+Bezugsquellen für Blanko-Tags: `nfc21.de`, `nfc-tag-shop.de`, Amazon (Suchbegriff „NTAG213 Sticker
+25mm blanko beschreibbar"). **Achte auf zwei Dinge:** ausdrücklich NTAG213 (nicht NTAG215/216 — die
+sind teurer und irrelevant) und ausdrücklich *nicht vorprogrammiert / rewritable*.
+
+**Bewusst nicht empfohlen:** ein USB-Reader (ACR122U, ca. 35–50 €). Er lohnt ab einigen hundert Tags,
+weil er Serienschreiben ohne Handbewegung erlaubt. Für 50 Stück ist er verschwendetes Geld und ein
+zusätzlicher Treiberkonflikt auf dem Mac. Wenn du später doch Kleinserien selbst machst, ist der
+ACR122U mit „NFC Tools for Desktop" die Standardkombination.
+
+**Optik der Testcharge ist egal.** Sie prüft die Kette, nicht das Design. Das Design prüfst du
+getrennt an den Papierproofs.
+
+### 2.2 UUIDs erzeugen
+
+Der bestehende Generator liegt auf dem alten Größenmodell (25/30/40 mm) statt auf dem Paar-System und
+muss angepasst werden. Bis dahin genügt für die Testcharge:
+
+```bash
+cd /Users/daflaxl/Gewerbe/Developer/planum
+node -e '
+const { randomUUID } = require("node:crypto");
+const base = "https://www.planumplants.de/p/";
+const rows = [["position","pair_id","sticker_type","plant_uuid","nfc_url_ndef_uri"]];
+for (let i = 1; i <= 25; i++) {
+  const u = randomUUID();
+  const p = "test-" + String(i).padStart(2, "0");
+  rows.push([2*i-1, p, "profil",  u, base + u]);
+  rows.push([2*i,   p, "giessen", u, base + u + "?action=giessen"]);
+}
+require("node:fs").writeFileSync(
+  "docs/sticker-variants-e/testcharge-encoding.csv",
+  rows.map(r => r.join(",")).join("\n") + "\n"
+);
+console.log("25 Paare = 50 Sticker geschrieben.");
+'
+```
+
+Danach müssen diese Slots in Supabase existieren, sonst antwortet `lookup_plant_uuid` mit „unbekannt".
+Lege dazu ein Testpaket über `supabase/seed/test_package.sql` an und trage die 25 UUIDs als
+`qr_slots.uuid` ein. **Die CSV gehört ins Repo und zusätzlich verschlüsselt gesichert** — verlorene
+UUIDs machen aus Stickern Plastikscheiben.
+
+### 2.3 Schreiben
+
+1. NFC Tools öffnen, Reiter *Schreiben*, *Datensatz hinzufügen* → *URL / URI*.
+2. Erste Profil-URL einfügen, *Schreiben*, Sticker auflegen (iPhone: obere Kante rückseitig).
+3. Reiter *Lesen* zur Kontrolle: NDEF-Typ muss **URI** sein, nicht *Text* — ein Text-Record öffnet
+   keinen Browser und ist der häufigste Anfängerfehler.
+4. Für die zweite Hälfte dasselbe mit der `?action=giessen`-URL.
+5. **Lock-Bit bei der Testcharge NICHT setzen.** Du willst iterieren können.
+6. Sticker mit Bleistift auf der Rückseite nummerieren (`test-01 P`, `test-01 G` …).
+
+Zeitbedarf realistisch: 30–45 Minuten für 50 Stück.
+
+### 2.4 Abnahmeprotokoll Testcharge
+
+Erst wenn **alle** Punkte bestanden sind, geht eine Encoding-CSV an einen Hersteller.
+
+| # | Prüfung | Bestanden, wenn |
+|---|---|---|
+| 1 | Tap mit iPhone, App **nicht** installiert | Safari öffnet `…/p/{uuid}`, App lädt, kein 404 |
+| 2 | Tap mit Android | dito in Chrome |
+| 3 | Tap ohne Login | Login-Seite, danach Rücksprung auf **denselben** Slot |
+| 4 | Tap mit fremdem Konto | `needs_join`, **keine** Pflanzendaten sichtbar |
+| 5 | Paket nicht aktiviert | Code-Eingabe erscheint |
+| 6 | Profil-Tap, Slot frei | `/plant/new?slot=…` |
+| 7 | Profil-Tap, Slot belegt | Pflanzendetail |
+| 8 | Gieß-Tap, eigener Haushalt | Log geschrieben, Ton, **Undo funktioniert** |
+| 9 | Gieß-Tap, fremdes Konto | **kein** Log geschrieben |
+| 10 | Zweiter Tap desselben Stickers | funktioniert identisch (Regressionstest gegen die alte Token-Idee) |
+| 11 | Tap durch Topfwand / auf Terracotta | Lesbar, ggf. Abstand notieren |
+| 12 | Fremdes Telefon, fremder Mensch, keine Erklärung | versteht in unter 30 Sekunden, was zu tun ist |
+
+Punkt 12 ist der wertvollste und der, den man am liebsten überspringt.
+
+---
+
+## 3. Übergabe an den Hersteller
+
+### 3.1 Die Encoding-CSV — verbindliches Format
+
+Eine Zeile je physischem Sticker, UTF-8, Komma-getrennt, Kopfzeile Pflicht. Format wie in
+`docs/sticker-variants-d/druckdaten/planum-2026-07-07-nfc-encoding-samples.csv` bereits erprobt:
+
+```
+position,pair_id,sticker_type,die_cut_shape,size,plant_uuid,nfc_url_ndef_uri,lock_bit_after_encoding
+```
+
+| Spalte | Bedeutung | Beispiel |
+|---|---|---|
+| `position` | fortlaufend, bestimmt die Reihenfolge auf der Rolle | `1` |
+| `pair_id` | verbindet Profil- und Gießsticker einer Pflanze | `plant-01` |
+| `sticker_type` | `profil` oder `giessen` | `profil` |
+| `die_cut_shape` | `circle` oder `waterdrop` | `circle` |
+| `size` | Endformat + Datenformat im Klartext | `40mm (Ø), Datenformat 46x46mm` |
+| `plant_uuid` | identisch für beide Sticker eines Paars | `c29bd5c9-…` |
+| `nfc_url_ndef_uri` | **exakt** der zu schreibende NDEF-URI-Record | `https://www.planumplants.de/p/…` |
+| `lock_bit_after_encoding` | `yes` | `yes` |
+
+**Drei Sätze, die in jeder Bestellung stehen müssen:**
+
+1. Der NDEF-Record ist vom Typ **URI**, nicht Text. Die URL wird zeichengenau übernommen,
+   einschließlich `?action=giessen`.
+2. Nach dem Encoding wird das **Lock-Bit gesetzt** (Tag dauerhaft schreibgeschützt).
+3. Profil- und Gießsticker eines Paars werden **physisch als Paar** auf denselben Trägerabschnitt
+   gesetzt (`pair_id`), sonst ist die Konfektionierung im Haus nicht handhabbar.
+
+### 3.2 Stichprobenprotokoll, das du verlangst
+
+Kein Hersteller prüft 100 %. Verlangt wird:
+
+- **Elektronische Vollprüfung** im Encoder (Read-after-Write) — Standard bei jedem seriösen Anbieter,
+  kostet nichts extra, muss aber schriftlich zugesagt sein.
+- **Manuelle Stichprobe 1 %, mindestens 20 Stück**, dokumentiert mit `position`, gelesener URL und
+  Bestätigung, dass das Lock-Bit gesetzt ist. Als CSV oder Foto-Protokoll vor Versand.
+- **Fehlerschwelle:** mehr als 0,5 % nicht lesbare Tags in der Stichprobe → Charge wird nicht
+  versandt, Nacharbeit auf Herstellerkosten. Das gehört in die Bestellung, nicht in die Diskussion
+  danach.
+
+### 3.3 Deine eigene Wareneingangsprüfung
+
+Bei Anlieferung: **30 zufällig gezogene Sticker** über die Charge verteilt, jeder einzeln getappt,
+gelesene URL gegen die Master-CSV geprüft, Lock-Bit-Status kontrolliert. Zusätzlich die
+physikalischen Tests aus `docs/print-specs-nfc-stickers.md` §8 (Wasser 24 h, UV 7 Tage, Klebkraft auf
+Terracotta / glasierter Keramik / Kunststoff). Erst danach FBA-Anlieferung.
+
+### 3.4 Anfragetext an die Hersteller
+
+Getsmart (Velia Gao) ist der warme Kontakt, SPV Field hat eine v2-Anfrage liegen. Zwei bis drei
+weitere über Alibaba (Verified Supplier, ≥ 5 Jahre, Trade Assurance) parallel anfragen — nicht aus
+Misstrauen, sondern weil ein einziges Angebot kein Preis ist, sondern eine Behauptung.
+
+> **Betreff:** Planum — NFC sticker order, two die-cut shapes, encoding + lock
+>
+> Dear …,
+>
+> we are preparing a production order for NFC plant-care stickers and would like to request a
+> quotation.
+>
+> **Product:** PET sticker, ≥ 125 µm, waterproof and UV-resistant, soft-touch matte lamination plus
+> scratch-resistant varnish, flexible for curved surfaces. Chip: NTAG213. No hot stamping — metallic
+> accents are simulated in full-colour print.
+>
+> **Two die-cut shapes:**
+> · circle, Ø 40 mm (artwork 46 × 46 mm incl. 3 mm bleed)
+> · water-drop, 32 × 40 mm (artwork 38 × 46 mm incl. 3 mm bleed)
+>
+> **Artwork:** PDF/X-1a, CMYK, ISO Coated v2 (FOGRA39), CutContour as a genuine spot colour set to
+> overprint. Please confirm preflight on receipt.
+>
+> **Encoding:** one NDEF **URI** record per sticker, taken verbatim from the CSV we supply, followed
+> by setting the **lock bit**. Both stickers of a pair carry the same UUID and must be placed
+> adjacently on the liner (column `pair_id`).
+>
+> **Please quote:**
+> 1. unit price at 1,000 / 5,000 / 50,000 pieces, per shape
+> 2. one-off die-cutting tool cost for the water-drop shape, itemised separately
+> 3. surcharge for individual NFC encoding from CSV and for setting the lock bit
+> 4. sample lead time and mass production lead time
+> 5. confirmation of read-after-write verification on 100 % of units and a manual sampling report
+>    (1 %, min. 20 pieces) before shipment
+>
+> **Documents required with the shipment:** RoHS declaration of conformity and test report for the
+> inlay, REACH/SVHC declaration for film and adhesive.
+>
+> We would like to start with 15–30 samples covering both shapes, followed by a pilot run of
+> 1,000–1,300 pieces.
+>
+> Kind regards,
+> Felix Bredl · Felix Ventures
+
+### 3.5 Was **nicht** an den Hersteller geht
+
+Die Master-CSV mit dem internen Bezug (Batch-ID, Zeitstempel, Zuordnung zu `qr_packages`) bleibt bei
+dir. Der Hersteller erhält ausschließlich die Encoding-Spalten. Er braucht keine Ahnung davon, wie
+die UUIDs in deine Datenbank gehören — und je weniger er hat, desto geringer ist die Angriffsfläche,
+wenn seine Systeme kompromittiert werden.
+
+---
+
+## 4. Kosten und Zeit
+
+| Schritt | Kosten | Dauer |
+|---|---|---|
+| Testcharge (Tags + App) | 15–23 € | 1 Nachmittag |
+| Blocker 1–3 in App/Vercel schließen | 0 € | 1–2 Abende |
+| Samples 15–30 Stück, beide Formen | 60–150 € inkl. Versand | 10–18 Tage |
+| Stanzwerkzeug Tropfenform (einmalig) | 60–150 € | im Sample-Lauf |
+| Pilot 1.300 Stück | 350–600 € | 12–20 Tage |
+| **Bis zur verkaufsfähigen Pilotcharge** | **ca. 500–900 €** | **6–9 Wochen** |
+
+Die Spanne ist ehrlich breit, weil kein Angebot vorliegt. Sobald zwei Angebote da sind, wird sie eng.
+
+---
+
+## 5. Risiken, unaufgefordert
+
+1. **Das Lock-Bit ist irreversibel.** Domain, Route und Rewrite müssen vor der Pilotbestellung
+   produktiv stehen — nicht „geplant", sondern von einem fremden Telefon aus getappt.
+2. **UUID-Verlust ist Totalverlust.** Master-CSV im Repo *und* verschlüsselt im Passwortmanager.
+3. **Die Stanzform der Tropfenkontur ist ein einmaliger Werkzeugkosten-Posten.** Wechselst du nach
+   dem Werkzeugbau das Design der Gießsticker in der Kontur, zahlst du erneut. Die Kontur ist in
+   Runde E buchstabengetreu aus D übernommen — genau deshalb.
+4. **Amazon prüft EPR-Nummern beim Listing.** LUCID läuft über Felix Ventures, die
+   Verpackungsmengen des neuen Produkts müssen aber nachlizenziert werden.
+5. **WEEE/ElektroG bleibt Graubereich.** Kurze schriftliche Anfrage an die stiftung ear stellen und
+   die Antwort ablegen; ein Aktenvermerk schützt besser als eine Rechtsmeinung im Kopf.
