@@ -86,6 +86,7 @@ export default function RegisterPlant() {
   const { user } = useAuth()
   const photoInput = useRef(null)
   const labelInput = useRef(null)
+  const previewUrl = useRef(null)
   const [gate, setGate] = useState(slotUuid ? 'ok' : 'checking') // checking | ok | full
   const [loose, setLoose] = useState([]) // Pflanzen ohne Sticker (für "vorhandene Pflanze verbinden")
   const [species, setSpecies] = useState([])
@@ -113,6 +114,8 @@ export default function RegisterPlant() {
     }
   }, [slotUuid])
 
+  useEffect(() => () => { if (previewUrl.current) URL.revokeObjectURL(previewUrl.current) }, [])
+
   function chooseSpecies(id) {
     setForm((f) => {
       const s = species.find((x) => x.id === id)
@@ -130,7 +133,9 @@ export default function RegisterPlant() {
     setAiNote(null)
     setDetectedFallback(null)
     // Objekt-URL statt FileReader: Der fehlt im iOS-Blockierungsmodus.
-    setPhotoPreview((prev) => { if (prev) URL.revokeObjectURL(prev); return URL.createObjectURL(file) })
+    if (previewUrl.current) URL.revokeObjectURL(previewUrl.current)
+    previewUrl.current = URL.createObjectURL(file)
+    setPhotoPreview(previewUrl.current)
     setPreviewFailed(false)
     if (await ui.ensureAiConsent()) await identify(file)
     else setAiNote('Ohne KI-Erkennung: Wähle die Art unten selbst.')
@@ -208,15 +213,20 @@ export default function RegisterPlant() {
     try {
       let photo_url = null
       if (photoFile) {
-        let body = photoFile
-        let contentType = photoFile.type || 'image/jpeg'
-        try { body = (await resizeToBlob(photoFile)).blob; contentType = 'image/jpeg' } catch { /* Original hochladen */ }
-        const ext = contentType === 'image/png' ? 'png' : contentType === 'image/webp' ? 'webp' : contentType === 'image/heic' ? 'heic' : 'jpg'
-        const path = `${user.id}/${crypto.randomUUID()}.${ext}`
-        const { error: upErr } = await supabase.storage.from('plants')
-          .upload(path, body, { cacheControl: '31536000', upsert: false, contentType })
-        if (upErr) throw upErr
-        photo_url = supabase.storage.from('plants').getPublicUrl(path).data.publicUrl
+        // Nie das unveränderte Original hochladen: Es enthielte Aufnahmeort und Gerätedaten,
+        // und der Bucket ist öffentlich lesbar. Lässt sich das Foto nicht aufbereiten, wird
+        // die Pflanze ohne Foto angelegt.
+        let blob = null
+        try { blob = (await resizeToBlob(photoFile)).blob } catch { blob = null }
+        if (blob) {
+          const path = `${user.id}/${crypto.randomUUID()}.jpg`
+          const { error: upErr } = await supabase.storage.from('plants')
+            .upload(path, blob, { cacheControl: '31536000', upsert: false, contentType: 'image/jpeg' })
+          if (upErr) throw upErr
+          photo_url = supabase.storage.from('plants').getPublicUrl(path).data.publicUrl
+        } else {
+          ui.toast('Das Foto ließ sich nicht aufbereiten. Die Pflanze wird ohne Foto angelegt; du kannst später eines hinzufügen.', { duration: 8000 })
+        }
       }
 
       let fullSpecies = null

@@ -20,6 +20,13 @@ begin
     return new;
   end if;
 
+  -- Vom System ausgelöste Änderungen (Fremdschlüssel "on delete set null", wenn ein Slot oder Paket
+  -- administrativ entfernt wird) dürfen nicht an der Grenze scheitern. Solche Updates laufen in einem
+  -- verschachtelten Trigger; Aufrufe aus der App und aus RPCs haben Tiefe 1.
+  if tg_op = 'UPDATE' and pg_trigger_depth() > 1 then
+    return new;
+  end if;
+
   -- Änderungen an einer Pflanze, die schon ohne Sticker im selben Haushalt war, bleiben erlaubt.
   if tg_op = 'UPDATE'
      and old.slot_uuid is null
@@ -53,3 +60,7 @@ drop trigger if exists plants_zz_free_plant_limit on public.plants;
 create trigger plants_zz_free_plant_limit
   before insert or update of slot_uuid, archived_at, household_id on public.plants
   for each row execute function public.enforce_free_plant_limit();
+
+-- Rückbau, falls nötig:
+--   drop trigger if exists plants_zz_free_plant_limit on public.plants;
+--   drop function if exists public.enforce_free_plant_limit();

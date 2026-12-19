@@ -62,6 +62,9 @@ vom November 2025 (Ergänzung 5.1.2(i) zu Drittanbieter-KI). Einreichungsunterla
   Ablehnungsgrund nach 2.1). Erzeugt mit dem Markenzeichen aus `app/src/components/Brand.jsx`.
 - ✅ Foto-Auswahl funktioniert auch im iOS-Blockierungsmodus: Vorschau über Objekt-URL statt
   `FileReader` (dort abgeschaltet), Dekodierung mit Ausweichwegen (`app/src/lib/aiApi.js`).
+- ✅ Fotos verlassen das Gerät nie mit Metadaten: Regelweg ist die Neukodierung über Canvas; im
+  Ausweichweg entfernt `stripJpegMetadata` EXIF (GPS), XMP, IPTC und Zweitbilder, nur die Ausrichtung
+  bleibt. Andere Formate werden im Ausweichweg nicht gesendet.
 - ✅ Schriften lokal gebündelt, keine Analyse-Skripte in der nativen App.
 - ✅ Universal Links: AASA liegt auf www.planumplants.de; die Weiterleitung `/p/*` folgt mit dem Deploy.
 - 🔲 Push-Versand: `APNS_*`-Secrets und Zeitplan für `push-dispatch` fehlen.
