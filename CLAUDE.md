@@ -83,6 +83,9 @@ Gemüse im Topf. Haushalte und WGs teilen eine gemeinsame Pflegehistorie.
 8. **Haushalte & Slot-Pakete:** Beitritt per Sticker-Scan, Paketaktivierung per Code.
 9. **Push-Erinnerungen** bei fälligen Aktionen (Opt-in im Profil; Versand braucht `APNS_*`-Secrets und
    einen Zeitplan für `push-dispatch`); Affiliate-Shop (Reiter „Zubehör“ erscheint nur mit Produkten).
+   Amazon-Partner-ID zentral in `shop_settings` (Migration 17), Logik in `app/src/lib/partnerLinks.js`;
+   in der nativen App erst nach Freigabe im Partnerkonto (`amazon_tag_in_app`). Keine Amazon-Preise und
+   keine kopierten Amazon-Bilder: beides erlaubt das Partnerprogramm nur über die Creators API.
 10. **Verlauf** (Reiter): Pflege-Feed des Haushalts, live.
 11. **Sticker nachträglich verbinden:** freier Sticker → vorhandene Pflanze ohne Sticker auswählen.
 
