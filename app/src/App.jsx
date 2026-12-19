@@ -6,6 +6,7 @@ import Login from './pages/Login.jsx'
 import ResetPassword from './pages/ResetPassword.jsx'
 import AuthCallback from './pages/AuthCallback.jsx'
 import Dashboard from './pages/Dashboard.jsx'
+import Activity from './pages/Activity.jsx'
 import PlantDetail from './pages/PlantDetail.jsx'
 import RegisterPlant from './pages/RegisterPlant.jsx'
 import Settings from './pages/Settings.jsx'
@@ -30,6 +31,7 @@ export default function App() {
 
         <Route element={<ProtectedRoute><Layout /></ProtectedRoute>}>
           <Route index element={<Dashboard />} />
+          <Route path="activity" element={<Activity />} />
           <Route path="plant/new" element={<RegisterPlant />} />
           <Route path="plant/:id" element={<PlantDetail />} />
           <Route path="scan" element={<Scan />} />

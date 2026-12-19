@@ -5,9 +5,13 @@
     <key>CAPACITOR_DEBUG</key>
 	<string>$(CAPACITOR_DEBUG)</string>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>en</string>
+	<string>de</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>de</string>
+	</array>
 	<key>CFBundleDisplayName</key>
-        <string>Planum Plants</string>
+        <string>PlanumPlants</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -35,8 +39,6 @@
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
-		<string>UIInterfaceOrientationLandscapeLeft</string>
-		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 	<key>UISupportedInterfaceOrientations~ipad</key>
 	<array>
@@ -48,13 +50,11 @@
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Planum nutzt die Kamera, um Fotos deiner Pflanzen für Bilderkennung und Wachstumsverlauf aufzunehmen.</string>
-	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>Planum speichert Pflanzenfotos und Timelapse-Videos in deiner Fotomediathek.</string>
+	<string>PlanumPlants nutzt die Kamera, damit du deine Pflanzen und ihre Etiketten fotografieren kannst: für Artbestimmung, Foto-Diagnose und Bilderverlauf.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Planum greift auf deine Fotos zu, um Pflanzenbilder für den Wachstumsverlauf hinzuzufügen.</string>
+	<string>PlanumPlants greift auf die Fotos zu, die du auswählst, um sie einer Pflanze als Profilbild oder für den Bilderverlauf hinzuzufügen.</string>
 	<key>NFCReaderUsageDescription</key>
-	<string>Planum liest den NFC-Sticker an deiner Pflanze, um sie direkt zu öffnen und Pflege zu protokollieren.</string>
+	<string>PlanumPlants liest den NFC-Sticker an deiner Pflanze, um ihr Profil zu öffnen oder das Gießen einzutragen.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>remote-notification</string>

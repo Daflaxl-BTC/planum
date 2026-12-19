@@ -1,6 +1,6 @@
 # PlanumPlants – Pflanzenpflege mit NFC-Sticker
 
-> Stand 13.12.2026 (Wiederbelebung). Auftrag: Notion › Felix Ventures › Cockpit & System ›
+> Stand 19.12.2026 (App 1.0 fertig für die Einreichung; Wiederbelebung am 13.12.2026). Auftrag: Notion › Felix Ventures › Cockpit & System ›
 > Command Center › Planum › „Planum Wiederbelebungsprompt, Stand 2026-12-13“.
 
 ## Projektübersicht
@@ -18,12 +18,16 @@ Gemüse im Topf. Haushalte und WGs teilen eine gemeinsame Pflegehistorie.
   E6 Nachtwald / E1 Stille Linie (`docs/sticker-variants-e/`). Verpackung: Faltschachtel
   110 × 75 × 20 mm (`marketing/packaging/`). Alternative ohne Kleben: Pflanzenstecker aus Bambus
   bzw. beschichtetem Holz mit eingegossenem Chip (in Prüfung durch Claude-App).
-- **Ist-Stand:** Landing + Web-App live auf www.planumplants.de, Member-App im MVP-Stadium, iOS
-  per Capacitor begonnen (Build 3, TestFlight abgelaufen), Android fehlt.
+- **Ist-Stand (19.12.2026):** App 1.0 vollständig gestaltet und gebaut (Nachtwald-Oberfläche, alle
+  Kernfunktionen, KI-Einwilligung, Demo-Sticker für App Review). iOS Version 1.0, Build 4, nur iPhone,
+  Hochformat. Einreichung: `docs/app-store-einreichung.md`. Android-Projekt vorhanden, Store offen.
+- **Sticker noch nicht im Verkauf:** Die App nennt sie „bald erhältlich“ (Entscheidung Felix 19.12.2026)
+  und verkauft oder verlinkt nichts dazu (App Review 3.1.1).
 
 ## Produkt & Monetarisierung — Planum Free + Planum Base
 - **Planum Free:** Gratis-App (iOS, Android, Web), feste Zahl KI-Anfragen pro Monat, max. 5
-  Pflanzen ohne Sticker. Bilderverlauf + Zeitraffer gratis.
+  Pflanzen ohne Sticker je Haushalt (`app/src/lib/plantLimit.js`, serverseitig Migration 16).
+  Bilderverlauf + Zeitraffer gratis.
 - **Planum Base:** **29,99 € UVP** (Amazon + Pflanzenhandel). 10 Pflanzen = 20 NFC-Sticker
   (Profil + Gieß je Pflanze). Packungsclaim „10 Pflanzen.“, Unterzeile „20 NFC-Sticker — zwei für
   jede Pflanze“. Base-Vorteile hängen an den Sticker-Pflanzen (hardware-gebunden, App-Review 3.1.4),
@@ -62,7 +66,7 @@ Gemüse im Topf. Haushalte und WGs teilen eine gemeinsame Pflegehistorie.
   und nur nach Freigabe.
 - **Zahlungen:** Verkauf über Amazon/Handel; Stripe nur optional.
 
-## Kernfunktionen (Soll)
+## Kernfunktionen (umgesetzt in App 1.0)
 1. **Gieß-Tap:** Gieß-Sticker antippen → Pflegelog serverseitig per RPC, Wassertropfen-Quittung,
    10-Sekunden-Undo.
 2. **Profil-Tap:** öffnet Pflanze mit Pflegeprofil und KI-Assistent; freier Slot → Registrierung.
@@ -77,7 +81,17 @@ Gemüse im Topf. Haushalte und WGs teilen eine gemeinsame Pflegehistorie.
    🔴 hoher Bedarf.
 7. **Bild-Pipeline & Wachstum:** Fotoverlauf, Zeitraffer, Gesundheitsbewertung.
 8. **Haushalte & Slot-Pakete:** Beitritt per Sticker-Scan, Paketaktivierung per Code.
-9. **Push-Erinnerungen** bei fälligen Aktionen; Affiliate-Shop.
+9. **Push-Erinnerungen** bei fälligen Aktionen (Opt-in im Profil; Versand braucht `APNS_*`-Secrets und
+   einen Zeitplan für `push-dispatch`); Affiliate-Shop (Reiter „Zubehör“ erscheint nur mit Produkten).
+10. **Verlauf** (Reiter): Pflege-Feed des Haushalts, live.
+11. **Sticker nachträglich verbinden:** freier Sticker → vorhandene Pflanze ohne Sticker auswählen.
+
+## KI-Einwilligung (Pflicht, App Review 5.1.2(i) und DSGVO)
+Keine KI-Funktion sendet Daten ohne ausdrückliche Einwilligung. `useUi().ensureAiConsent()` vor jedem
+Aufruf einer KI-Edge-Function; der Reiter „Assistent“ zeigt bis dahin `AiConsentCard`. Gespeichert in
+`user_metadata.ai_consent` und lokal (`app/src/lib/aiConsent.js`), widerrufbar im Profil. Der Text nennt
+Anthropic und Kindwise samt Datenarten; ändert sich ein Empfänger, `AI_CONSENT_VERSION` erhöhen und
+`AiConsentBody`, die Datenschutzerklärung und `docs/app-store-einreichung.md` anpassen.
 
 ## KI-Funktionen (Claude API, so günstig wie möglich)
 | Funktion | Modell | Hinweis |
@@ -115,6 +129,12 @@ Erst-Charge-Seeds unter `supabase/seed/`; Encoding-CSV für Hersteller nach
 `docs/nfc-produktionsplan.md` §3.1 (Master-CSV bleibt intern).
 
 ## Design-Leitlinie
+Umsetzung: `app/tailwind.config.js` (Farben `forest`, `paper`, Akzent `clay`; Statusfarben `moss`,
+`ochre`, `clay`), `app/src/index.css` (Klassen `btn-*`, `input`, `card`, `chip`, `h-display`),
+`app/src/components/ui.jsx` (Hinweise, Bestätigungen, Sheets, Kopfzeilen; kein `alert`/`confirm`),
+`PlantArt.jsx` (gezeichnete Pflanzen statt Emoji), `Brand.jsx` (Marke, Sticker). Schriften lokal
+gebündelt (DM Serif Display, Inter), keine externen Schriftserver.
+
 Modern, ruhig, botanisch, hochwertig: tiefes Waldgrün, Erdtöne, Naturpapier, viel Weißraum,
 **eine** Akzentfarbe. Eigenständig, nicht die Holz-und-Beige-Welt von Kaffeekumpel. Dezente
 Mikroanimationen (Wassertropfen sinkt beim Gieß-Tap in die Erde, Blatt entfaltet sich beim
@@ -141,21 +161,21 @@ planum/
 ├── landing-page/          # Website (Vite/React), baut nach landing-page/dist, App unter /app
 ├── native/                # AASA, Entitlements, Icons
 ├── marketing/             # u. a. packaging/ (Faltschachtel-Dielines)
+├── marketing/app-store/   # Screenshots 1320 × 2868 für App Store Connect
 ├── scripts/               # Encoding-CSV-Generator, ios-testflight.sh
 ├── docs/                  # siehe Doku-Index
 └── vercel.json            # Build + Redirects/Rewrites
 ```
 
-## Nächste Schritte (Plan Code-Instanz, Stand 13.12.2026)
-1. 🔲 Drei NFC-Blocker: Route `/p/:slotUuid`, Vercel-Redirect `/p/*`, Auswertung `?action=giessen`
-   (serverseitig, Undo) — 13.12.
-2. 🔲 Lieferumfang 8: Encoding-CSV-Generator (Paar-System), Testcharge-Seed, Abnahmeprotokoll — 13.12.
-3. 🔲 Pflege-RPC, Gießvertretung, Realtime — 15.12.
-4. 🔲 KI-Funktionen über Claude API + Eval Plant.id vs. Claude — 16.12.
-5. 🔲 iOS-Review-Blocker (Entitlements verdrahten, Kontolöschung, Datenschutz-Link, Demo-Zugang) — 17.12.
-6. 🔲 Website neu (Preview) + Herkunftskarte — 18.12.
-7. 🔲 iOS bei Apple eingereicht, Android-Debug-Build — 18./19.12.
-8. 🔲 Testcharge 50 Blanko-Sticker mit iPhone, dann Musterbestellung (Pre-mortem vorher)
+## Nächste Schritte (Stand 19.12.2026)
+1. ✅ NFC-Blocker, Pflege-RPC, Gießvertretung, Realtime, KI über Claude API (Code-Instanz, 13.12.)
+2. ✅ App 1.0 gestaltet und gebaut, Review-Lücken geschlossen (19.12.)
+3. 🔲 Felix: `ANTHROPIC_API_KEY` setzen, Demo-Konto anlegen, Seed ausführen, Migration 16 freigeben
+4. 🔲 Felix: in App Store Connect Texte, Screenshots, Demo-Zugang eintragen und einreichen
+5. 🔲 `APNS_*`-Secrets + Zeitplan für `push-dispatch`, dann Push-Erinnerungen bewerben
+6. 🔲 Eval Plant.id vs. Claude Vision (30 Fotos), danach ggf. Kindwise entfernen
+7. 🔲 Testcharge 50 Blanko-Sticker mit iPhone, dann Musterbestellung (Pre-mortem vorher)
+8. 🔲 Android: FCM, Play-Store-Eintrag
 9. 🔲 Amazon-Listing, Beta mit 50 Nutzern
 
 ---
@@ -166,6 +186,7 @@ planum/
 - `docs/fahrplan-2026-09.md` — Lagebild und offene Widersprüche (Stand 05.09.2026)
 - `docs/markenrecherche-2026-09.md` — Marke PlanumPlants, Anmeldestrategie
 - `docs/entitlements-stufenmodell.md` — alter Stand Gratis/Basis/Pro, wird umgeschrieben
+- `docs/app-store-einreichung.md` — **Store-Texte, Datenschutzangaben, Notiz für App Review, Checkliste**
 - `docs/app-store-compliance.md`, `docs/ios-migration-plan.md`, `docs/ios-testflight-build.md` — iOS
 - `docs/DEPLOY-ANLEITUNG.md` — Deployment
 - `docs/businessplan.md`, `docs/marktanalyse-wettbewerb.md` — Geschäftsmodell (Preise veraltet)

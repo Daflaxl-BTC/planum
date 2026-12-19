@@ -8,7 +8,9 @@
 --
 -- Ergebnis: Haushalt mit aktiviertem Base-Paket (10 Slots), 3 Sticker-Pflanzen mit Pflegeverlauf,
 -- 1 Pflanze ohne Sticker. Prüfer sehen Dashboard, Ampel, Pflanzenseite, KI-Chat und Vertretung,
--- ohne einen NFC-Sticker zu besitzen.
+-- ohne einen NFC-Sticker zu besitzen. Der Paketcode beginnt mit PLNM-REVIEW: Daran erkennt die App
+-- den Vorführmodus und zeigt unter „Sticker“ den Abschnitt „Demo-Sticker“, der Profil- und Gieß-Tap
+-- für jede Sticker-Pflanze sowie einen freien Sticker auslöst (app/src/lib/household.js, demoSlots).
 
 do $$
 declare

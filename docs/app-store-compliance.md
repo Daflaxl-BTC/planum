@@ -1,48 +1,61 @@
-# Planum — App-Store-Compliance-Checkliste
+# PlanumPlants: App-Store-Compliance
 
-**Stand:** Gerüst (Phase 0) · **Inhalt final in Phase 2 (Compliance-Durchgang)**
-**Grundlage:** `docs/ios-migration-plan.md` Abschnitt 8.
+**Stand:** 19.12.2026, Version 1.0 (Build 4). Geprüft gegen die App Review Guidelines in der Fassung
+vom November 2025 (Ergänzung 5.1.2(i) zu Drittanbieter-KI). Einreichungsunterlagen:
+`docs/app-store-einreichung.md`.
 
-> Status-Legende: 🔲 offen · 🚧 in Arbeit · ✅ erledigt
+> ✅ umgesetzt und im Browser gegen Testdaten geprüft · 🟡 umgesetzt, Rest liegt außerhalb des Repos · 🔲 offen
 
----
+## 2.1 Vollständigkeit
 
-## 1. Guideline 3.1.1 — In-App-Kauf-Pflicht (kritisch)
+- ✅ Kein toter Reiter: „Zubehör“ erscheint nur, wenn es Produkte gibt.
+- ✅ Keine Systemdialoge (`alert`/`confirm`), keine englischen Fehlermeldungen, leere Zustände gestaltet.
+- ✅ Sticker-Abläufe ohne Hardware prüfbar: Demo-Sticker im Reiter „Sticker“, sobald der Haushalt ein
+  Paket mit Code `PLNM-REVIEW…` oder `PLNM-DEMO…` besitzt (`app/src/lib/household.js`).
+- 🟡 Demo-Konto samt Seed (`supabase/seed/review_demo_account.sql`): legt Felix an.
+- 🟡 KI-Funktionen brauchen `ANTHROPIC_API_KEY` als Supabase-Secret. Ohne Schlüssel zeigt die App eine
+  verständliche Fehlermeldung, App Review wertet das aber als unfertig.
 
-Digitale Freischaltung in der App **muss** per IAP möglich sein. Extern erworbener
-Code (Amazon-Sticker) darf Features **zusätzlich/optional** freischalten, aber nicht
-der **einzige** Weg sein; kein aktives Lenken aus der App zum externen Kauf.
+## 2.3 Zutreffende Angaben
 
-- 🔲 Basis **auch** als StoreKit-IAP („Basis freischalten") — nicht nur NFC/Code-Einlösung.
-- 🔲 Physische Einlösung als „bereits gekauft, hier einlösen" framen (kein Verkaufskanal in-App).
-- 🔲 Slot-Erweiterung (9,99 €/10 Slots) als reguläres StoreKit-Produkt.
-- 🔲 Pro-Cloud-Abo (2,99 €/Mo) als StoreKit-Auto-Renewable-Subscription.
-- 🔲 `iap-verify` Edge Function validiert Apple-Receipt/JWS serverseitig, setzt `entitlements`.
+- ✅ Beschreibung und App nennen die Sticker „bald erhältlich“ und versprechen keine Push-Mitteilungen.
+- Risiko: Apple kann Hinweise auf noch nicht erhältliche Hardware beanstanden. Ausweichlösung: Satz in
+  Beschreibung und App streichen, Grenze von fünf Pflanzen ohne Begründung belassen.
 
-## 2. Account-Löschung in-App (Apple-Pflicht seit 2022)
+## 3.1.1 und 3.1.4 Käufe
 
-- 🔲 In-App-Flow zum vollständigen Konto- + Datenlöschen (nicht nur Web/E-Mail).
-- 🔲 Serverseitige Kaskadenlöschung (auth.users → RLS `on delete cascade` greift).
+- ✅ Kein Kauf, kein Preis, kein Link zu einem Shop für Sticker in der App.
+- ✅ „Sticker-Set koppeln“ ordnet physische Sticker einem Haushalt zu (Hardware-Kopplung), schaltet
+  keine globalen Funktionen frei.
+- Risiko: Das höhere KI-Kontingent für Haushalte mit Stickern (Base) ist keine reine Hardware-Funktion.
+  Beanstandet Apple das, bleiben zwei Wege: Kontingent für alle angleichen oder Base zusätzlich als
+  In-App-Kauf anbieten.
 
-## 3. NFC
+## 4.8 Anmeldedienste
 
-- 🔲 `NFCReaderUsageDescription` in `Info.plist` klar formuliert (Zweck: Pflanzen-Slot antippen).
-- 🔲 Associated Domains + AASA live auf `planumplants.de` (`/nfc/*`, `/p/*`).
+- ✅ Die iOS-App bietet nur E-Mail und Passwort. „Mit Apple anmelden“ erscheint ausschließlich im Web.
 
-## 4. Datenschutz-Nutrition-Label (App Privacy)
+## 5.1.1 Datenerhebung, 5.1.1(v) Kontolöschung
 
-- 🔲 Kamerazugriff begründet (Pflanzenfotos, Bilderverlauf).
-- 🔲 Fotos/Storage-Nutzung deklariert.
-- 🔲 E-Mail (Auth/Magic-Link) deklariert.
-- 🔲 Keine Weitergabe an Dritte außer serverseitigen Verarbeitern (Plant.id, APNs) — prüfen/deklarieren.
+- ✅ Konto löschen in der App (Profil › Konto löschen, Bestätigung per E-Mail-Code, Edge Function
+  `delete-account`, Migration 14).
+- ✅ Berechtigungstexte in `Info.plist` beschreiben den tatsächlichen Zweck (Kamera, Fotos, NFC).
+- ✅ Mitteilungen nur nach ausdrücklichem Einschalten im Profil, kein Systemdialog beim Start.
+- ✅ `PrivacyInfo.xcprivacy` deckt E-Mail, Benutzer-ID, Fotos, andere Benutzerinhalte ab.
+- 🟡 Datenschutzerklärung um App, Anthropic, Kindwise und Apple ergänzt (`landing-page/datenschutz.html`);
+  wirksam mit dem nächsten Deploy von `main`.
 
-## 5. Sign in with Apple
+## 5.1.2(i) Drittanbieter-KI
 
-- 🔲 Prüfen: Pflicht **nur wenn** andere Social-Logins angeboten werden. Bei reinem
-  Magic-Link/E-Mail nicht zwingend — Status bestätigen.
+- ✅ Ausdrückliche Einwilligung vor jeder Übertragung, mit Empfängern (Anthropic, Kindwise) und
+  Datenarten. Eingebettet im Reiter „Assistent“ und als Schalter im Profil, jederzeit widerrufbar.
+- ✅ Ohne Einwilligung bleibt die App nutzbar; kein KI-Aufruf im Hintergrund.
+- 🔲 Auftragsverarbeitung mit Kindwise belegen (Vertrag, Speicherdauer). Bis dahin wäre es sauberer,
+  die Artbestimmung über Claude Vision laufen zu lassen (Eval steht aus).
 
-## 6. Sonstige Review-Stolpersteine
+## Technik
 
-- 🔲 Datenschutzerklärung + Support-URL im App Store Connect hinterlegt.
-- 🔲 Keine Secrets/Placeholder im Binary; alle Drittanbieter-Keys serverseitig.
-- 🔲 Demo-Account/Review-Notes für Apple-Reviewer (NFC-Flow ohne physischen Sticker testbar).
+- ✅ Nur iPhone (`TARGETED_DEVICE_FAMILY = 1`), Hochformat, iOS 15+. Keine iPad-Screenshots nötig.
+- ✅ Schriften lokal gebündelt, keine Analyse-Skripte in der nativen App.
+- ✅ Universal Links: AASA liegt auf www.planumplants.de; die Weiterleitung `/p/*` folgt mit dem Deploy.
+- 🔲 Push-Versand: `APNS_*`-Secrets und Zeitplan für `push-dispatch` fehlen.

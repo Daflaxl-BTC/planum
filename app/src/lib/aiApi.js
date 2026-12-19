@@ -114,3 +114,12 @@ export async function quotaStatus() {
   if (error) throw error
   return Object.fromEntries((data ?? []).map((r) => [r.bucket, r]))
 }
+
+// Verkleinertes JPEG als Blob, z. B. für den Upload des Profilfotos.
+export async function resizeToBlob(file, maxSide = 1568, quality = 0.85) {
+  const b64 = await resizeImage(file, maxSide, quality)
+  const bin = atob(b64)
+  const bytes = new Uint8Array(bin.length)
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
+  return { blob: new Blob([bytes], { type: 'image/jpeg' }), base64: b64 }
+}

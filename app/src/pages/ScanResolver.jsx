@@ -3,7 +3,12 @@ import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } 
 import { supabase } from '../lib/supabase.js'
 import { useAuth } from '../contexts/AuthContext.jsx'
 import { formatDueLabel, prettyAgo } from '../lib/careLogic.js'
-import { ChevronLeftIcon, LeafIcon, CheckIcon } from '../components/Icons.jsx'
+import { CheckIcon } from '../components/Icons.jsx'
+import { BackButton, Spinner } from '../components/ui.jsx'
+import { Mark, Wordmark, ProfileSticker } from '../components/Brand.jsx'
+import PlantArt from '../components/PlantArt.jsx'
+import ActivateSheetForm from '../components/ActivateForm.jsx'
+import { friendlyError } from '../lib/authErrors.js'
 
 // Einstieg für jeden Sticker-Tap: https://www.planumplants.de/p/{slot_uuid}
 // (Vercel leitet /p/* auf /app/p/* um; /qr/{uuid} ist Alias für alte Seeds).
@@ -39,7 +44,7 @@ export default function ScanResolver() {
   const validSlot = UUID_RE.test(slotUuid ?? '')
 
   return (
-    <div className="min-h-screen bg-cream-50">
+    <div className="min-h-screen bg-paper">
       <main className="max-w-md mx-auto pb-16">
         <Header loggedIn={!!user} />
         <div className="px-6">
@@ -59,23 +64,12 @@ export default function ScanResolver() {
 }
 
 function Header({ loggedIn }) {
-  const navigate = useNavigate()
   return (
-    <div className="px-6 pt-10 pb-6 flex items-center gap-3">
-      {loggedIn ? (
-        <button
-          onClick={() => navigate('/')}
-          className="w-10 h-10 rounded-full bg-white border border-sage-100 flex items-center justify-center hover:bg-sage-50 transition-colors"
-          aria-label="Zur Übersicht"
-        >
-          <ChevronLeftIcon className="w-5 h-5 text-sage-800" />
-        </button>
-      ) : (
-        <div className="w-10 h-10 rounded-2xl bg-moss-600 flex items-center justify-center">
-          <LeafIcon className="w-5 h-5 text-white" />
-        </div>
-      )}
-      <span className="font-display text-xl text-sage-900">PlanumPlants</span>
+    <div className="px-6 safe-top pb-6">
+      <div className="flex items-center gap-3 pt-3">
+        {loggedIn ? <BackButton to="/" label="Zur Übersicht" /> : <Mark className="w-10 h-10" />}
+        <Wordmark className="text-2xl" />
+      </div>
     </div>
   )
 }
@@ -121,8 +115,8 @@ function CareTap({ slotUuid, action, user }) {
   if (phase === 'undone') {
     return (
       <div className="card p-6 text-center animate-fade-up">
-        <h2 className="font-display text-xl text-sage-900 mb-2">Eintrag zurückgenommen</h2>
-        <p className="text-sm text-sage-500 mb-5">Es wurde nichts gespeichert.</p>
+        <h2 className="h-display text-2xl mb-2">Eintrag zurückgenommen</h2>
+        <p className="text-[15px] text-sage-600 mb-5">Es wurde nichts gespeichert.</p>
         <button className="btn-secondary w-full" onClick={() => run(true)}>
           Doch {ACTION_TEXT[action].done}
         </button>
@@ -139,10 +133,10 @@ function CareTap({ slotUuid, action, user }) {
   if (status === 'recently_logged') {
     return (
       <div className="card p-6 animate-fade-up">
-        <h2 className="font-display text-xl text-sage-900 mb-2">
+        <h2 className="h-display text-2xl mb-2">
           {row.plant_name || 'Diese Pflanze'} wurde schon {ACTION_TEXT[action].done}
         </h2>
-        <p className="text-sm text-sage-500 mb-5">
+        <p className="text-[15px] text-sage-600 mb-5">
           Letzter Eintrag {prettyAgo(row.last_logged_at)}. Zweimal kurz hintereinander
           schadet den meisten Pflanzen mehr als es hilft.
         </p>
@@ -160,8 +154,8 @@ function CareTap({ slotUuid, action, user }) {
   if (status === 'rate_limited') {
     return (
       <div className="card p-6 text-center animate-fade-up">
-        <h2 className="font-display text-xl text-sage-900 mb-2">Ist schon notiert</h2>
-        <p className="text-sm text-sage-500">
+        <h2 className="h-display text-2xl mb-2">Ist schon notiert</h2>
+        <p className="text-[15px] text-sage-600">
           Für {row.plant_name || 'diese Pflanze'} gibt es gerade einen frischen Eintrag. Danke!
         </p>
       </div>
@@ -228,10 +222,10 @@ function Logged({ row, action, slotUuid, onUndone }) {
     <div className="space-y-4">
       <div className="card p-6 text-center">
         <DropScene />
-        <h2 className="font-display text-2xl text-sage-900 mt-2 animate-fade-up">
+        <h2 className="h-display text-[26px] mt-5 animate-fade-up">
           {row.plant_name || 'Pflanze'} ist {ACTION_TEXT[action].done}
         </h2>
-        <div className="text-sm text-sage-500 mt-2 space-y-0.5 animate-fade-up">
+        <div className="text-[15px] text-sage-600 mt-2 space-y-0.5 animate-fade-up">
           {dueLabel && <p>{dueLabel}.</p>}
           {row.last_logged_at && <p>Davor: {prettyAgo(row.last_logged_at)}.</p>}
         </div>
@@ -242,10 +236,10 @@ function Logged({ row, action, slotUuid, onUndone }) {
             disabled={undoing}
             className="btn-ghost mt-5 text-sm"
           >
-            {undoing ? 'Wird zurückgenommen…' : `Rückgängig (${secondsLeft})`}
+            {undoing ? 'Wird zurückgenommen …' : `Rückgängig (${secondsLeft})`}
           </button>
         )}
-        {undoError && <p className="text-xs text-red-600 mt-2">{undoError}</p>}
+        {undoError && <p className="text-sm text-clay-700 mt-2">{undoError}</p>}
 
         {row.plant_id && (
           <Link to={`/plant/${row.plant_id}`} className="btn-primary w-full mt-5">
@@ -262,13 +256,20 @@ function Logged({ row, action, slotUuid, onUndone }) {
 // Wassertropfen sinkt in die Erde.
 function DropScene() {
   return (
-    <svg viewBox="0 0 120 120" className="w-28 h-28 mx-auto" aria-hidden="true">
-      <path d="M8 94 Q60 80 112 94 L112 116 Q60 122 8 116 Z" fill="#7e5131" />
-      <ellipse cx="60" cy="92" rx="22" ry="5" fill="#5a3a29" className="animate-soil-soak" />
-      <g className="animate-drop-fall">
-        <path d="M60 34 C60 34 47 50 47 59 a13 13 0 0 0 26 0 C73 50 60 34 60 34 Z" fill="#6d9bb8" />
-      </g>
-    </svg>
+    <div className="w-28 h-28 mx-auto rounded-4xl bg-forest-800 flex items-center justify-center">
+      <svg viewBox="0 0 120 120" className="w-24 h-24" aria-hidden="true">
+        <path d="M14 92 Q60 80 106 92 V112 Q60 118 14 112 Z" fill="#7E5131" />
+        <ellipse cx="60" cy="92" rx="22" ry="5" fill="#5A3A29" className="animate-soil-soak" />
+        <g className="animate-drop-fall">
+          <path d="M60 30 C60 30 47 46 47 55 a13 13 0 0 0 26 0 C73 46 60 30 60 30 Z" fill="#7DAFC6" />
+        </g>
+        <g className="animate-leaf-unfold" style={{ animationDelay: '1.15s' }}>
+          <path d="M60 90V66" stroke="#B9C8BC" strokeWidth="3.5" strokeLinecap="round" />
+          <path d="M60 74c-12-1-17-7.5-17-17 10.5 0 17 5.5 17 17Z" fill="#B9C8BC" />
+          <path d="M60 68c0-9.5 5-15 15-16 .6 9.5-4.4 15.3-15 16Z" fill="#95A27E" />
+        </g>
+      </svg>
+    </div>
   )
 }
 
@@ -324,10 +325,10 @@ function GuestExtras({ row, action, slotUuid }) {
   if (state === 'saved') {
     return (
       <div className="card p-6 text-center animate-fade-up">
-        <div className="w-12 h-12 mx-auto rounded-2xl bg-moss-100 flex items-center justify-center mb-3">
-          <CheckIcon className="w-6 h-6 text-moss-600" />
+        <div className="w-12 h-12 mx-auto rounded-2xl bg-forest-800 flex items-center justify-center mb-3">
+          <CheckIcon className="w-6 h-6 text-paper-50" />
         </div>
-        <p className="text-sm text-sage-600">
+        <p className="text-[15px] text-sage-700">
           Danke{name.trim() ? `, ${name.trim()}` : ''}! Der Haushalt sieht deinen Eintrag.
         </p>
       </div>
@@ -338,14 +339,14 @@ function GuestExtras({ row, action, slotUuid }) {
     <div className="space-y-4 animate-fade-up">
       {view?.briefing && (
         <div className="card p-5">
-          <h3 className="font-display text-lg text-sage-900 mb-1">Hinweise vom Haushalt</h3>
-          <p className="text-sm text-sage-600 whitespace-pre-line">{view.briefing}</p>
+          <h3 className="h-display text-xl mb-1">Hinweise vom Haushalt</h3>
+          <p className="text-[15px] text-sage-700 whitespace-pre-line">{view.briefing}</p>
         </div>
       )}
 
       <form onSubmit={save} className="card p-5 space-y-4">
         <div>
-          <h3 className="font-display text-lg text-sage-900">Magst du noch etwas ergänzen?</h3>
+          <h3 className="h-display text-xl">Magst du noch etwas ergänzen?</h3>
           <p className="text-xs text-sage-500 mt-0.5">Alles freiwillig. Ein Konto brauchst du nicht.</p>
         </div>
         <div>
@@ -357,7 +358,7 @@ function GuestExtras({ row, action, slotUuid }) {
             maxLength={40}
             autoComplete="given-name"
             onChange={(e) => setName(e.target.value)}
-            placeholder="z. B. Anna von nebenan"
+            placeholder="Zum Beispiel: Anna von nebenan"
           />
         </div>
         <div>
@@ -369,10 +370,10 @@ function GuestExtras({ row, action, slotUuid }) {
                 key={a}
                 onClick={() => toggle(a)}
                 aria-pressed={extras.includes(a)}
-                className={`px-3.5 py-2 rounded-full text-sm border transition-colors ${
+                className={`px-4 h-10 rounded-full text-sm font-medium border transition-colors ${
                   extras.includes(a)
-                    ? 'bg-moss-600 border-moss-600 text-white'
-                    : 'bg-white border-sage-200 text-sage-700 hover:bg-sage-50'
+                    ? 'bg-forest-800 border-forest-800 text-paper-50'
+                    : 'bg-paper-50 border-forest-800/15 text-forest-700'
                 }`}
               >
                 {ACTION_TEXT[a].extra}
@@ -388,12 +389,12 @@ function GuestExtras({ row, action, slotUuid }) {
             value={note}
             maxLength={280}
             onChange={(e) => setNote(e.target.value)}
-            placeholder="z. B. Gelbes Blatt entfernt"
+            placeholder="Zum Beispiel: gelbes Blatt entfernt"
           />
         </div>
         {error && <ErrorBox message={error} />}
         <button type="submit" className="btn-primary w-full" disabled={state === 'busy'}>
-          {state === 'busy' ? 'Wird gespeichert…' : 'Speichern'}
+          {state === 'busy' ? 'Wird gespeichert …' : 'Speichern'}
         </button>
       </form>
     </div>
@@ -429,33 +430,33 @@ function GuestProfile({ slotUuid }) {
   return (
     <div className="space-y-4">
       <div className="card overflow-hidden">
-        {view.photo_url && (
-          <img src={view.photo_url} alt={view.plant_name} className="w-full h-56 object-cover" />
-        )}
+        {view.photo_url
+          ? <img src={view.photo_url} alt={view.plant_name} className="w-full h-64 object-cover" />
+          : <PlantArt name={view.plant_name} species={view.species_name ?? ''} className="w-full h-56" rounded="rounded-none" hero />}
         <div className="p-6">
-          <LeafIcon className="w-6 h-6 text-moss-600 animate-leaf-unfold" />
-          <h2 className="font-display text-2xl text-sage-900 mt-2">{view.plant_name}</h2>
-          {view.species_name && <p className="text-sm text-sage-500 italic">{view.species_name}</p>}
-          <p className="text-sm text-sage-600 mt-3">
+          
+          <h2 className="h-display text-[26px] mt-2">{view.plant_name}</h2>
+          {view.species_name && <p className="text-[15px] text-sage-600 italic">{view.species_name}</p>}
+          <p className="text-[15px] text-sage-700 mt-3">
             {formatDueLabel(view.next_water_due_at, 'Gießen')}
             {view.last_watered_at ? ` · zuletzt ${prettyAgo(view.last_watered_at)}` : ''}
           </p>
-          <p className="text-xs text-sage-400 mt-1">
+          <p className="text-xs text-sage-500 mt-1">
             Vertretung aktiv bis {new Date(view.cover_ends_at).toLocaleDateString('de-DE', { day: 'numeric', month: 'long' })}
           </p>
         </div>
       </div>
       {view.briefing && (
         <div className="card p-5">
-          <h3 className="font-display text-lg text-sage-900 mb-1">Hinweise vom Haushalt</h3>
-          <p className="text-sm text-sage-600 whitespace-pre-line">{view.briefing}</p>
+          <h3 className="h-display text-xl mb-1">Hinweise vom Haushalt</h3>
+          <p className="text-[15px] text-sage-700 whitespace-pre-line">{view.briefing}</p>
         </div>
       )}
       <Link to={`/p/${slotUuid}?action=giessen`} className="btn-primary w-full">
         Jetzt als gegossen eintragen
       </Link>
-      <p className="text-center text-xs text-sage-400">
-        Gehört dir die Pflanze? <Link to="/login" state={{ from: `/p/${slotUuid}` }} className="text-moss-600 hover:underline">Anmelden</Link>
+      <p className="text-center text-xs text-sage-500">
+        Gehört dir die Pflanze? <Link to="/login" state={{ from: `/p/${slotUuid}` }} className="font-semibold text-forest-800 underline underline-offset-4">Anmelden</Link>
       </p>
     </div>
   )
@@ -511,28 +512,24 @@ function MemberProfile({ slotUuid }) {
 // Bausteine
 // ---------------------------------------------------------------------------
 
-function Loading({ text = 'Sticker wird geprüft…' }) {
+function Loading({ text = 'Sticker wird geprüft …' }) {
   return (
-    <div className="card p-8 text-center">
-      <LeafIcon className="w-8 h-8 mx-auto text-moss-600 animate-leaf-unfold" />
-      <p className="text-sm text-sage-500 mt-4">{text}</p>
+    <div className="card p-10 text-center">
+      <Spinner className="w-8 h-8" />
+      <p className="text-[15px] text-sage-600 mt-4">{text}</p>
     </div>
   )
 }
 
 function ErrorBox({ message }) {
-  return (
-    <p className="text-sm text-red-600 bg-red-50 border border-red-100 rounded-xl px-4 py-3">
-      {message || 'Etwas ist schiefgelaufen.'}
-    </p>
-  )
+  return <p className="note-error" role="alert">{friendlyError({ message }, 'Etwas ist schiefgelaufen. Bitte versuch es erneut.')}</p>
 }
 
 function LoginNeeded({ from, title, text }) {
   return (
     <div className="card p-6 animate-fade-up">
-      <h2 className="font-display text-xl text-sage-900 mb-2">{title}</h2>
-      <p className="text-sm text-sage-500 mb-5">{text}</p>
+      <h2 className="h-display text-2xl mb-2">{title}</h2>
+      <p className="text-[15px] text-sage-600 mb-6 leading-relaxed">{text}</p>
       <Link to="/login" state={{ from }} className="btn-primary w-full">Anmelden</Link>
     </div>
   )
@@ -540,83 +537,25 @@ function LoginNeeded({ from, title, text }) {
 
 function UnknownSlot() {
   return (
-    <div className="card p-6 text-center">
-      <div className="w-14 h-14 mx-auto rounded-2xl bg-sage-100 flex items-center justify-center mb-4">
-        <LeafIcon className="w-7 h-7 text-sage-400" />
-      </div>
-      <h2 className="font-display text-xl text-sage-900 mb-2">Sticker unbekannt</h2>
-      <p className="text-sm text-sage-500">
+    <div className="card p-7 text-center">
+      <ProfileSticker className="w-20 h-20 mx-auto opacity-30" />
+      <h2 className="h-display text-2xl mt-5 mb-2">Sticker unbekannt</h2>
+      <p className="text-[15px] text-sage-600 leading-relaxed">
         Diesen Sticker kennen wir nicht. Prüfe, ob er von PlanumPlants stammt.
       </p>
+      <Link to="/" className="btn-secondary mt-6">Zur App</Link>
     </div>
   )
 }
 
 function NeedsActivation({ onSuccess }) {
-  const [code, setCode] = useState('')
-  const [submitting, setSubmitting] = useState(false)
-  const [error, setError] = useState(null)
-
-  async function handleSubmit(e) {
-    e.preventDefault()
-    if (submitting) return
-    setSubmitting(true)
-    setError(null)
-    try {
-      // Default-Haushalt des Users holen (in der Praxis genau einer).
-      const { data: members, error: mErr } = await supabase
-        .from('household_members')
-        .select('household_id, joined_at')
-        .order('joined_at', { ascending: true })
-        .limit(1)
-      if (mErr) throw mErr
-      const householdId = members?.[0]?.household_id
-      if (!householdId) {
-        throw new Error('Du bist noch in keinem Haushalt. Melde dich neu an und versuch es erneut.')
-      }
-      const { error: actErr } = await supabase.rpc('activate_qr_package', {
-        p_code: code.trim(),
-        p_household_id: householdId,
-      })
-      if (actErr) throw actErr
-      onSuccess?.()
-    } catch (err) {
-      setError(err.message || 'Aktivierung fehlgeschlagen.')
-      setSubmitting(false)
-    }
-  }
-
   return (
     <div className="card p-6">
-      <div className="w-14 h-14 rounded-2xl bg-moss-100 flex items-center justify-center mb-4">
-        <LeafIcon className="w-7 h-7 text-moss-600" />
-      </div>
-      <h2 className="font-display text-xl text-sage-900 mb-2">Paket aktivieren</h2>
-      <p className="text-sm text-sage-500 mb-5">
-        Dieser Sticker gehört zu einem Paket, das noch nicht freigeschaltet ist.
-        Gib den Code aus deiner Verpackung ein.
+      <h2 className="h-display text-2xl mb-2">Sticker-Set koppeln</h2>
+      <p className="text-[15px] text-sage-600 mb-5 leading-relaxed">
+        Dieser Sticker gehört zu einem Set, das noch keinem Haushalt zugeordnet ist. Der Code steht innen in der Verpackung.
       </p>
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div>
-          <label className="label" htmlFor="activation-code">Aktivierungscode</label>
-          <input
-            id="activation-code"
-            type="text"
-            required
-            autoFocus
-            value={code}
-            onChange={(e) => setCode(e.target.value.toUpperCase())}
-            placeholder="PLNM-XXXX-YYYY"
-            className="input font-mono tracking-wider"
-            disabled={submitting}
-          />
-          <p className="text-xs text-sage-400 mt-1">Steht innen in deiner Verpackung.</p>
-        </div>
-        {error && <ErrorBox message={error} />}
-        <button type="submit" className="btn-primary w-full" disabled={submitting}>
-          {submitting ? 'Wird aktiviert…' : 'Code aktivieren'}
-        </button>
-      </form>
+      <ActivateSheetForm onDone={onSuccess} />
     </div>
   )
 }
@@ -633,7 +572,7 @@ function NeedsJoin({ slotUuid, householdName, onSuccess }) {
       p_slot_uuid: slotUuid,
     })
     if (joinErr) {
-      setError(joinErr.message || 'Beitritt fehlgeschlagen.')
+      setError(joinErr.message || 'Der Beitritt hat nicht geklappt.')
       setSubmitting(false)
       return
     }
@@ -642,18 +581,15 @@ function NeedsJoin({ slotUuid, householdName, onSuccess }) {
 
   return (
     <div className="card p-6">
-      <div className="w-14 h-14 rounded-2xl bg-moss-100 flex items-center justify-center mb-4">
-        <CheckIcon className="w-7 h-7 text-moss-600" />
-      </div>
-      <h2 className="font-display text-xl text-sage-900 mb-2">Haushalt beitreten?</h2>
-      <p className="text-sm text-sage-500 mb-5">
+      <h2 className="h-display text-2xl mb-2">Haushalt beitreten?</h2>
+      <p className="text-[15px] text-sage-600 mb-5">
         Diese Pflanze gehört zum Haushalt
         {householdName ? <> <span className="font-medium text-sage-800">„{householdName}“</span></> : null}.
         Wenn du beitrittst, kannst du die Pflanzen darin sehen und mitpflegen.
       </p>
       {error && <div className="mb-3"><ErrorBox message={error} /></div>}
       <button onClick={handleJoin} className="btn-primary w-full" disabled={submitting}>
-        {submitting ? 'Trete bei…' : 'Beitreten'}
+        {submitting ? 'Einen Moment …' : 'Beitreten'}
       </button>
     </div>
   )
