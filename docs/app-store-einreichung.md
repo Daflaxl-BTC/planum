@@ -1,4 +1,4 @@
-# App-Store-Einreichung PlanumPlants 1.0 (Build 5)
+# App-Store-Einreichung PlanumPlants 1.0 (Build 6)
 
 Stand 19.12.2026. Texte zum Einfügen in App Store Connect, Antworten für die Datenschutzangaben und
 die Notiz für App Review. Bundle-ID `de.planumplants.app`, nur iPhone, Hochformat, iOS 15 oder neuer.
