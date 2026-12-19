@@ -6,7 +6,7 @@ import { supabase } from './supabase.js'
 const VERB = { water: 'gegossen', fertilize: 'gedüngt', repot: 'umgetopft', mist: 'besprüht', prune: 'geschnitten', photo: 'fotografiert' }
 
 export function describeLog(log, plantName) {
-  const who = log.source === 'vertretung' ? (log.guest_name ? `${log.guest_name} (Vertretung)` : 'Die Vertretung') : 'Jemand aus dem Haushalt'
+  const who = log.source === 'vertretung' ? (log.guest_name ? `${log.guest_name} (Gast)` : 'Ein Gast') : 'Jemand aus dem Haushalt'
   return `${who} hat ${plantName ?? 'eine Pflanze'} ${VERB[log.action] ?? 'gepflegt'}.`
 }
 

@@ -167,7 +167,7 @@ function CareTap({ slotUuid, action, user }) {
         <LoginNeeded
           from={from}
           title="Diese Pflanze gehört zu einem Haushalt"
-          text="Melde dich an, um das Gießen einzutragen. Wenn du nur vertrittst: Bitte den Besitzer, in der App eine Gießvertretung zu starten. Dann klappt es ohne Konto."
+          text="Der Haushalt hat das Eintragen ohne Anmeldung ausgeschaltet. Melde dich an oder bitte den Besitzer, eine Gießvertretung zu starten. Dann klappt es ohne Konto."
         />
       )
     }
@@ -442,7 +442,9 @@ function GuestProfile({ slotUuid }) {
             {view.last_watered_at ? ` · zuletzt ${prettyAgo(view.last_watered_at)}` : ''}
           </p>
           <p className="text-xs text-sage-500 mt-1">
-            Vertretung aktiv bis {new Date(view.cover_ends_at).toLocaleDateString('de-DE', { day: 'numeric', month: 'long' })}
+            {view.cover_ends_at
+              ? `Vertretung aktiv bis ${new Date(view.cover_ends_at).toLocaleDateString('de-DE', { day: 'numeric', month: 'long' })}`
+              : 'Eintragen geht ohne App und ohne Anmeldung.'}
           </p>
         </div>
       </div>

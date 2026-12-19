@@ -5,13 +5,13 @@ export async function myHousehold(retry = true) {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return null
   const { data, error } = await supabase.from('household_members')
-    .select('household_id, role, joined_at, household:households(id, name)')
+    .select('household_id, role, joined_at, household:households(id, name, guest_logging)')
     .eq('user_id', user.id)
     .order('joined_at', { ascending: true })
     .limit(1)
   if (error) throw error
   const row = data?.[0]
-  if (row) return { id: row.household_id, role: row.role, name: row.household?.name ?? 'Mein Haushalt' }
+  if (row) return { id: row.household_id, role: row.role, name: row.household?.name ?? 'Mein Haushalt', guest_logging: row.household?.guest_logging !== false }
   // Konto ohne Haushalt (Altkonto oder Sonderfall): einmal serverseitig anlegen und neu lesen.
   if (!retry) return null
   const { error: ensureErr } = await supabase.rpc('ensure_my_household')

@@ -45,7 +45,7 @@ export default function Activity() {
   }, [logs])
 
   function who(log) {
-    if (log.source === 'vertretung') return log.guest_name ? `${log.guest_name} (Vertretung)` : 'Vertretung'
+    if (log.source === 'vertretung') return log.guest_name ? `${log.guest_name} (Gast)` : 'Gast'
     if (log.user_id === user?.id) return log.source === 'nfc' ? 'Du, per Sticker' : 'Du'
     return log.source === 'nfc' ? 'Haushalt, per Sticker' : 'Haushalt'
   }

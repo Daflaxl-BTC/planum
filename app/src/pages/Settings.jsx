@@ -7,6 +7,7 @@ import { initPushNotifications, pushStatus } from '../lib/push.js'
 import { friendlyError } from '../lib/authErrors.js'
 import { FREE_PLANT_LIMIT } from '../lib/plantLimit.js'
 import CoverPanel from '../components/CoverPanel.jsx'
+import GuestAccessCard from '../components/GuestAccessCard.jsx'
 import ActivateSheet from '../components/ActivateSheet.jsx'
 import { AiConsentBody, PageHeader, Sheet, Toggle, useUi } from '../components/ui.jsx'
 import { BellIcon, ChevronRightIcon, LogoutIcon, MailIcon, PencilIcon, ShieldIcon, SparklesIcon, TagIcon, TrashIcon } from '../components/Icons.jsx'
@@ -99,6 +100,8 @@ export default function Settings() {
             Mitbewohner treten bei, indem sie einen eurer Sticker antippen und sich anmelden.
           </p>
         </div>
+
+        <GuestAccessCard household={household} onChanged={(v) => setHousehold((h) => ({ ...h, guest_logging: v }))} />
 
         <CoverPanel householdId={household?.id} userId={user?.id} />
 
