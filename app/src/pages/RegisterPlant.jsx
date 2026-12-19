@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
 import { useAuth } from '../contexts/AuthContext.jsx'
@@ -9,73 +9,11 @@ import { friendlyError } from '../lib/authErrors.js'
 import { FullScreenLoader, PageHeader, Spinner, useUi } from '../components/ui.jsx'
 import { LightPicker, RoomPicker } from '../components/EditPlantSheet.jsx'
 import PlantArt, { PlantImage } from '../components/PlantArt.jsx'
+import SpeciesSelect from '../components/SpeciesSelect.jsx'
 import { ProfileSticker } from '../components/Brand.jsx'
-import { CameraIcon, CheckIcon, ChevronDownIcon, NfcIcon, SparklesIcon, TagIcon, XIcon } from '../components/Icons.jsx'
+import { CameraIcon, CheckIcon, NfcIcon, SparklesIcon, TagIcon } from '../components/Icons.jsx'
 
 const MIN_SUGGESTION_PROBABILITY = 0.05
-
-function SpeciesSelect({ species, value, onChange }) {
-  const [query, setQuery] = useState('')
-  const [open, setOpen] = useState(false)
-  const containerRef = useRef(null)
-  const inputRef = useRef(null)
-  const selected = useMemo(() => species.find((s) => s.id === value) ?? null, [species, value])
-
-  useEffect(() => { if (!open) setQuery(selected ? selected.common_name_de || selected.scientific_name : '') }, [selected, open])
-  useEffect(() => {
-    function onClick(e) { if (containerRef.current && !containerRef.current.contains(e.target)) setOpen(false) }
-    document.addEventListener('mousedown', onClick)
-    document.addEventListener('touchstart', onClick)
-    return () => { document.removeEventListener('mousedown', onClick); document.removeEventListener('touchstart', onClick) }
-  }, [])
-
-  const filtered = useMemo(() => {
-    if (!open) return []
-    const q = query.trim().toLowerCase()
-    const list = !q ? species : species.filter((s) =>
-      (s.common_name_de ?? '').toLowerCase().includes(q) || (s.scientific_name ?? '').toLowerCase().includes(q))
-    return list.slice(0, 40)
-  }, [open, query, species])
-
-  function pick(s) { onChange(s.id); setQuery(s.common_name_de || s.scientific_name); setOpen(false); inputRef.current?.blur() }
-
-  return (
-    <div ref={containerRef} className="relative">
-      <input ref={inputRef} type="text" value={query} autoComplete="off" aria-label="Art suchen"
-        onChange={(e) => { setQuery(e.target.value); setOpen(true); if (value) onChange('') }}
-        onFocus={() => { if (selected) setQuery(''); setOpen(true) }}
-        placeholder="Art suchen, zum Beispiel Monstera" className="input pr-12" />
-      <button type="button" tabIndex={-1} aria-label={value ? 'Auswahl löschen' : 'Liste öffnen'}
-        onClick={() => { if (value) { onChange(''); setQuery(''); setOpen(true); inputRef.current?.focus() } else setOpen((o) => !o) }}
-        className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full flex items-center justify-center text-sage-500">
-        {value ? <XIcon className="w-4 h-4" /> : <ChevronDownIcon className={`w-4 h-4 transition-transform ${open ? 'rotate-180' : ''}`} />}
-      </button>
-      {open && (
-        <div className="absolute z-20 inset-x-0 mt-2 rounded-3xl border border-forest-800/10 bg-paper-50 shadow-lift overflow-hidden">
-          {filtered.length === 0 ? (
-            <p className="px-4 py-4 text-sm text-sage-600">Keine Art gefunden. Du kannst die Pflanze trotzdem anlegen und die Art später klären.</p>
-          ) : (
-            <ul className="max-h-72 overflow-y-auto py-1">
-              {filtered.map((s) => (
-                <li key={s.id}>
-                  <button type="button" onClick={() => pick(s)}
-                    className={`w-full flex items-center gap-3 px-3 py-2 text-left ${s.id === value ? 'bg-forest-800/5' : ''}`}>
-                    <PlantArt name={s.scientific_name} species={`${s.scientific_name} ${s.common_name_de}`} className="w-10 h-10 flex-shrink-0" rounded="rounded-xl" />
-                    <span className="flex-1 min-w-0">
-                      <span className="block text-[15px] font-medium text-forest-900 truncate">{s.common_name_de || s.scientific_name}</span>
-                      <span className="block text-xs text-sage-500 italic truncate">{s.scientific_name}</span>
-                    </span>
-                    {s.id === value && <CheckIcon className="w-4 h-4 text-forest-700 flex-shrink-0" />}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      )}
-    </div>
-  )
-}
 
 export default function RegisterPlant() {
   const navigate = useNavigate()
@@ -99,6 +37,7 @@ export default function RegisterPlant() {
   const [identifying, setIdentifying] = useState(false)
   const [aiSuggestions, setAiSuggestions] = useState(null)
   const [aiNote, setAiNote] = useState(null)
+  const [identifyFailed, setIdentifyFailed] = useState(false)
   const [detectedFallback, setDetectedFallback] = useState(null)
   const [labelBusy, setLabelBusy] = useState(false)
 
@@ -131,6 +70,7 @@ export default function RegisterPlant() {
     setPhotoFile(file)
     setAiSuggestions(null)
     setAiNote(null)
+    setIdentifyFailed(false)
     setDetectedFallback(null)
     // Objekt-URL statt FileReader: Der fehlt im iOS-Blockierungsmodus.
     if (previewUrl.current) URL.revokeObjectURL(previewUrl.current)
@@ -138,25 +78,28 @@ export default function RegisterPlant() {
     setPhotoPreview(previewUrl.current)
     setPreviewFailed(false)
     if (await ui.ensureAiConsent()) await identify(file)
-    else setAiNote('Ohne KI-Erkennung: Wähle die Art unten selbst.')
+    else setAiNote('Ohne KI-Erkennung: Wähle die Art unten selbst oder lass sie vorerst offen.')
   }
 
   async function identify(file) {
     setIdentifying(true)
+    setIdentifyFailed(false)
+    setAiNote(null)
     try {
       const { base64 } = await resizeToBlob(file, 1280)
       const { data, error: fnErr } = await supabase.functions.invoke('identify-plant', { body: { image_base64: base64 } })
       if (fnErr) throw fnErr
-      if (data?.diag_error) { setAiNote('Die Erkennung ist gerade nicht erreichbar. Wähle die Art unten selbst.'); return }
+      if (data?.diag_error) { setIdentifyFailed(true); setAiNote('Die Erkennung hat gerade nicht geklappt. Du kannst die Pflanze trotzdem anlegen: Sie startet mit einem Standardplan, und die Art trägst du später im Profil der Pflanze nach.'); return }
       const list = (data?.suggestions ?? []).filter((s) => (s.probability ?? 0) >= MIN_SUGGESTION_PROBABILITY).slice(0, 3)
       setAiSuggestions(list)
-      if (list.length === 0) setAiNote('Keine eindeutige Erkennung. Wähle die Art unten selbst oder fotografiere das Etikett.')
+      if (list.length === 0) setAiNote('Keine eindeutige Erkennung. Fotografiere das Etikett, wähle die Art unten selbst oder lass sie vorerst offen.')
       const best = data?.best_match_species_id
       if (best && !form.species_id) chooseSpecies(best)
     } catch (err) {
       const quota = err?.context?.status === 429
-      setAiNote(quota ? 'Dein Kontingent für Artbestimmungen ist für diesen Monat aufgebraucht. Wähle die Art unten selbst.'
-        : 'Die Erkennung ist gerade nicht erreichbar. Wähle die Art unten selbst.')
+      setIdentifyFailed(!quota)
+      setAiNote(quota ? 'Dein Kontingent für Artbestimmungen ist für diesen Monat aufgebraucht. Wähle die Art unten selbst oder lass sie vorerst offen.'
+        : 'Die Erkennung hat gerade nicht geklappt. Du kannst die Pflanze trotzdem anlegen: Sie startet mit einem Standardplan, und die Art trägst du später im Profil der Pflanze nach.')
     } finally {
       setIdentifying(false)
     }
@@ -335,6 +278,9 @@ export default function RegisterPlant() {
             <p className="flex items-center gap-2 text-sm text-sage-700 mt-3"><Spinner className="w-4 h-4" />Foto wird ausgewertet …</p>
           )}
           {aiNote && !identifying && <p className="text-sm text-sage-700 mt-3 leading-snug">{aiNote}</p>}
+          {identifyFailed && !identifying && photoFile && (
+            <button type="button" onClick={() => identify(photoFile)} className="btn-ghost btn-sm mt-2 -ml-2">Erkennung erneut versuchen</button>
+          )}
 
           {aiSuggestions?.length > 0 && (
             <div className="mt-4 space-y-2">
@@ -371,12 +317,12 @@ export default function RegisterPlant() {
         </section>
 
         <section>
-          <label className="label" htmlFor="plant-species">Art</label>
+          <label className="label" htmlFor="plant-species">Art <span className="font-normal text-sage-500">(optional)</span></label>
           <div id="plant-species"><SpeciesSelect species={species} value={form.species_id} onChange={chooseSpecies} /></div>
           <p className="text-xs text-sage-500 mt-2 leading-snug">
             {detectedFallback && !form.species_id
               ? `Für „${detectedFallback.scientific_name}“ gilt zunächst ein Standardplan.`
-              : 'Aus der Art ergeben sich Gieß- und Düngeabstände.'}
+              : 'Aus der Art ergeben sich Gieß- und Düngeabstände. Ohne Art gilt zunächst ein Standardplan.'}
           </p>
         </section>
 

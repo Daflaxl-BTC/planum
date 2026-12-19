@@ -28,14 +28,20 @@
 //     Pflegedaten anlegen, species_id zurueck
 //   - Kein Match, probability < 0.6 → species_id null (informativer Fallback)
 //
+// Ausweichweg: Antwortet Plant.id nicht oder mit einem Fehler, bestimmt Claude Vision (Haiku)
+// die Art aus demselben Foto. Erst wenn auch das scheitert, meldet die Funktion diag_error.
+//
 // Secrets:
-//   KINDWISE_API_KEY  — von admin.kindwise.com (Plant.id Produkt)
+//   KINDWISE_API_KEY   — von admin.kindwise.com (Plant.id Produkt)
+//   ANTHROPIC_API_KEY  — für den Ausweichweg
 //
 // Das Service-Role-Key wird nur fuer den Auto-Populate-INSERT in plant_species
 // verwendet, niemals dem Client exponiert.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
-import { finishFlat, release, reserve } from "../_shared/aiQuota.ts";
+import { finish, finishFlat, release, reserve } from "../_shared/aiQuota.ts";
+import { checkImage, clamp } from "../_shared/claude.ts";
+import { scanImage } from "../_shared/speciesScan.ts";
 
 const PLANT_ID_URL = "https://plant.id/api/v3/identification";
 const AUTO_POPULATE_THRESHOLD = 0.6;
@@ -110,6 +116,45 @@ function buildCareNotes(details: any): string | null {
   return parts.join("\n\n").slice(0, 1500);
 }
 
+// Botanischer Name auf Gattung + Art kürzen (Autorenkürzel wie "Roxb." entfallen), damit der
+// Abgleich mit plant_species greift. Hybridzeichen bleibt erhalten: "Citrus × limon".
+function binomial(raw: string): string {
+  const words = raw.replace(/[^A-Za-zÀ-ÿ×\-\s.']/g, "").replace(/\s+/g, " ").trim().split(" ");
+  if (words.length < 2) return "";
+  const hybrid = words[1] === "×" || words[1].toLowerCase() === "x";
+  const parts = hybrid ? words.slice(0, 3) : words.slice(0, 2);
+  if (parts.length < (hybrid ? 3 : 2)) return "";
+  const genus = parts[0].charAt(0).toUpperCase() + parts[0].slice(1).toLowerCase();
+  return [genus, ...parts.slice(1).map((w) => w.toLowerCase())].join(" ").slice(0, 120);
+}
+
+// Ausweichweg: Art per Claude Vision bestimmen, Ergebnis im Format der Plant.id-Vorschläge.
+// Wirft, wenn das Bild unbrauchbar ist oder der Aufruf scheitert; eine Ablehnung ergibt eine leere Liste.
+async function identifyWithClaude(
+  imageBase64: string, admin: any, reservation: any,
+): Promise<Array<{ name?: string; probability?: number; details?: any }>> {
+  const img = checkImage(imageBase64);
+  if ("error" in img) throw new Error(`image: ${img.error}`);
+  const res = await scanImage(img);
+  await finish(admin, reservation, res.model, res.usage);
+  if (res.refused || !res.scan) return [];
+  const out: Array<{ name?: string; probability?: number; details?: any }> = [];
+  const sci = res.scan.scientific_name ? binomial(res.scan.scientific_name) : "";
+  if (sci) {
+    out.push({
+      name: sci,
+      probability: clamp(res.scan.confidence, 0, 1, 0),
+      details: { common_names: res.scan.common_name_de ? [res.scan.common_name_de.slice(0, 80)] : [] },
+    });
+  }
+  for (const alt of (res.scan.alternatives ?? []).slice(0, 3)) {
+    const name = binomial(alt.scientific_name ?? "");
+    if (!name || out.some((o) => o.name === name)) continue;
+    out.push({ name, probability: clamp(alt.confidence, 0, 1, 0), details: {} });
+  }
+  return out;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -168,7 +213,10 @@ Deno.serve(async (req) => {
   url.searchParams.set("details", PLANT_ID_DETAILS);
   url.searchParams.set("language", "de");
 
-  let plantIdJson: any;
+  type RawSuggestion = { name?: string; probability?: number; details?: any };
+  let rawSuggestions: RawSuggestion[] = [];
+  let plantIdError: string | null = null;
+
   try {
     const res = await fetch(url.toString(), {
       method: "POST",
@@ -176,38 +224,39 @@ Deno.serve(async (req) => {
         "Api-Key": apiKey,
         "Content-Type": "application/json",
       },
+      // Nur gesetzte Modifikatoren senden: similar_images=false lehnt die API mit 400 ab.
       body: JSON.stringify({
         images: [image],
         classification_level: "species",
-        similar_images: false,
       }),
     });
     if (!res.ok) {
-      const text = await res.text();
-      console.error("plant.id error", res.status, text);
+      plantIdError = `Plant.id ${res.status}: ${(await res.text()).slice(0, 400)}`;
+    } else {
+      const plantIdJson = await res.json();
+      rawSuggestions = plantIdJson?.result?.classification?.suggestions ?? [];
+      await finishFlat(adminClient, reservation, "plantid-identify", 54_000);
+    }
+  } catch (err) {
+    plantIdError = `Plant.id unreachable: ${String(err).slice(0, 300)}`;
+  }
+
+  if (plantIdError) {
+    console.error("plant.id error, Ausweichweg Claude Vision:", plantIdError);
+    try {
+      rawSuggestions = await identifyWithClaude(image, adminClient, reservation);
+    } catch (err) {
+      console.error("claude vision fallback error", err instanceof Error ? err.message : String(err));
       await release(adminClient, reservation);
       // 200 mit Error-Body, damit supabase-js nicht throwt und das Frontend
-      // den Detail-Text direkt anzeigen kann (Diagnose-Modus).
+      // einen verständlichen Hinweis zeigen kann.
       return jsonResponse({
         suggestions: [],
         best_match_species_id: null,
-        diag_error: `Plant.id ${res.status}: ${text.slice(0, 400)}`,
+        diag_error: plantIdError,
       });
     }
-    plantIdJson = await res.json();
-    await finishFlat(adminClient, reservation, "plantid-identify", 54_000);
-  } catch (err) {
-    console.error("plant.id fetch error", err);
-    await release(adminClient, reservation);
-    return jsonResponse({
-      suggestions: [],
-      best_match_species_id: null,
-      diag_error: `Plant.id unreachable: ${String(err).slice(0, 300)}`,
-    });
   }
-
-  const rawSuggestions: Array<{ name?: string; probability?: number; details?: any }> =
-    plantIdJson?.result?.classification?.suggestions ?? [];
 
   const top = rawSuggestions
     .filter((s) => s?.name && typeof s.probability === "number")

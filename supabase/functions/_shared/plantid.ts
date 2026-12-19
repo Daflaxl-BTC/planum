@@ -1,5 +1,7 @@
 // supabase/functions/_shared/plantid.ts
 // Plant.id v3 Clients. API-Key nur serverseitig (Deno.env), nie im Client.
+// Keine Schalter mit Wert false mitsenden: Die API kennt nur gesetzte Modifikatoren und lehnt
+// etwa similar_images=false mit 400 "Unknown modifier" ab (Ausfall vom 19.12.2026).
 const IDENTIFY_URL = "https://plant.id/api/v3/identification";
 const HEALTH_URL = "https://plant.id/api/v3/health_assessment";
 
@@ -11,7 +13,7 @@ export async function identifySpecies(apiKey: string, imageBase64: string): Prom
   const res = await fetch(url.toString(), {
     method: "POST",
     headers: { "Api-Key": apiKey, "Content-Type": "application/json" },
-    body: JSON.stringify({ images: [imageBase64], classification_level: "species", similar_images: false }),
+    body: JSON.stringify({ images: [imageBase64], classification_level: "species" }),
   });
   if (!res.ok) throw new Error(`plant.id identify ${res.status}: ${(await res.text()).slice(0, 200)}`);
   const json = await res.json();
@@ -32,7 +34,7 @@ export async function assessHealth(apiKey: string, imageBase64: string): Promise
   const res = await fetch(url.toString(), {
     method: "POST",
     headers: { "Api-Key": apiKey, "Content-Type": "application/json" },
-    body: JSON.stringify({ images: [imageBase64], similar_images: false }),
+    body: JSON.stringify({ images: [imageBase64] }),
   });
   if (!res.ok) throw new Error(`plant.id health ${res.status}: ${(await res.text()).slice(0, 200)}`);
   const json = await res.json();
