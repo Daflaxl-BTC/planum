@@ -4,11 +4,13 @@ export function Mark({ className = 'w-10 h-10', tone = 'dark' }) {
   const bg = tone === 'dark' ? '#22302A' : '#F6F1E6'
   const fg = tone === 'dark' ? '#F6F1E6' : '#22302A'
   return (
-    <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
-      <rect width="48" height="48" rx="14" fill={bg} />
-      <path d="M24 37V22" stroke={fg} strokeWidth="2.2" strokeLinecap="round" />
-      <path d="M24 26c-7.5-.5-10.5-4.5-10.5-10.5 6.5 0 10.5 3.5 10.5 10.500Z" fill={fg} />
-      <path d="M24 22c0-6 3.2-9.5 9.5-10 .4 6-2.8 9.6-9.5 10Z" fill="#CB7748" />
+    <svg viewBox="0 0 100 100" className={className} aria-hidden="true">
+      <rect width="100" height="100" rx="29" fill={bg} />
+      <g transform="translate(50 50) scale(.9) translate(-49.5 -50)">
+        <path d="M50 50C49.4 61 47.4 70 47.4 78.4a2.6 2.6 0 0 0 5.2 0C52.6 70 50.6 61 50 50Z" fill={fg} />
+        <path d="M50 60C30 59 19 48 19 29c19 0 31 10 31 31Z" fill={fg} />
+        <path d="M50 49c0-19 10-29.5 29-30.5 1 19-9.5 29.5-29 30.5Z" fill="#CB7748" />
+      </g>
     </svg>
   )
 }

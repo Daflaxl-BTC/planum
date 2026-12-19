@@ -19,7 +19,7 @@ Gemüse im Topf. Haushalte und WGs teilen eine gemeinsame Pflegehistorie.
   110 × 75 × 20 mm (`marketing/packaging/`). Alternative ohne Kleben: Pflanzenstecker aus Bambus
   bzw. beschichtetem Holz mit eingegossenem Chip (in Prüfung durch Claude-App).
 - **Ist-Stand (19.12.2026):** App 1.0 vollständig gestaltet und gebaut (Nachtwald-Oberfläche, alle
-  Kernfunktionen, KI-Einwilligung, Demo-Sticker für App Review). iOS Version 1.0, Build 4, nur iPhone,
+  Kernfunktionen, KI-Einwilligung, Demo-Sticker für App Review). iOS Version 1.0, Build 5, nur iPhone,
   Hochformat. Einreichung: `docs/app-store-einreichung.md`. Android-Projekt vorhanden, Store offen.
 - **Sticker noch nicht im Verkauf:** Die App nennt sie „bald erhältlich“ (Entscheidung Felix 19.12.2026)
   und verkauft oder verlinkt nichts dazu (App Review 3.1.1).

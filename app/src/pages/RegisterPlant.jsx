@@ -86,11 +86,13 @@ export default function RegisterPlant() {
   const { user } = useAuth()
   const photoInput = useRef(null)
   const labelInput = useRef(null)
+  const previewUrl = useRef(null)
   const [gate, setGate] = useState(slotUuid ? 'ok' : 'checking') // checking | ok | full
   const [loose, setLoose] = useState([]) // Pflanzen ohne Sticker (für "vorhandene Pflanze verbinden")
   const [species, setSpecies] = useState([])
   const [photoFile, setPhotoFile] = useState(null)
   const [photoPreview, setPhotoPreview] = useState(null)
+  const [previewFailed, setPreviewFailed] = useState(false)
   const [form, setForm] = useState({ nickname: '', species_id: '', location: '', light: '' })
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState(null)
@@ -112,6 +114,8 @@ export default function RegisterPlant() {
     }
   }, [slotUuid])
 
+  useEffect(() => () => { if (previewUrl.current) URL.revokeObjectURL(previewUrl.current) }, [])
+
   function chooseSpecies(id) {
     setForm((f) => {
       const s = species.find((x) => x.id === id)
@@ -128,9 +132,11 @@ export default function RegisterPlant() {
     setAiSuggestions(null)
     setAiNote(null)
     setDetectedFallback(null)
-    const reader = new FileReader()
-    reader.onload = (ev) => setPhotoPreview(ev.target.result)
-    reader.readAsDataURL(file)
+    // Objekt-URL statt FileReader: Der fehlt im iOS-Blockierungsmodus.
+    if (previewUrl.current) URL.revokeObjectURL(previewUrl.current)
+    previewUrl.current = URL.createObjectURL(file)
+    setPhotoPreview(previewUrl.current)
+    setPreviewFailed(false)
     if (await ui.ensureAiConsent()) await identify(file)
     else setAiNote('Ohne KI-Erkennung: Wähle die Art unten selbst.')
   }
@@ -207,12 +213,20 @@ export default function RegisterPlant() {
     try {
       let photo_url = null
       if (photoFile) {
-        const { blob } = await resizeToBlob(photoFile)
-        const path = `${user.id}/${crypto.randomUUID()}.jpg`
-        const { error: upErr } = await supabase.storage.from('plants')
-          .upload(path, blob, { cacheControl: '31536000', upsert: false, contentType: 'image/jpeg' })
-        if (upErr) throw upErr
-        photo_url = supabase.storage.from('plants').getPublicUrl(path).data.publicUrl
+        // Nie das unveränderte Original hochladen: Es enthielte Aufnahmeort und Gerätedaten,
+        // und der Bucket ist öffentlich lesbar. Lässt sich das Foto nicht aufbereiten, wird
+        // die Pflanze ohne Foto angelegt.
+        let blob = null
+        try { blob = (await resizeToBlob(photoFile)).blob } catch { blob = null }
+        if (blob) {
+          const path = `${user.id}/${crypto.randomUUID()}.jpg`
+          const { error: upErr } = await supabase.storage.from('plants')
+            .upload(path, blob, { cacheControl: '31536000', upsert: false, contentType: 'image/jpeg' })
+          if (upErr) throw upErr
+          photo_url = supabase.storage.from('plants').getPublicUrl(path).data.publicUrl
+        } else {
+          ui.toast('Das Foto ließ sich nicht aufbereiten. Die Pflanze wird ohne Foto angelegt; du kannst später eines hinzufügen.', { duration: 8000 })
+        }
       }
 
       let fullSpecies = null
@@ -290,7 +304,15 @@ export default function RegisterPlant() {
             className="w-full aspect-[4/3] rounded-4xl bg-paper-300/60 border border-dashed border-forest-800/25 flex flex-col items-center justify-center gap-3 overflow-hidden relative">
             {photoPreview ? (
               <>
-                <img src={photoPreview} alt="Dein Foto" className="absolute inset-0 w-full h-full object-cover" />
+                {previewFailed ? (
+                  <span className="flex flex-col items-center gap-2 px-6 text-center">
+                    <span className="w-14 h-14 rounded-full bg-forest-800 text-paper-50 flex items-center justify-center"><CheckIcon className="w-6 h-6" /></span>
+                    <span className="text-[15px] font-semibold text-forest-800">Foto ausgewählt</span>
+                    <span className="text-xs text-sage-600">Die Vorschau lässt dein Browser nicht zu. Das Foto wird trotzdem gespeichert.</span>
+                  </span>
+                ) : (
+                  <img src={photoPreview} alt="Dein Foto" onError={() => setPreviewFailed(true)} className="absolute inset-0 w-full h-full object-cover" />
+                )}
                 <span className="absolute bottom-3 right-3 chip bg-forest-900/70 text-paper-50 backdrop-blur"><CameraIcon className="w-3.5 h-3.5" />Anderes Foto</span>
               </>
             ) : (
