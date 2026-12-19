@@ -62,6 +62,9 @@ vom November 2025 (Ergänzung 5.1.2(i) zu Drittanbieter-KI). Einreichungsunterla
   Ablehnungsgrund nach 2.1). Erzeugt mit dem Markenzeichen aus `app/src/components/Brand.jsx`.
 - ✅ Foto-Auswahl funktioniert auch im iOS-Blockierungsmodus: Vorschau über Objekt-URL statt
   `FileReader` (dort abgeschaltet), Dekodierung mit Ausweichwegen (`app/src/lib/aiApi.js`).
+- ✅ Startbild ist eine reine Papierfläche (`LaunchScreen.storyboard`, kein `UIImageView`): Mit Xcode 26
+  blieb das Startbild mit Bild im Simulator schwarz. Zum Nachprüfen im Simulator signiert bauen (ohne
+  `CODE_SIGNING_ALLOWED=NO`), sonst ist jedes Startbild schwarz.
 - ✅ Fotos verlassen das Gerät nie mit Metadaten: Regelweg ist die Neukodierung über Canvas; im
   Ausweichweg entfernt `stripJpegMetadata` EXIF (GPS), XMP, IPTC und Zweitbilder, nur die Ausrichtung
   bleibt. Andere Formate werden im Ausweichweg nicht gesendet.
