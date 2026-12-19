@@ -19,7 +19,7 @@ Gemüse im Topf. Haushalte und WGs teilen eine gemeinsame Pflegehistorie.
   110 × 75 × 20 mm (`marketing/packaging/`). Alternative ohne Kleben: Pflanzenstecker aus Bambus
   bzw. beschichtetem Holz mit eingegossenem Chip (in Prüfung durch Claude-App).
 - **Ist-Stand (19.12.2026):** App 1.0 vollständig gestaltet und gebaut (Nachtwald-Oberfläche, alle
-  Kernfunktionen, KI-Einwilligung, Demo-Sticker für App Review). iOS Version 1.0, Build 6, nur iPhone,
+  Kernfunktionen, KI-Einwilligung, Demo-Sticker für App Review). iOS Version 1.0, Build 8, nur iPhone,
   Hochformat. Einreichung: `docs/app-store-einreichung.md`. Android-Projekt vorhanden, Store offen.
 - **Sticker noch nicht im Verkauf:** Die App nennt sie „bald erhältlich“ (Entscheidung Felix 19.12.2026)
   und verkauft oder verlinkt nichts dazu (App Review 3.1.1).
@@ -70,9 +70,11 @@ Gemüse im Topf. Haushalte und WGs teilen eine gemeinsame Pflegehistorie.
 1. **Gieß-Tap:** Gieß-Sticker antippen → Pflegelog serverseitig per RPC, Wassertropfen-Quittung,
    10-Sekunden-Undo.
 2. **Profil-Tap:** öffnet Pflanze mit Pflegeprofil und KI-Assistent; freier Slot → Registrierung.
-3. **Gießvertretung:** Besitzer startet ein Zeitfenster (von–bis). Im Fenster darf jeder, der den
-   Gieß-Sticker antippt, ohne App und Registrierung eintragen; Name und Tätigkeit (gießen, düngen,
-   besprühen, Notiz) optional. Rate-Limit. KI erzeugt ein Übergabe-Briefing.
+3. **Gießen ohne Anmeldung (Entscheidung Felix 19.12.2026):** Jeder, der den Gieß-Sticker antippt,
+   trägt über die Website ein, ohne App und Registrierung; Name und Tätigkeit (gießen, düngen,
+   besprühen, Notiz) optional. Standard an (`households.guest_logging`, Migration 23), Owner/Admin
+   können abschalten. Rate-Limit. Gäste sehen kein Foto. **Gießvertretung** (Zeitfenster) zeigt
+   zusätzlich Foto und das KI-Übergabe-Briefing und gilt auch bei abgeschaltetem Gastzugang.
 4. **Live-Updates** für alle Haushaltsmitglieder (Supabase Realtime): wer wann gegossen, gedüngt,
    umgetopft hat.
 5. **Herkunftskarte (Pflicht):** Etikett/EAN fotografieren → Art erkennen → geografische Herkunft
@@ -208,9 +210,12 @@ planum/
 - **Slot-UUIDs:** 122 Bit Zufall, nicht erratbar, aber **kein Geheimnis** (wer den Sticker hält,
   kennt sie). Sie autorisieren nichts; jede Berechtigung prüft Supabase gegen den eingeloggten
   Nutzer.
-- **Anonymer Schreibpfad (Gießvertretung):** ausschließlich per SECURITY-DEFINER-RPC, nur innerhalb
-  eines aktiven Vertretungsfensters, mit Rate-Limit und Längenbegrenzung für Name/Notiz. Gäste sehen
-  nur Pflanzenname, Foto und Pflegehinweis, nie Haushalts- oder Mitgliederdaten.
+- **Anonymer Schreibpfad (Gäste):** ausschließlich per SECURITY-DEFINER-RPC, nur wenn
+  `households.guest_logging` an ist oder eine Vertretung läuft, mit Rate-Limit (je Pflanze/Aktion
+  1× in 30 min, je Haushalt 60/h) und Längenbegrenzung für Name/Notiz. Gäste dürfen gießen, düngen,
+  besprühen; sie sehen Pflanzenname, Art und Gießtermin, Foto und Übergabe nur während einer
+  Vertretung, nie Haushalts- oder Mitgliederdaten. Missbrauch: Schalter im Profil, weil sich die
+  Sticker-Adresse nicht ändern lässt.
 - **Pflege-Logs:** serverseitig per RPC mit Eigentümerprüfung, keine Client-Inserts.
 - **Lock-Bit ist irreversibel:** Domain, Route und Redirect müssen vor jeder Herstellerbestellung
   von einem fremden Telefon aus getestet sein.

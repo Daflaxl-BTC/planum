@@ -334,7 +334,7 @@ function History({ logs }) {
             <div className="flex-1 min-w-0">
               <p className="text-[15px] font-semibold text-forest-900">
                 {meta.past}
-                {log.source === 'vertretung' && <span className="font-normal text-sage-600"> · Vertretung{log.guest_name ? ` (${log.guest_name})` : ''}</span>}
+                {log.source === 'vertretung' && <span className="font-normal text-sage-600"> · Gast{log.guest_name ? ` (${log.guest_name})` : ''}</span>}
                 {log.source === 'nfc' && <span className="font-normal text-sage-600"> · per Sticker</span>}
               </p>
               {log.notes && <p className="text-sm text-sage-600 break-words">{log.notes}</p>}

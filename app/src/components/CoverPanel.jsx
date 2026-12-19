@@ -102,7 +102,7 @@ export default function CoverPanel({ householdId, userId }) {
         <span className="w-11 h-11 rounded-2xl bg-clay-50 text-clay-600 flex items-center justify-center flex-shrink-0"><UsersIcon className="w-5 h-5" /></span>
         <div>
           <h2 className="font-semibold text-forest-900">Gießvertretung</h2>
-          <p className="text-xs text-sage-500">Für Urlaub und Dienstreisen</p>
+          <p className="text-xs text-sage-500">Für Urlaub: Übergabe und Fotos für deine Vertretung</p>
         </div>
       </div>
 
@@ -140,7 +140,7 @@ export default function CoverPanel({ householdId, userId }) {
       ) : (
         <form onSubmit={start} className="mt-4">
           <p className="text-[15px] text-sage-700 leading-relaxed">
-            Lege fest, wann du weg bist. Wer gießt, tippt den Gieß-Sticker an. Du siehst sofort, was erledigt ist.
+            Lege fest, wann du weg bist. Deine Vertretung sieht dann beim Antippen deine Übergabe und die Fotos der Pflanzen, auch wenn Gießen ohne Anmeldung ausgeschaltet ist.
           </p>
           <div className="grid grid-cols-1 gap-3 mt-4">
             <div>
