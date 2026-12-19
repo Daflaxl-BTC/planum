@@ -30,7 +30,7 @@ Für jede Plant.id-Suggestion (top 5):
    - `water_interval_days` aus Plant.id `watering` (Skala 1-3 → 14/7/4 Tage)
    - `fertilize_interval_days` heuristisch aus Watering (4× seltener, 14-60 Tage)
    - `light_requirement` aus `best_light_condition` (Mapping → low/medium/bright/direct)
-   - `care_notes` aus `description` + `best_watering` + `best_light_condition` + `best_soil_type`
+   - `care_notes` nur aus `description` (deutsch); `best_*` liefert Plant.id ausschließlich englisch
    - `common_name_de` / `_en` aus `common_names[0]` (Plant.id liefert mit `language=de`)
    - `repot_interval_months` Default 24
    - `emoji` null (UI-Fallback `🪴`)

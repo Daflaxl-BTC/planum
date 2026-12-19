@@ -105,15 +105,11 @@ function pickDescription(details: any): string | null {
   return trimmed.length > 0 ? trimmed : null;
 }
 
+// „Gut zu wissen“: nur die Beschreibung, die Plant.id mit language=de aus Wikipedia liefert.
+// best_watering, best_light_condition und best_soil_type kommen immer auf Englisch; die deutschen
+// Pflegehinweise erzeugt das Artenprofil (speciesProfile.ts) und zeigt die Herkunftskarte.
 function buildCareNotes(details: any): string | null {
-  const parts: string[] = [];
-  const desc = pickDescription(details);
-  if (desc) parts.push(desc);
-  if (details?.best_watering) parts.push(`Gießen: ${details.best_watering}`);
-  if (details?.best_light_condition) parts.push(`Licht: ${details.best_light_condition}`);
-  if (details?.best_soil_type) parts.push(`Substrat: ${details.best_soil_type}`);
-  if (parts.length === 0) return null;
-  return parts.join("\n\n").slice(0, 1500);
+  return pickDescription(details);
 }
 
 // Botanischer Name auf Gattung + Art kürzen (Autorenkürzel wie "Roxb." entfallen), damit der
