@@ -56,6 +56,8 @@ vom November 2025 (Ergänzung 5.1.2(i) zu Drittanbieter-KI). Einreichungsunterla
 ## Technik
 
 - ✅ Nur iPhone (`TARGETED_DEVICE_FAMILY = 1`), Hochformat, iOS 15+. Keine iPad-Screenshots nötig.
+- ✅ NFC-Entitlement `com.apple.developer.nfc.readersession.formats` = `TAG` (App Store Connect weist `NDEF`
+  allein seit dem iOS-26-SDK mit Fehler 90778 ab; NDEF-Lesesitzungen laufen auch mit `TAG`).
 - ✅ Schriften lokal gebündelt, keine Analyse-Skripte in der nativen App.
 - ✅ Universal Links: AASA liegt auf www.planumplants.de; die Weiterleitung `/p/*` folgt mit dem Deploy.
 - 🔲 Push-Versand: `APNS_*`-Secrets und Zeitplan für `push-dispatch` fehlen.
