@@ -1,0 +1,295 @@
+gruppe,scientific_name,common_name_de,common_name_en,water_interval_days,fertilize_interval_days,repot_interval_months,light_requirement,care_notes,emoji
+Zimmerpflanzen,Philodendron erubescens,Roter Baumfreund,Blushing philodendron,7,21,24,bright,"Kletterpflanze, ein Moosstab gibt Halt.",🌿
+Zimmerpflanzen,Thaumatophyllum bipinnatifidum,Philodendron Selloum,Lacy tree philodendron,7,21,24,bright,"Braucht viel Platz, Luftwurzeln nicht abschneiden.",🌿
+Zimmerpflanzen,Philodendron melanochrysum,Philodendron Melanochrysum,Black gold philodendron,6,21,24,bright,Mag hohe Luftfeuchtigkeit und eine Rankhilfe.,🌿
+Zimmerpflanzen,Philodendron gloriosum,Philodendron Gloriosum,Gloriosum philodendron,6,21,24,medium,"Kriechender Wuchs, eine breite flache Schale wählen.",🌿
+Zimmerpflanzen,Philodendron verrucosum,Philodendron Verrucosum,Ecuador philodendron,5,21,24,medium,"Braucht sehr hohe Luftfeuchtigkeit, gut für Vitrinen.",🌿
+Zimmerpflanzen,Monstera adansonii,Monstera Adansonii,Swiss cheese vine,6,21,24,bright,"Rankt oder hängt, Blätter mit vielen Löchern.",🌿
+Zimmerpflanzen,Monstera standleyana,Monstera Standleyana,Five holes plant,7,21,24,bright,"Kletterpflanze, verträgt kurze Trockenheit.",🌿
+Zimmerpflanzen,Rhaphidophora tetrasperma,Mini-Monstera,Mini monstera,7,21,24,bright,Wächst schnell und braucht eine Rankhilfe.,🌿
+Zimmerpflanzen,Epipremnum pinnatum,Gefiederte Efeutute,Dragon tail plant,7,30,24,medium,"Robust, wächst als Ampel oder am Moosstab.",🌿
+Zimmerpflanzen,Scindapsus pictus,Gefleckte Efeutute,Satin pothos,8,30,24,medium,Erde zwischen den Wassergaben antrocknen lassen.,🌿
+Zimmerpflanzen,Syngonium podophyllum,Purpurtute,Arrowhead plant,6,21,18,medium,"Gleichmäßig feucht halten, keine Staunässe.",🌿
+Zimmerpflanzen,Alocasia zebrina,Alocasia Zebrina,Zebra alocasia,6,21,18,bright,"Gestreifte Stiele, im Winter sparsam gießen.",🌿
+Zimmerpflanzen,Alocasia macrorrhizos,Riesenblättriges Pfeilblatt,Giant taro,5,14,18,bright,"Im Sommer hoher Wasserbedarf, sehr lichthungrig.",🌿
+Zimmerpflanzen,Alocasia cuprea,Kupferblatt-Alocasia,Mirror plant,6,21,18,medium,Mag Wärme und hohe Luftfeuchtigkeit.,🌿
+Zimmerpflanzen,Colocasia esculenta,Taro,Taro,3,14,12,bright,Liebt feuchte Erde und Wärme.,🌿
+Zimmerpflanzen,Caladium bicolor,Buntblatt,Angel wings,5,14,12,medium,"Zieht im Winter ein, Knolle dann trocken lagern.",🍃
+Zimmerpflanzen,Goeppertia makoyana,Pfauen-Korbmarante,Peacock plant,5,30,18,medium,"Kalkarm gießen, hohe Luftfeuchtigkeit.",🍃
+Zimmerpflanzen,Goeppertia roseopicta,Rosen-Korbmarante,Rose-painted calathea,5,30,18,medium,"Keine direkte Sonne, Erde stets leicht feucht.",🍃
+Zimmerpflanzen,Goeppertia lancifolia,Lanzenblatt-Korbmarante,Rattlesnake plant,5,30,18,medium,"Gewelltes Laub, mit kalkarmem Wasser gießen.",🍃
+Zimmerpflanzen,Goeppertia zebrina,Zebra-Korbmarante,Zebra plant,5,30,18,medium,"Braucht hohe Luftfeuchtigkeit, keine Zugluft.",🍃
+Zimmerpflanzen,Goeppertia crocata,Safran-Korbmarante,Eternal flame,5,21,18,medium,"Orange Blüten, gleichmäßig feucht halten.",🌸
+Zimmerpflanzen,Ctenanthe burle-marxii,Kammmarante,Fishbone prayer plant,5,30,18,medium,Kalkarmes Wasser und hohe Luftfeuchtigkeit.,🍃
+Zimmerpflanzen,Stromanthe thalia,Stromanthe,Triostar,5,30,18,bright,"Feucht halten, Blattunterseiten sind rot.",🍃
+Zimmerpflanzen,Fittonia albivenis,Mosaikpflanze,Nerve plant,4,30,12,medium,Lässt bei Trockenheit die Blätter hängen.,🍃
+Zimmerpflanzen,Hypoestes phyllostachya,Punktblume,Polka dot plant,5,21,12,bright,Regelmäßig entspitzen für buschigen Wuchs.,🍃
+Zimmerpflanzen,Peperomia caperata,Runzel-Peperomie,Emerald ripple peperomia,10,30,24,medium,"Wenig gießen, die Blätter speichern Wasser.",🌿
+Zimmerpflanzen,Peperomia argyreia,Wassermelonen-Peperomie,Watermelon peperomia,10,30,24,medium,"Sparsam gießen, Staunässe vermeiden.",🌿
+Zimmerpflanzen,Peperomia prostrata,Schildkröten-Peperomie,String of turtles,10,30,24,medium,"Hängepflanze, Erde zwischendurch antrocknen lassen.",🌿
+Zimmerpflanzen,Peperomia polybotrya,Regentropfen-Peperomie,Raindrop peperomia,10,30,24,bright,"Fleischiges Laub, sparsam gießen.",🌿
+Zimmerpflanzen,Hoya kerrii,Herz-Hoya,Sweetheart hoya,14,30,36,bright,"Herzförmige Blätter, Erde gut austrocknen lassen.",🌿
+Zimmerpflanzen,Hoya pubicalyx,Hoya Pubicalyx,Pink silver hoya,10,30,36,bright,Blütenstiele nach der Blüte nicht abschneiden.,🌸
+Zimmerpflanzen,Hoya linearis,Hoya Linearis,Wax plant,7,30,36,bright,"Hängepflanze, mag mehr Feuchtigkeit als andere Hoyas.",🌿
+Zimmerpflanzen,Ceropegia woodii,Leuchterblume,String of hearts,10,30,24,bright,"Hängepflanze, zwischen den Wassergaben austrocknen lassen.",🌿
+Zimmerpflanzen,Dischidia ruscifolia,Dischidie,Million hearts,7,30,24,bright,"Aufsitzerpflanze, in luftigem Substrat halten.",🌿
+Zimmerpflanzen,Tradescantia fluminensis,Tradescantia Fluminensis,Small-leaf spiderwort,5,21,12,bright,"Wächst schnell, Triebspitzen regelmäßig kürzen.",🌿
+Zimmerpflanzen,Soleirolia soleirolii,Bubikopf,Baby's tears,3,30,12,medium,"Nie austrocknen lassen, mag Feuchtigkeit.",🌿
+Zimmerpflanzen,Ficus pumila,Kletterfeige,Creeping fig,5,30,24,medium,Wurzelballen nie austrocknen lassen.,🌿
+Zimmerpflanzen,Ficus deltoidea,Mistelfeige,Mistletoe fig,7,30,24,bright,"Langsamwüchsig, trägt kleine runde Früchte.",🌳
+Zimmerpflanzen,Ficus altissima,Ficus Altissima,Council tree,7,30,24,bright,"Heller Standort, häufige Ortswechsel vermeiden.",🌳
+Zimmerpflanzen,Ficus benghalensis,Bengalische Feige,Banyan,7,30,24,bright,"Samtige Blätter, Erde oberflächlich antrocknen lassen.",🌳
+Zimmerpflanzen,Schefflera actinophylla,Queensland-Schirmbaum,Umbrella tree,7,30,24,bright,"Hell und warm, Erde zwischendurch antrocknen lassen.",🌳
+Zimmerpflanzen,Fatsia japonica,Zimmeraralie,Japanese aralia,7,21,24,medium,"Verträgt kühle Standorte, im Winter um 10 Grad.",🌿
+Zimmerpflanzen,Hedera helix,Gemeiner Efeu,Common ivy,7,30,18,medium,"Hell und kühl, trockene Heizungsluft meiden.",🌿
+Zimmerpflanzen,Dracaena sanderiana,Glücksbambus,Lucky bamboo,7,60,24,medium,"Wächst auch in Wasser, dieses wöchentlich wechseln.",🎋
+Zimmerpflanzen,Dracaena angolensis,Zylindrischer Bogenhanf,Cylindrical snake plant,21,60,36,bright,"Sehr sparsam gießen, verträgt lange Trockenheit.",🌵
+Zimmerpflanzen,Dracaena masoniana,Walflossen-Bogenhanf,Whale fin snake plant,21,60,36,bright,"Breite Einzelblätter, im Winter kaum gießen.",🌵
+Zimmerpflanzen,Musa acuminata,Zwergbanane,Dwarf banana,4,14,12,direct,"Großer Durst im Sommer, braucht viel Licht.",🍌
+Zimmerpflanzen,Strelitzia reginae,Paradiesvogelblume,Bird of paradise,7,21,24,direct,Blüht erst bei viel Licht und kühler Winterruhe.,🌸
+Zimmerpflanzen,Livistona chinensis,Chinesische Schirmpalme,Chinese fan palm,7,30,36,bright,"Hell stellen, im Winter etwas trockener halten.",🌴
+Zimmerpflanzen,Dypsis lutescens,Goldfruchtpalme,Areca palm,6,30,24,bright,"Gleichmäßig feucht halten, kalkarm gießen.",🌴
+Zimmerpflanzen,Rhapis excelsa,Steckenpalme,Lady palm,7,30,36,medium,Verträgt auch halbschattige Standorte.,🌴
+Zimmerpflanzen,Phoenix roebelenii,Zwergdattelpalme,Pygmy date palm,7,30,36,bright,"Hell und warm, Ballen nicht austrocknen lassen.",🌴
+Zimmerpflanzen,Caryota mitis,Fischschwanzpalme,Fishtail palm,6,30,24,bright,Mag hohe Luftfeuchtigkeit und gleichmäßige Feuchte.,🌴
+Zimmerpflanzen,Ravenea rivularis,Majesty-Palme,Majesty palm,5,30,24,bright,"Hoher Wasserbedarf, nicht austrocknen lassen.",🌴
+Zimmerpflanzen,Asplenium nidus,Nestfarn,Bird's nest fern,5,30,24,medium,Nicht in die Blattrosette gießen.,🌿
+Zimmerpflanzen,Platycerium bifurcatum,Geweihfarn,Staghorn fern,7,30,36,bright,"Durch Tauchen gießen, Mantelblätter nicht entfernen.",🌿
+Zimmerpflanzen,Davallia canariensis,Hasenpfotenfarn,Hare's foot fern,5,30,24,medium,Behaarte Rhizome wachsen über den Topfrand.,🌿
+Zimmerpflanzen,Phlebodium aureum,Goldtüpfelfarn,Blue star fern,5,30,24,medium,Verträgt trockenere Luft als viele Farne.,🌿
+Zimmerpflanzen,Pteris cretica,Kretischer Saumfarn,Cretan brake,4,30,18,medium,Gleichmäßig feucht und hell ohne Sonne halten.,🌿
+Zimmerpflanzen,Pellaea rotundifolia,Knopffarn,Button fern,6,30,24,medium,Zwischen den Wassergaben leicht antrocknen lassen.,🌿
+Zimmerpflanzen,Cyrtomium falcatum,Sicheltannenfarn,Japanese holly fern,5,30,24,low,Kommt mit wenig Licht und kühlen Räumen zurecht.,🌿
+Zimmerpflanzen,Begonia rex,Königsbegonie,Rex begonia,5,21,12,medium,"Nicht über die Blätter gießen, hell ohne Sonne.",🍃
+Zimmerpflanzen,Begonia bowerae,Tigerbegonie,Eyelash begonia,6,21,12,medium,"Kleinbleibend, Erde leicht feucht halten.",🍃
+Zimmerpflanzen,Pilea cadierei,Aluminiumpflanze,Aluminium plant,5,21,12,bright,"Triebspitzen kürzen, damit sie kompakt bleibt.",🍃
+Zimmerpflanzen,Pilea involucrata,Pilea Involucrata,Friendship plant,5,30,12,medium,Mag Wärme und hohe Luftfeuchtigkeit.,🍃
+Zimmerpflanzen,Anthurium clarinervium,Anthurium Clarinervium,Velvet cardboard anthurium,7,30,24,medium,"Luftiges Substrat, hohe Luftfeuchtigkeit.",🌿
+Zimmerpflanzen,Anthurium scherzerianum,Kleine Flamingoblume,Pigtail anthurium,6,21,24,bright,"Hell ohne Mittagssonne, kalkarm gießen.",🌸
+Zimmerpflanzen,Oxalis triangularis,Dreieckiger Glücksklee,Purple shamrock,6,30,12,bright,Klappt nachts die Blätter zusammen.,🍃
+Zimmerpflanzen,Oxalis tetraphylla,Glücksklee,Lucky clover,6,30,12,bright,"Hell und kühl stellen, mäßig gießen.",🍀
+Zimmerpflanzen,Cyperus involucratus,Zyperngras,Umbrella papyrus,2,30,12,bright,Darf dauerhaft im Wasser stehen.,🌿
+Zimmerpflanzen,Cyperus papyrus,Papyrus,Papyrus,2,21,12,direct,"Sumpfpflanze, Untersetzer stets gefüllt halten.",🌿
+Zimmerpflanzen,Asparagus densiflorus,Zierspargel Sprengeri,Asparagus fern,6,21,18,bright,Kräftige Wurzelknollen speichern Wasser.,🌿
+Zimmerpflanzen,Guzmania lingulata,Guzmanie,Scarlet star,7,30,24,bright,"Wasser in den Blatttrichter geben, kalkarm.",🌸
+Zimmerpflanzen,Lutheria splendens,Flammendes Schwert,Flaming sword,7,30,24,bright,Trichter mit kalkarmem Wasser füllen.,🌸
+Zimmerpflanzen,Aechmea fasciata,Lanzenrosette,Urn plant,7,30,24,bright,"Trichter füllen, nach der Blüte Kindel abnehmen.",🌸
+Zimmerpflanzen,Wallisia cyanea,Blaue Tillandsie,Pink quill,7,30,24,bright,"Kalkarm besprühen, Substrat nur leicht feucht.",🌸
+Zimmerpflanzen,Tillandsia ionantha,Luftpflanze,Air plant,7,30,60,bright,"Wöchentlich kurz tauchen, danach gut abtrocknen lassen.",🌿
+Zimmerpflanzen,Tillandsia usneoides,Louisianamoos,Spanish moss,3,30,60,bright,"Häufig besprühen, braucht kein Substrat.",🌿
+Zimmerpflanzen,Neoregelia carolinae,Neoregelie,Blushing bromeliad,7,30,24,bright,Herzblätter färben sich zur Blüte rot.,🌸
+Zimmerpflanzen,Cryptanthus bivittatus,Versteckblume,Earth star,7,30,24,bright,"Flache Rosette, mäßig feucht halten.",🌸
+Zimmerpflanzen,Dionaea muscipula,Venusfliegenfalle,Venus flytrap,2,180,12,direct,"Nur Regenwasser, nicht düngen, kühle Winterruhe.",🌱
+Zimmerpflanzen,Sarracenia purpurea,Braunrote Schlauchpflanze,Purple pitcher plant,2,180,24,direct,Im Wasserstand mit kalkfreiem Wasser halten.,🌱
+Zimmerpflanzen,Nepenthes alata,Kannenpflanze,Pitcher plant,4,60,24,bright,"Hohe Luftfeuchtigkeit, nur Regenwasser verwenden.",🌱
+Zimmerpflanzen,Drosera capensis,Kap-Sonnentau,Cape sundew,2,180,12,direct,Im Anstau mit Regenwasser gießen.,🌱
+Zimmerpflanzen,Mimosa pudica,Mimose,Sensitive plant,4,21,12,bright,Klappt bei Berührung die Blätter zusammen.,🌿
+Zimmerpflanzen,Aphelandra squarrosa,Glanzkölbchen,Zebra plant,5,14,12,bright,"Gleichmäßig feucht halten, keine Zugluft.",🌸
+Zimmerpflanzen,Pachystachys lutea,Dickähre,Lollipop plant,5,14,12,bright,Nach der Blüte zurückschneiden.,🌸
+Zimmerpflanzen,Medinilla magnifica,Medinille,Rose grape,6,21,24,bright,"Hohe Luftfeuchtigkeit, kühle Ruhezeit im Winter.",🌸
+Zimmerpflanzen,Clivia miniata,Klivie,Bush lily,7,21,36,bright,Kühle trockene Winterruhe fördert die Blüte.,🌸
+Zimmerpflanzen,Hippeastrum × hortorum,Amaryllis,Amaryllis,7,14,36,bright,"Ab August Ruhezeit, dann nicht mehr gießen.",🌸
+Zimmerpflanzen,Euphorbia pulcherrima,Weihnachtsstern,Poinsettia,6,21,12,bright,"Keine Zugluft, Wurzelballen nicht austrocknen lassen.",🌸
+Zimmerpflanzen,Cyclamen persicum,Alpenveilchen,Florist's cyclamen,5,14,12,bright,Kühl stellen und von unten gießen.,🌸
+Zimmerpflanzen,Primula obconica,Becherprimel,Poison primrose,4,14,12,bright,"Kühl und hell stellen, Kontakt kann die Haut reizen.",🌸
+Zimmerpflanzen,Gardenia jasminoides,Gardenie,Cape jasmine,5,14,24,bright,"Kalkarm gießen, gleichbleibende Temperatur.",🌸
+Zimmerpflanzen,Jasminum polyanthum,Vielblütiger Jasmin,Pink jasmine,5,14,24,bright,Kühle Winterruhe fördert die Blüte.,🌸
+Zimmerpflanzen,Marsdenia floribunda,Kranzschlinge,Madagascar jasmine,6,21,24,bright,"Duftende Blüten, Knospen nicht drehen.",🌸
+Zimmerpflanzen,Gerbera jamesonii,Gerbera,Barberton daisy,5,14,12,bright,Nicht in die Blattrosette gießen.,🌼
+Zimmerpflanzen,Streptocarpus × hybridus,Drehfrucht,Cape primrose,6,14,12,bright,"Mäßig gießen, Staunässe vermeiden.",🌸
+Zimmerpflanzen,Episcia cupreata,Schattenröhre,Flame violet,5,21,12,medium,Mag Wärme und hohe Luftfeuchtigkeit.,🌸
+Zimmerpflanzen,Aeschynanthus radicans,Schamblume,Lipstick plant,6,21,24,bright,"Hängepflanze, kalkarm gießen.",🌸
+Zimmerpflanzen,Coleus scutellarioides,Buntnessel,Coleus,4,14,12,bright,"Blüten auskneifen, damit die Blätter schön bleiben.",🍃
+Zimmerpflanzen,Plectranthus verticillatus,Schwedischer Efeu,Swedish ivy,5,21,12,bright,"Anspruchslose Hängepflanze, leicht feucht halten.",🌿
+Zimmerpflanzen,Gynura aurantiaca,Samtpflanze,Purple passion,6,21,12,bright,Samtige Blätter nicht besprühen.,🍃
+Zimmerpflanzen,Radermachera sinica,Zimmeresche,China doll,6,21,24,bright,"Hell und gleichmäßig feucht, keine Zugluft.",🌳
+Zimmerpflanzen,Plerandra elegantissima,Fingeraralie,False aralia,6,30,24,bright,Mag gleichbleibende Wärme und Luftfeuchtigkeit.,🌿
+Zimmerpflanzen,Araucaria heterophylla,Zimmertanne,Norfolk Island pine,7,30,36,bright,"Kühl und hell, regelmäßig drehen.",🌲
+Zimmerpflanzen,Podocarpus macrophyllus,Steineibe,Buddhist pine,7,30,36,bright,Im Winter kühl und hell stellen.,🌳
+Zimmerpflanzen,Sparrmannia africana,Zimmerlinde,African hemp,5,14,12,bright,"Großer Wasserbedarf, kühl überwintern.",🌳
+Zimmerpflanzen,Ardisia crenata,Gekerbte Spitzblume,Coral berry,6,30,24,bright,"Trägt monatelang rote Beeren, hohe Luftfeuchtigkeit.",🌿
+Zimmerpflanzen,Kalanchoe tomentosa,Katzenohr,Panda plant,14,60,24,bright,Filzige Blätter nicht besprühen.,🌵
+Zimmerpflanzen,Kalanchoe daigremontiana,Brutblatt,Mother of thousands,12,60,24,bright,Bildet Brutknospen am Blattrand.,🌵
+Zimmerpflanzen,Euphorbia milii,Christusdorn,Crown of thorns,10,30,24,direct,"Milchsaft ist giftig, sparsam gießen.",🌸
+Sukkulenten und Kakteen,Sedum morganianum,Affenschwanz,Burro's tail,14,60,24,bright,"Triebe brechen leicht, Pflanze wenig bewegen.",🌵
+Sukkulenten und Kakteen,Gasteria bicolor,Gasterie,Ox tongue,14,60,36,bright,"Verträgt Halbschatten, im Winter kaum gießen.",🌵
+Sukkulenten und Kakteen,Echeveria agavoides,Agaven-Echeverie,Lipstick echeveria,14,60,24,direct,Nicht in die Rosette gießen.,🌵
+Sukkulenten und Kakteen,Sempervivum tectorum,Echte Hauswurz,Common houseleek,14,90,36,direct,"Winterhart, auch für Balkonkästen geeignet.",🌵
+Sukkulenten und Kakteen,Lithops lesliei,Lebender Stein,Living stones,21,42,60,direct,Im Winter gar nicht gießen.,🌵
+Sukkulenten und Kakteen,Euphorbia trigona,Dreikantige Wolfsmilch,African milk tree,14,60,36,direct,"Giftiger Milchsaft, beim Umtopfen Handschuhe tragen.",🌵
+Sukkulenten und Kakteen,Euphorbia tirucalli,Bleistiftstrauch,Pencil cactus,10,60,36,direct,"Sehr trockenheitsverträglich, Milchsaft ist giftig.",🌵
+Sukkulenten und Kakteen,Portulacaria afra,Speckbaum,Elephant bush,14,60,36,direct,Lässt sich gut als Bonsai formen.,🌵
+Sukkulenten und Kakteen,Agave victoriae-reginae,Königin-Victoria-Agave,Queen Victoria agave,21,60,36,direct,"Wächst sehr langsam, im Winter trocken halten.",🌵
+Sukkulenten und Kakteen,Opuntia microdasys,Hasenohrkaktus,Bunny ears cactus,14,60,36,direct,"Feine Glochiden haften an der Haut, Handschuhe nutzen.",🌵
+Sukkulenten und Kakteen,Mammillaria elongata,Mammillaria Elongata,Ladyfinger cactus,14,60,36,direct,Im Winter kühl und trocken halten.,🌵
+Sukkulenten und Kakteen,Mammillaria plumosa,Federkaktus,Feather cactus,14,60,36,direct,"Nicht von oben gießen, Federdornen bleiben trocken.",🌵
+Sukkulenten und Kakteen,Kroenleinia grusonii,Schwiegermutterstuhl,Golden barrel cactus,21,60,36,direct,"Volle Sonne, im Winter kühl und trocken.",🌵
+Sukkulenten und Kakteen,Cereus repandus,Peruanischer Säulenkaktus,Peruvian apple cactus,14,60,36,direct,"Wächst schnell in die Höhe, sehr robust.",🌵
+Sukkulenten und Kakteen,Gymnocalycium mihanovichii,Erdbeerkaktus,Moon cactus,10,60,24,bright,"Gepfropfte Form, nur mäßig sonnig stellen.",🌵
+Sukkulenten und Kakteen,Rebutia minuscula,Feuerkrönchen,Red crown cactus,14,60,24,direct,Kühle Winterruhe sorgt für reiche Blüte.,🌵
+Sukkulenten und Kakteen,Astrophytum myriostigma,Bischofsmütze,Bishop's cap,21,60,36,direct,"Sehr sparsam gießen, im Winter gar nicht.",🌵
+Sukkulenten und Kakteen,Cleistocactus strausii,Silberkerzenkaktus,Silver torch,14,60,36,direct,"Weiße Behaarung, volle Sonne.",🌵
+Sukkulenten und Kakteen,Rhipsalis baccifera,Rutenkaktus,Mistletoe cactus,7,30,24,medium,"Aufsitzerkaktus, mag mehr Feuchtigkeit als Wüstenkakteen.",🌵
+Sukkulenten und Kakteen,Schlumbergera gaertneri,Osterkaktus,Easter cactus,10,30,24,bright,Kühle Ruhezeit im Winter fördert die Blüte.,🌵
+Sukkulenten und Kakteen,Aeonium arboreum,Rosettendickblatt,Tree houseleek,10,60,24,direct,"Wächst im Winter, ruht im Hochsommer.",🌵
+Sukkulenten und Kakteen,Pachyphytum oviferum,Mondstein,Moonstones,14,60,24,direct,Bereifte Blätter nicht anfassen.,🌵
+Sukkulenten und Kakteen,Haworthia cymbiformis,Kahnförmige Haworthie,Cathedral window haworthia,14,60,36,bright,"Hell ohne pralle Sonne, sparsam gießen.",🌵
+Sukkulenten und Kakteen,Adenium obesum,Wüstenrose,Desert rose,10,30,24,direct,"Verdickter Stamm speichert Wasser, giftiger Saft.",🌸
+Sukkulenten und Kakteen,Pachypodium lamerei,Madagaskarpalme,Madagascar palm,14,60,36,direct,Im Winter Blätter abwerfen ist normal.,🌵
+Sukkulenten und Kakteen,Crassula perforata,Crassula Perforata,String of buttons,14,60,24,direct,Erde vollständig abtrocknen lassen.,🌵
+Sukkulenten und Kakteen,Aloe ferox,Kap-Aloe,Bitter aloe,14,60,36,direct,"Bedornte Blätter, im Winter hell und trocken.",🌵
+Sukkulenten und Kakteen,Curio articulatus,Kerzenpflanze,Candle plant,14,60,24,direct,"Gegliederte Triebe, sehr sparsam gießen.",🌵
+Sukkulenten und Kakteen,Ferocactus latispinus,Teufelszunge,Devil's tongue barrel,21,60,36,direct,"Kräftige Dornen, volle Sonne, sehr trocken halten.",🌵
+Orchideen,Dendrobium nobile,Edles Dendrobium,Noble dendrobium,7,14,24,bright,Kühle trockene Ruhezeit im Herbst fördert die Blüte.,🌸
+Orchideen,Paphiopedilum insigne,Frauenschuh-Orchidee,Venus slipper,6,21,24,medium,"Substrat leicht feucht halten, keine pralle Sonne.",🌸
+Orchideen,Vanda coerulea,Blaue Vanda,Blue vanda,3,14,24,bright,Luftwurzeln regelmäßig tauchen oder besprühen.,🌸
+Orchideen,Ludisia discolor,Juwelenorchidee,Jewel orchid,6,21,24,medium,"Wird wegen der Blätter gehalten, mag Schatten.",🌸
+Orchideen,Vanilla planifolia,Gewürzvanille,Vanilla,5,21,24,bright,"Kletternde Orchidee, braucht Wärme und Luftfeuchte.",🌸
+Orchideen,Cymbidium sinense,Chinesische Kahnlippe,Chinese cymbidium,6,21,24,bright,Kühle Herbstnächte fördern die Blüte.,🌸
+Orchideen,Coelogyne cristata,Coelogyne,Crested coelogyne,6,21,24,bright,"Kühl überwintern, dann kaum gießen.",🌸
+Balkon und Kübel,Pelargonium × hortorum,Stehende Geranie,Zonal geranium,3,7,12,direct,Im Sommer täglich gießen und wöchentlich düngen.,🌸
+Balkon und Kübel,Pelargonium peltatum,Hängegeranie,Ivy-leaved geranium,3,7,12,direct,"Für Balkonkästen, Verblühtes regelmäßig entfernen.",🌸
+Balkon und Kübel,Pelargonium graveolens,Duftgeranie,Rose geranium,4,14,12,direct,Blätter duften beim Berühren nach Rose.,🌸
+Balkon und Kübel,Nerium oleander,Oleander,Oleander,2,7,24,direct,"Viel Wasser im Sommer, alle Teile sind giftig.",🌸
+Balkon und Kübel,Olea europaea,Olivenbaum,Olive tree,7,21,36,direct,"Hell und kühl überwintern, leichten Frost verträgt er.",🌳
+Balkon und Kübel,Lavandula angustifolia,Echter Lavendel,English lavender,7,30,24,direct,"Mager halten, nach der Blüte zurückschneiden.",🌸
+Balkon und Kübel,Lavandula stoechas,Schopflavendel,French lavender,6,21,24,direct,"Nicht winterhart, frostfrei überwintern.",🌸
+Balkon und Kübel,Bougainvillea glabra,Bougainvillea,Paper flower,4,14,24,direct,"Braucht volle Sonne, hell überwintern.",🌸
+Balkon und Kübel,Fuchsia magellanica,Scharlach-Fuchsie,Hardy fuchsia,3,14,12,medium,"Halbschattig stellen, Ballen nie austrocknen lassen.",🌸
+Balkon und Kübel,Petunia × atkinsiana,Petunie,Petunia,2,7,12,direct,"Im Sommer täglich gießen, eisenhaltig düngen.",🌸
+Balkon und Kübel,Lobularia maritima,Duftsteinrich,Sweet alyssum,3,14,12,direct,Nach der ersten Blüte zurückschneiden.,🌼
+Balkon und Kübel,Lobelia erinus,Männertreu,Edging lobelia,2,14,12,bright,"Nie austrocknen lassen, sonst endet die Blüte.",🌸
+Balkon und Kübel,Tagetes patula,Studentenblume,French marigold,3,14,12,direct,"Verblühtes entfernen, hält Schädlinge fern.",🌼
+Balkon und Kübel,Tropaeolum majus,Kapuzinerkresse,Nasturtium,3,30,12,direct,Blüten und Blätter sind essbar.,🌼
+Balkon und Kübel,Impatiens walleriana,Fleißiges Lieschen,Busy Lizzie,2,14,12,medium,"Für schattige Balkone, gleichmäßig feucht halten.",🌸
+Balkon und Kübel,Impatiens hawkeri,Edel-Lieschen,New Guinea impatiens,2,14,12,medium,Verträgt mehr Sonne als das Fleißige Lieschen.,🌸
+Balkon und Kübel,Begonia × tuberhybrida,Knollenbegonie,Tuberous begonia,3,14,12,medium,"Halbschattig, Knolle frostfrei überwintern.",🌸
+Balkon und Kübel,Bidens ferulifolia,Goldmarie,Fern-leaved beggarticks,2,14,12,direct,"Starkzehrer, wöchentlich düngen.",🌼
+Balkon und Kübel,Scaevola aemula,Fächerblume,Fairy fan-flower,3,14,12,direct,"Hitzeverträglich, Staunässe vermeiden.",🌸
+Balkon und Kübel,Verbena × hybrida,Garten-Verbene,Garden verbena,3,14,12,direct,"Sonnig stellen, Verblühtes ausputzen.",🌸
+Balkon und Kübel,Mandevilla sanderi,Dipladenie,Brazilian jasmine,4,14,12,direct,"Kletterpflanze, hell und frostfrei überwintern.",🌸
+Balkon und Kübel,Agapanthus africanus,Schmucklilie,African lily,5,14,36,direct,"Blüht besser in engem Topf, frostfrei überwintern.",🌸
+Balkon und Kübel,Buxus sempervirens,Buchsbaum,Common box,5,30,36,bright,Auch im Winter an frostfreien Tagen gießen.,🌳
+Balkon und Kübel,Melaleuca citrina,Zylinderputzer,Crimson bottlebrush,4,21,24,direct,"Kalkarm gießen, hell und kühl überwintern.",🌸
+Balkon und Kübel,Plumbago auriculata,Kap-Bleiwurz,Cape leadwort,3,14,24,direct,"Blüht den ganzen Sommer, hell überwintern.",🌸
+Balkon und Kübel,Brugmansia suaveolens,Engelstrompete,Angel's trumpet,1,7,12,direct,"Sehr hoher Wasserbedarf, alle Teile sind giftig.",🌸
+Balkon und Kübel,Lantana camara,Wandelröschen,Lantana,3,14,12,direct,"Blütenfarbe wechselt, Beeren sind giftig.",🌸
+Balkon und Kübel,Lycianthes rantonnetii,Enzianstrauch,Blue potato bush,2,7,24,direct,Großer Wasser- und Nährstoffbedarf im Sommer.,🌸
+Balkon und Kübel,Passiflora caerulea,Blaue Passionsblume,Blue passionflower,3,14,24,direct,"Kletterpflanze, hell und kühl überwintern.",🌸
+Balkon und Kübel,Hydrangea macrophylla,Bauernhortensie,Bigleaf hydrangea,2,14,24,medium,"Kalkarmes Wasser, nie austrocknen lassen.",🌸
+Balkon und Kübel,Camellia japonica,Kamelie,Japanese camellia,5,21,24,bright,"Kühl überwintern, Ballen nie austrocknen lassen.",🌸
+Balkon und Kübel,Rhododendron simsii,Zimmerazalee,Indian azalea,3,21,24,bright,"Kalkarmes Wasser, Ballen stets feucht halten.",🌸
+Balkon und Kübel,Erica gracilis,Topferika,Cape heath,3,30,12,bright,"Ballen nie austrocknen lassen, kalkarm gießen.",🌸
+Balkon und Kübel,Calluna vulgaris,Besenheide,Heather,4,30,24,direct,"Saurer Boden, mit Regenwasser gießen.",🌸
+Balkon und Kübel,Chrysanthemum × morifolium,Herbstchrysantheme,Florist's daisy,3,14,12,direct,"Blüht im Herbst, Erde gleichmäßig feucht halten.",🌼
+Balkon und Kübel,Viola × wittrockiana,Garten-Stiefmütterchen,Pansy,4,14,12,bright,"Verträgt Kälte, blüht im Frühjahr und Herbst.",🌸
+Balkon und Kübel,Bellis perennis,Tausendschön,Common daisy,4,21,12,bright,"Frühlingsblüher, Verblühtes ausputzen.",🌼
+Balkon und Kübel,Primula vulgaris,Kissen-Primel,Common primrose,4,21,12,bright,"Kühl stellen, nach der Blüte in den Garten pflanzen.",🌸
+Balkon und Kübel,Pinus mugo,Bergkiefer,Mountain pine,7,60,36,direct,"Winterhart, auch im Winter an frostfreien Tagen gießen.",🌲
+Balkon und Kübel,Acer palmatum,Fächerahorn,Japanese maple,4,30,36,bright,"Windgeschützt, Ballen nicht austrocknen lassen.",🌳
+Balkon und Kübel,Delosperma cooperi,Mittagsblume,Ice plant,10,60,24,direct,"Trockenheitsverträglich, Staunässe ist der größte Feind.",🌸
+Balkon und Kübel,Portulaca grandiflora,Portulakröschen,Moss rose,7,30,12,direct,Blüten öffnen sich nur bei Sonne.,🌸
+Balkon und Kübel,Gazania rigens,Mittagsgold,Treasure flower,7,21,12,direct,"Volle Sonne, Blüten schließen sich abends.",🌼
+Balkon und Kübel,Dimorphotheca ecklonis,Kapkörbchen,Cape daisy,4,14,12,direct,"Sonnig, Verblühtes regelmäßig entfernen.",🌼
+Balkon und Kübel,Argyranthemum frutescens,Strauchmargerite,Marguerite daisy,2,7,12,direct,"Hoher Wasserbedarf, regelmäßig ausputzen.",🌼
+Balkon und Kübel,Heliotropium arborescens,Vanilleblume,Heliotrope,3,14,12,direct,"Blüten duften nach Vanille, Pflanze ist giftig.",🌸
+Balkon und Kübel,Ipomoea purpurea,Purpur-Prunkwinde,Common morning glory,3,14,12,direct,"Schnell wachsende Kletterpflanze, Samen sind giftig.",🌸
+Balkon und Kübel,Thunbergia alata,Schwarzäugige Susanne,Black-eyed Susan vine,3,14,12,direct,Einjährige Kletterpflanze mit Rankhilfe.,🌼
+Balkon und Kübel,Dichondra argentea,Silberregen,Silver ponysfoot,4,21,12,direct,Silbrige Hängetriebe für Ampeln und Kästen.,🌿
+Balkon und Kübel,Jasminum officinale,Echter Jasmin,Common jasmine,4,21,24,direct,"Duftende Kletterpflanze, geschützt überwintern.",🌸
+Balkon und Kübel,Trachelospermum jasminoides,Sternjasmin,Star jasmine,4,21,24,bright,"Duftet stark, bedingt winterhart.",🌸
+Balkon und Kübel,Phormium tenax,Neuseeländer Flachs,New Zealand flax,5,30,36,direct,Hell und frostfrei überwintern.,🌿
+Balkon und Kübel,Sanvitalia procumbens,Husarenknöpfchen,Creeping zinnia,3,14,12,direct,Kompakt und hitzeverträglich.,🌼
+Balkon und Kübel,Zinnia elegans,Zinnie,Common zinnia,3,14,12,direct,Nicht über die Blätter gießen.,🌼
+Balkon und Kübel,Cosmos bipinnatus,Schmuckkörbchen,Garden cosmos,4,21,12,direct,"Mag mageren Boden, wenig düngen.",🌸
+Balkon und Kübel,Helianthus annuus,Sonnenblume,Common sunflower,2,14,12,direct,"Großer Wasserbedarf, Zwergsorten für Töpfe wählen.",🌻
+Balkon und Kübel,Salvia splendens,Feuersalbei,Scarlet sage,3,14,12,direct,"Leuchtend rote Blüten, gleichmäßig feucht halten.",🌸
+Balkon und Kübel,Calendula officinalis,Ringelblume,Pot marigold,4,21,12,direct,"Blüten sind essbar, Verblühtes entfernen.",🌼
+Balkon und Kübel,Cordyline australis,Südliche Keulenlilie,Cabbage tree,7,30,24,bright,"Im Sommer gern draußen, im Winter hell und kühl.",🌴
+Balkon und Kübel,Phoenix canariensis,Kanarische Dattelpalme,Canary Island date palm,10,30,36,direct,Frostfrei und hell überwintern.,🌴
+Balkon und Kübel,Chamaerops humilis,Zwergpalme,European fan palm,10,30,36,direct,"Verträgt leichten Frost, im Winter trocken halten.",🌴
+Balkon und Kübel,Trachycarpus fortunei,Chinesische Hanfpalme,Windmill palm,10,30,36,bright,"Ausgepflanzt recht winterhart, im Kübel schützen.",🌴
+Balkon und Kübel,Agave americana,Amerikanische Agave,Century plant,14,60,36,direct,Frostfrei und hell überwintern.,🌵
+Balkon und Kübel,Opuntia ficus-indica,Feigenkaktus,Prickly pear,14,60,36,direct,"Im Sommer draußen, hell und trocken überwintern.",🌵
+Balkon und Kübel,Hibiscus rosa-sinensis,Chinesischer Roseneibisch,Chinese hibiscus,4,14,24,direct,"Viel Licht, im Sommer reichlich gießen.",🌺
+Kräuter,Petroselinum crispum,Petersilie,Parsley,3,21,12,bright,"Gleichmäßig feucht halten, keine Staunässe.",🌿
+Kräuter,Allium schoenoprasum,Schnittlauch,Chives,3,21,12,bright,"Regelmäßig schneiden, dann treibt er neu aus.",🌿
+Kräuter,Thymus vulgaris,Echter Thymian,Common thyme,7,60,24,direct,"Mager und trocken halten, volle Sonne.",🌿
+Kräuter,Thymus × citriodorus,Zitronenthymian,Lemon thyme,7,60,24,direct,"Duftet nach Zitrone, sparsam gießen.",🌿
+Kräuter,Mentha × piperita,Pfefferminze,Peppermint,2,30,12,bright,"Braucht viel Wasser, wuchert stark.",🌿
+Kräuter,Mentha spicata,Grüne Minze,Spearmint,2,30,12,bright,"Feucht halten, gern im eigenen Topf.",🌿
+Kräuter,Salvia officinalis,Echter Salbei,Common sage,7,60,24,direct,"Nach der Blüte zurückschneiden, eher trocken halten.",🌿
+Kräuter,Salvia elegans,Ananassalbei,Pineapple sage,4,21,12,direct,"Blätter duften nach Ananas, frostfrei überwintern.",🌿
+Kräuter,Origanum vulgare,Oregano,Oregano,6,60,24,direct,"Sonnig und mager, im Winter kaum gießen.",🌿
+Kräuter,Origanum majorana,Majoran,Marjoram,5,30,12,direct,"Wärmeliebend, mäßig feucht halten.",🌿
+Kräuter,Coriandrum sativum,Koriander,Coriander,3,30,12,bright,"Schießt bei Hitze schnell, früh ernten.",🌿
+Kräuter,Anethum graveolens,Dill,Dill,3,30,12,direct,"Pfahlwurzel, möglichst direkt in den Topf säen.",🌿
+Kräuter,Melissa officinalis,Zitronenmelisse,Lemon balm,3,30,24,bright,"Vor der Blüte ernten, dann ist das Aroma am besten.",🌿
+Kräuter,Levisticum officinale,Liebstöckel,Lovage,3,30,24,bright,"Braucht einen großen Topf, sehr ausdauernd.",🌿
+Kräuter,Satureja hortensis,Bohnenkraut,Summer savory,5,30,12,direct,"Einjährig, mager und sonnig halten.",🌿
+Kräuter,Artemisia dracunculus,Estragon,Tarragon,5,30,24,direct,"Staunässe vermeiden, regelmäßig ernten.",🌿
+Kräuter,Aloysia citrodora,Zitronenverbene,Lemon verbena,4,14,24,direct,"Frostfrei überwintern, wirft dann Blätter ab.",🌿
+Kräuter,Cymbopogon citratus,Zitronengras,Lemongrass,3,14,12,direct,"Warm und feucht halten, hell überwintern.",🌿
+Kräuter,Ocimum tenuiflorum,Indisches Basilikum,Holy basil,3,21,12,direct,"Wärmeliebend, nicht unter 15 Grad stellen.",🌿
+Kräuter,Laurus nobilis,Echter Lorbeer,Bay laurel,7,30,36,direct,"Hell und kühl überwintern, Staunässe vermeiden.",🌿
+Kräuter,Lepidium sativum,Gartenkresse,Garden cress,1,180,6,bright,Auf feuchtem Substrat nach wenigen Tagen erntereif.,🌱
+Kräuter,Borago officinalis,Borretsch,Borage,3,30,12,direct,"Blüten sind essbar, Pflanze sät sich selbst aus.",🌸
+Kräuter,Rumex acetosa,Sauerampfer,Common sorrel,3,30,24,bright,Blütenstände entfernen für zarte Blätter.,🌿
+Kräuter,Allium tuberosum,Schnittknoblauch,Garlic chives,3,21,24,bright,"Mildes Knoblaucharoma, mehrjährig.",🌿
+Kräuter,Stevia rebaudiana,Süßkraut,Sweetleaf,4,21,12,direct,"Blätter süßen stark, frostfrei überwintern.",🌿
+Kräuter,Hyssopus officinalis,Ysop,Hyssop,6,30,24,direct,"Sonnig und durchlässig, nach der Blüte schneiden.",🌿
+Kräuter,Sanguisorba minor,Kleiner Wiesenknopf,Salad burnet,5,30,24,direct,Junge Blätter schmecken nach Gurke.,🌿
+Kräuter,Foeniculum vulgare,Fenchel,Fennel,3,21,12,direct,Braucht einen tiefen Topf und Sonne.,🌿
+Kräuter,Matricaria chamomilla,Echte Kamille,German chamomile,4,60,12,direct,"Einjährig, Blüten bei voller Öffnung ernten.",🌼
+Kräuter,Zingiber officinale,Ingwer,Ginger,4,21,12,bright,Rhizom flach pflanzen und warm halten.,🌿
+Kräuter,Curcuma longa,Kurkuma,Turmeric,4,21,12,bright,"Wärmeliebend, im Winter zieht das Laub ein.",🌿
+Kräuter,Perilla frutescens,Shiso,Perilla,3,21,12,bright,"Einjährig, regelmäßig entspitzen.",🌿
+Obst und Gemüse,Fragaria × ananassa,Gartenerdbeere,Garden strawberry,2,14,12,direct,"Gleichmäßig feucht halten, Früchte nicht auf nasser Erde.",🍓
+Obst und Gemüse,Fragaria vesca,Walderdbeere,Wild strawberry,3,21,12,bright,"Verträgt Halbschatten, trägt den ganzen Sommer.",🍓
+Obst und Gemüse,Vaccinium corymbosum,Kulturheidelbeere,Highbush blueberry,3,30,24,direct,"Nur in saurer Moorbeeterde, mit Regenwasser gießen.",🫐
+Obst und Gemüse,Rubus idaeus,Himbeere,Raspberry,3,21,36,direct,"Großer Topf, abgetragene Ruten bodennah schneiden.",🍇
+Obst und Gemüse,Ribes rubrum,Rote Johannisbeere,Redcurrant,3,30,36,direct,Mulchen hält die Erde feucht.,🍒
+Obst und Gemüse,Ribes uva-crispa,Stachelbeere,Gooseberry,3,30,36,direct,Luftig schneiden gegen Mehltau.,🍇
+Obst und Gemüse,Ficus carica,Echte Feige,Common fig,4,14,24,direct,"Im Sommer reichlich gießen, frostfrei überwintern.",🌳
+Obst und Gemüse,Punica granatum,Granatapfel,Pomegranate,5,21,24,direct,"Volle Sonne, kühl und hell überwintern.",🌳
+Obst und Gemüse,Citrus × sinensis,Orangenbaum,Sweet orange,6,14,24,direct,"Kalkarm gießen, hell und kühl überwintern.",🍊
+Obst und Gemüse,Citrus × aurantiifolia,Limette,Key lime,6,14,24,direct,"Wärmebedürftiger als Zitrone, hell überwintern.",🍋
+Obst und Gemüse,Citrus japonica,Kumquat,Kumquat,6,14,24,direct,"Früchte mit Schale essbar, hell überwintern.",🍊
+Obst und Gemüse,Citrus × microcarpa,Calamondin-Orange,Calamondin,6,14,24,direct,Trägt fast ganzjährig Blüten und Früchte.,🍊
+Obst und Gemüse,Citrus hystrix,Kaffirlimette,Kaffir lime,6,14,24,direct,Blätter würzen asiatische Gerichte.,🍋
+Obst und Gemüse,Actinidia arguta,Kiwibeere,Hardy kiwi,3,30,36,direct,"Winterhart, für Früchte meist zwei Pflanzen nötig.",🥝
+Obst und Gemüse,Prunus persica,Pfirsich,Peach,3,21,24,direct,"Zwergsorten für Töpfe, regengeschützt stellen.",🍑
+Obst und Gemüse,Malus domestica,Kulturapfel,Apple,3,30,36,direct,Säulenformen eignen sich gut für Töpfe.,🍎
+Obst und Gemüse,Physalis peruviana,Andenbeere,Cape gooseberry,3,14,12,direct,"Wärmeliebend, Früchte reifen in der Hülle.",🌱
+Obst und Gemüse,Selenicereus undatus,Drachenfrucht,Dragon fruit,10,30,24,direct,"Kletternder Kaktus, braucht eine Stütze.",🌵
+Obst und Gemüse,Ananas comosus,Ananas,Pineapple,7,30,24,direct,"Lässt sich aus dem Blattschopf ziehen, warm halten.",🍍
+Obst und Gemüse,Persea americana,Avocado,Avocado,5,30,24,bright,"Lässt sich aus dem Kern ziehen, Erde leicht feucht.",🥑
+Obst und Gemüse,Mangifera indica,Mango,Mango,5,30,24,direct,"Warm und hell, im Topf selten Früchte.",🥭
+Obst und Gemüse,Capsicum annuum,Gemüsepaprika,Bell pepper,2,14,12,direct,"Warm und sonnig, gleichmäßig gießen.",🫑
+Obst und Gemüse,Capsicum chinense,Habanero-Chili,Habanero,2,14,12,direct,"Sehr wärmebedürftig, Früchte sind sehr scharf.",🌶️
+Obst und Gemüse,Capsicum baccatum,Aji-Chili,Aji pepper,2,14,12,direct,"Wächst hoch, eine Stütze geben.",🌶️
+Obst und Gemüse,Capsicum frutescens,Tabasco-Chili,Tabasco pepper,2,14,12,direct,Lässt sich hell und warm überwintern.,🌶️
+Obst und Gemüse,Cucumis sativus,Gurke,Cucumber,1,7,12,direct,"Täglich gießen, Wasser nicht über die Blätter.",🥒
+Obst und Gemüse,Cucurbita pepo,Zucchini,Zucchini,1,7,12,direct,"Sehr großer Topf, hoher Wasser- und Nährstoffbedarf.",🥒
+Obst und Gemüse,Cucumis melo,Zuckermelone,Melon,2,14,12,direct,"Viel Wärme, Früchte auf eine Unterlage legen.",🍈
+Obst und Gemüse,Solanum melongena,Aubergine,Eggplant,2,14,12,direct,"Sehr wärmebedürftig, geschützt stellen.",🍆
+Obst und Gemüse,Solanum tuberosum,Kartoffel,Potato,3,21,12,direct,"Im Pflanzsack anhäufeln, grüne Knollen nicht essen.",🥔
+Obst und Gemüse,Ipomoea batatas,Süßkartoffel,Sweet potato,3,21,12,direct,"Wärmeliebend, rankt über den Topfrand.",🍠
+Obst und Gemüse,Lactuca sativa,Gartensalat,Lettuce,2,30,6,bright,"Morgens gießen, bei Hitze halbschattig stellen.",🥬
+Obst und Gemüse,Valerianella locusta,Feldsalat,Corn salad,3,60,6,bright,"Kältefest, ideal für Herbst und Winter.",🥬
+Obst und Gemüse,Eruca vesicaria,Rucola,Rocket,2,30,6,bright,"Schnell erntereif, regelmäßig nachsäen.",🥬
+Obst und Gemüse,Spinacia oleracea,Spinat,Spinach,2,30,6,bright,Kühle Jahreszeiten bevorzugt.,🥬
+Obst und Gemüse,Raphanus sativus,Radieschen,Radish,2,180,6,bright,"Gleichmäßig feucht halten, sonst werden sie scharf.",🥬
+Obst und Gemüse,Beta vulgaris,Mangold,Chard,3,21,12,bright,Äußere Blätter laufend ernten.,🥬
+Obst und Gemüse,Brassica oleracea,Gemüsekohl,Wild cabbage,3,14,12,direct,Grünkohl und Kohlrabi gedeihen in großen Töpfen.,🥬
+Obst und Gemüse,Daucus carota,Möhre,Carrot,3,30,12,direct,"Tiefer Topf, lockere sandige Erde.",🥕
+Obst und Gemüse,Phaseolus vulgaris,Gartenbohne,Common bean,3,30,12,direct,Buschbohnen eignen sich gut für Töpfe.,🫘
+Obst und Gemüse,Pisum sativum,Gartenerbse,Garden pea,3,30,12,direct,"Braucht eine Rankhilfe, kühle Lagen bevorzugt.",🫛
+Obst und Gemüse,Allium cepa,Speisezwiebel,Onion,4,30,12,direct,Als Frühlingszwiebel auch im Topf zu ziehen.,🧅
+Obst und Gemüse,Allium sativum,Knoblauch,Garlic,5,30,12,direct,"Im Herbst stecken, im Sommer ernten.",🧄
+Obst und Gemüse,Zea mays,Mais,Maize,2,14,12,direct,Mehrere Pflanzen zusammen setzen für die Bestäubung.,🌽
+Obst und Gemüse,Lycium barbarum,Gojibeere,Goji berry,5,30,36,direct,Winterhart und anspruchslos.,🍒
+Obst und Gemüse,Aronia melanocarpa,Apfelbeere,Black chokeberry,4,30,36,direct,"Winterhart, Beeren nur verarbeitet genießen.",🫐
+Obst und Gemüse,Vitis vinifera,Weinrebe,Grapevine,5,30,36,direct,"Sonnige Wand, im Winter Topf vor Frost schützen.",🍇
+Obst und Gemüse,Prunus avium,Süßkirsche,Sweet cherry,3,30,36,direct,"Zwergsorten wählen, oft selbstfruchtbar.",🍒
+Obst und Gemüse,Rubus fruticosus,Brombeere,Blackberry,3,21,36,direct,Dornenlose Sorten eignen sich für Töpfe.,🍇
