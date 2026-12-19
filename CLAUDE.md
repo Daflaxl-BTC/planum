@@ -86,6 +86,7 @@ Gemüse im Topf. Haushalte und WGs teilen eine gemeinsame Pflegehistorie.
    Amazon-Partner-ID zentral in `shop_settings` (Migration 17), Logik in `app/src/lib/partnerLinks.js`;
    in der nativen App erst nach Freigabe im Partnerkonto (`amazon_tag_in_app`). Keine Amazon-Preise und
    keine kopierten Amazon-Bilder: beides erlaubt das Partnerprogramm nur über die Creators API.
+   Produktbilder sind eigene Illustrationen (`app/public/zubehoer/`, Quelle `marketing/shop-illustrationen/`, Migration 19).
 10. **Verlauf** (Reiter): Pflege-Feed des Haushalts, live.
 11. **Sticker nachträglich verbinden:** freier Sticker → vorhandene Pflanze ohne Sticker auswählen.
 
