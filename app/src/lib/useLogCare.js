@@ -5,6 +5,7 @@ import { useUi } from '../components/ui.jsx'
 import { CARE } from './careMeta.js'
 import { prettyAgo } from './careLogic.js'
 import { friendlyError } from './authErrors.js'
+import { playCareMoment } from '../components/CareMoment.jsx'
 
 export function useLogCare(onChanged) {
   const ui = useUi()
@@ -25,6 +26,7 @@ export function useLogCare(onChanged) {
       return again ? logCare(plant, action, { force: true, note }) : null
     }
     onChanged?.()
+    playCareMoment(action, plant.nickname)
     ui.toast(`${plant.nickname} ${meta.done}.`, {
       tone: 'ok',
       duration: 10000,

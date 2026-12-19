@@ -142,12 +142,12 @@ export default function CoverPanel({ householdId, userId }) {
           <p className="text-[15px] text-sage-700 leading-relaxed">
             Lege fest, wann du weg bist. Deine Vertretung sieht dann beim Antippen deine Übergabe und die Fotos der Pflanzen, auch wenn Gießen ohne Anmeldung ausgeschaltet ist.
           </p>
-          <div className="grid grid-cols-1 gap-3 mt-4">
-            <div>
+          <div className="grid grid-cols-1 gap-3 mt-4 min-w-0">
+            <div className="min-w-0">
               <label className="label" htmlFor="cover-from">Von</label>
               <input id="cover-from" type="datetime-local" value={from} onChange={(e) => setFrom(e.target.value)} className="input" required />
             </div>
-            <div>
+            <div className="min-w-0">
               <label className="label" htmlFor="cover-until">Bis</label>
               <input id="cover-until" type="datetime-local" value={until} onChange={(e) => setUntil(e.target.value)} className="input" required />
             </div>

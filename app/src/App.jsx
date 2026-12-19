@@ -2,6 +2,7 @@ import { Routes, Route } from 'react-router-dom'
 import Layout from './components/Layout.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
 import DeepLinkHandler from './components/DeepLinkHandler.jsx'
+import CareMomentLayer from './components/CareMoment.jsx'
 import Login from './pages/Login.jsx'
 import ResetPassword from './pages/ResetPassword.jsx'
 import AuthCallback from './pages/AuthCallback.jsx'
@@ -19,6 +20,7 @@ export default function App() {
   return (
     <>
       <DeepLinkHandler />
+      <CareMomentLayer />
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/reset-password" element={<ResetPassword />} />

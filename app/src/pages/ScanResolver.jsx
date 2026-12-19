@@ -9,6 +9,7 @@ import { Mark, Wordmark, ProfileSticker } from '../components/Brand.jsx'
 import PlantArt from '../components/PlantArt.jsx'
 import ActivateSheetForm from '../components/ActivateForm.jsx'
 import { friendlyError } from '../lib/authErrors.js'
+import { playCareMoment } from '../components/CareMoment.jsx'
 
 // Einstieg für jeden Sticker-Tap: https://www.planumplants.de/p/{slot_uuid}
 // (Vercel leitet /p/* auf /app/p/* um; /qr/{uuid} ist Alias für alte Seeds).
@@ -189,6 +190,12 @@ function CareTap({ slotUuid, action, user }) {
 }
 
 function Logged({ row, action, slotUuid, onUndone }) {
+  const played = useRef(false)
+  useEffect(() => {
+    if (played.current) return
+    played.current = true
+    playCareMoment(action, row.plant_name)
+  }, [action, row.plant_name])
   const [secondsLeft, setSecondsLeft] = useState(UNDO_SECONDS)
   const [undoing, setUndoing] = useState(false)
   const [undoError, setUndoError] = useState(null)

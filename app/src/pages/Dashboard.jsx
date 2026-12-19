@@ -10,7 +10,7 @@ import { overallStatus, statusForDueDate, formatDueLabel } from '../lib/careLogi
 import { describeLog, useLiveCare } from '../lib/liveCare.js'
 import { CARE } from '../lib/careMeta.js'
 import { useLogCare } from '../lib/useLogCare.js'
-import { FREE_PLANT_LIMIT } from '../lib/plantLimit.js'
+import { FREE_PLANT_LIMIT, freePlantUsage } from '../lib/plantLimit.js'
 
 const DAY = 86400000
 
@@ -81,7 +81,14 @@ export default function Dashboard() {
   const dueCount = plants.filter((p) => overallStatus(p) !== 'good').length
   const shown = plants.filter((p) =>
     filter === 'all' ? true : filter === 'due' ? overallStatus(p) !== 'good' : p.location === filter)
-  const freeUsed = plants.filter((p) => !p.slot_uuid).length
+  // Gratis-Plätze zählt der Server: Pflanzen ohne Sticker und mit selbst beschriebenem Sticker.
+  const [freeUsed, setFreeUsed] = useState(0)
+  useEffect(() => {
+    let active = true
+    freePlantUsage().then((u) => { if (active) setFreeUsed(u.used) })
+      .catch(() => { if (active) setFreeUsed(plants.filter((p) => !p.slot_uuid).length) })
+    return () => { active = false }
+  }, [plants])
 
   async function quick(task) {
     if (busyKey) return
@@ -218,7 +225,7 @@ export default function Dashboard() {
                   ))}
                 </div>
                 <p className="text-xs text-sage-700 leading-snug">
-                  {Math.min(freeUsed, FREE_PLANT_LIMIT)} von {FREE_PLANT_LIMIT} Pflanzen ohne Sticker belegt. Pflanzen mit Sticker zählen nicht mit.
+                  {Math.min(freeUsed, FREE_PLANT_LIMIT)} von {FREE_PLANT_LIMIT} Gratis-Plätzen belegt. Pflanzen mit PlanumPlants-Sticker zählen nicht mit.
                 </p>
               </div>
             </section>
