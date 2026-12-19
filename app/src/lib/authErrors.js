@@ -15,7 +15,9 @@ const MAP = [
 export function authError(err) {
   const msg = typeof err === 'string' ? err : err?.message ?? ''
   for (const [re, de] of MAP) if (re.test(msg)) return de
-  return msg || 'Das hat nicht geklappt. Bitte versuch es erneut.'
+  // Unbekannte Meldungen nur durchreichen, wenn sie deutsch sind; Supabase antwortet englisch.
+  if (msg && /[äöüß]|\b(nicht|bitte|schon|kein|keine|der|die|das)\b/i.test(msg)) return msg
+  return 'Das hat nicht geklappt. Bitte versuch es erneut.'
 }
 
 export function friendlyError(err, fallback = 'Das hat nicht geklappt. Bitte versuch es erneut.') {

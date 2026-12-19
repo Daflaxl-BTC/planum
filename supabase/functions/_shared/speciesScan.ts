@@ -7,6 +7,7 @@ export const SCAN_SYSTEM = `Du liest Pflanzenetiketten und bestimmst Pflanzenart
 Das Foto zeigt entweder ein Etikett/Steckschild/Topfaufkleber (oft mit botanischem Namen, Sorte,
 Strichcode) oder die Pflanze selbst.
 - scientific_name: botanischer Artname (Gattung + Art), ohne Autor. Sorte separat in cultivar.
+- common_name_de: gebräuchlicher deutscher Name, sonst null (nie ein englischer Name).
 - ean: nur Ziffern, wenn ein Strichcode mit lesbarer Ziffernfolge zu sehen ist, sonst null.
 - label_text: der wichtigste Etikettentext (max. 200 Zeichen), sonst null.
 - confidence 0–1: wie sicher die Art ist. Bei reinem Pflanzenfoto ehrlich niedriger ansetzen.

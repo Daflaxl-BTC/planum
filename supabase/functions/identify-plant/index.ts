@@ -42,6 +42,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { finish, finishFlat, release, reserve } from "../_shared/aiQuota.ts";
 import { checkImage, clamp } from "../_shared/claude.ts";
 import { scanImage } from "../_shared/speciesScan.ts";
+import { looksGerman } from "../_shared/lang.ts";
 
 const PLANT_ID_URL = "https://plant.id/api/v3/identification";
 const AUTO_POPULATE_THRESHOLD = 0.6;
@@ -102,7 +103,8 @@ function pickDescription(details: any): string | null {
   const raw = details?.description?.value ?? details?.description ?? null;
   if (!raw || typeof raw !== "string") return null;
   const trimmed = raw.trim().slice(0, 1000);
-  return trimmed.length > 0 ? trimmed : null;
+  // Fehlt ein deutscher Wikipedia-Artikel, liefert Plant.id Englisch. Die App zeigt nur Deutsch.
+  return trimmed.length > 0 && looksGerman(trimmed) ? trimmed : null;
 }
 
 // „Gut zu wissen“: nur die Beschreibung, die Plant.id mit language=de aus Wikipedia liefert.
