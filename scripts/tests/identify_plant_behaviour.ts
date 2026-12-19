@@ -1,7 +1,7 @@
 // Verhaltenstest für identify-plant mit nachgestellten Diensten (Plant.id, Anthropic, Supabase).
 // Aufruf aus dem Repo-Wurzelverzeichnis:
 //   deno run --no-config --allow-env --allow-read --allow-net=sb.local,plant.id,api.anthropic.com \\
-//     supabase/functions/tests/identify_plant_behaviour.ts "file://$PWD/supabase/functions/identify-plant/index.ts"
+//     scripts/tests/identify_plant_behaviour.ts "file://$PWD/supabase/functions/identify-plant/index.ts"
 const SB = "http://sb.local";
 Deno.env.set("KINDWISE_API_KEY", "test-key");
 Deno.env.set("ANTHROPIC_API_KEY", "test-key");
