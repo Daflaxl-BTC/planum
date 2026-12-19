@@ -1,7 +1,7 @@
 import { supabase } from './supabase.js'
 
 // Erster (in der Praxis einziger) Haushalt des angemeldeten Nutzers samt Rolle.
-export async function myHousehold() {
+export async function myHousehold(retry = true) {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return null
   const { data, error } = await supabase.from('household_members')
@@ -11,8 +11,12 @@ export async function myHousehold() {
     .limit(1)
   if (error) throw error
   const row = data?.[0]
-  if (!row) return null
-  return { id: row.household_id, role: row.role, name: row.household?.name ?? 'Mein Haushalt' }
+  if (row) return { id: row.household_id, role: row.role, name: row.household?.name ?? 'Mein Haushalt' }
+  // Konto ohne Haushalt (Altkonto oder Sonderfall): einmal serverseitig anlegen und neu lesen.
+  if (!retry) return null
+  const { error: ensureErr } = await supabase.rpc('ensure_my_household')
+  if (ensureErr) throw ensureErr
+  return myHousehold(false)
 }
 
 export async function activatePackage(code) {
