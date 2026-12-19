@@ -91,6 +91,7 @@ export default function RegisterPlant() {
   const [species, setSpecies] = useState([])
   const [photoFile, setPhotoFile] = useState(null)
   const [photoPreview, setPhotoPreview] = useState(null)
+  const [previewFailed, setPreviewFailed] = useState(false)
   const [form, setForm] = useState({ nickname: '', species_id: '', location: '', light: '' })
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState(null)
@@ -128,9 +129,9 @@ export default function RegisterPlant() {
     setAiSuggestions(null)
     setAiNote(null)
     setDetectedFallback(null)
-    const reader = new FileReader()
-    reader.onload = (ev) => setPhotoPreview(ev.target.result)
-    reader.readAsDataURL(file)
+    // Objekt-URL statt FileReader: Der fehlt im iOS-Blockierungsmodus.
+    setPhotoPreview((prev) => { if (prev) URL.revokeObjectURL(prev); return URL.createObjectURL(file) })
+    setPreviewFailed(false)
     if (await ui.ensureAiConsent()) await identify(file)
     else setAiNote('Ohne KI-Erkennung: Wähle die Art unten selbst.')
   }
@@ -207,10 +208,13 @@ export default function RegisterPlant() {
     try {
       let photo_url = null
       if (photoFile) {
-        const { blob } = await resizeToBlob(photoFile)
-        const path = `${user.id}/${crypto.randomUUID()}.jpg`
+        let body = photoFile
+        let contentType = photoFile.type || 'image/jpeg'
+        try { body = (await resizeToBlob(photoFile)).blob; contentType = 'image/jpeg' } catch { /* Original hochladen */ }
+        const ext = contentType === 'image/png' ? 'png' : contentType === 'image/webp' ? 'webp' : contentType === 'image/heic' ? 'heic' : 'jpg'
+        const path = `${user.id}/${crypto.randomUUID()}.${ext}`
         const { error: upErr } = await supabase.storage.from('plants')
-          .upload(path, blob, { cacheControl: '31536000', upsert: false, contentType: 'image/jpeg' })
+          .upload(path, body, { cacheControl: '31536000', upsert: false, contentType })
         if (upErr) throw upErr
         photo_url = supabase.storage.from('plants').getPublicUrl(path).data.publicUrl
       }
@@ -290,7 +294,15 @@ export default function RegisterPlant() {
             className="w-full aspect-[4/3] rounded-4xl bg-paper-300/60 border border-dashed border-forest-800/25 flex flex-col items-center justify-center gap-3 overflow-hidden relative">
             {photoPreview ? (
               <>
-                <img src={photoPreview} alt="Dein Foto" className="absolute inset-0 w-full h-full object-cover" />
+                {previewFailed ? (
+                  <span className="flex flex-col items-center gap-2 px-6 text-center">
+                    <span className="w-14 h-14 rounded-full bg-forest-800 text-paper-50 flex items-center justify-center"><CheckIcon className="w-6 h-6" /></span>
+                    <span className="text-[15px] font-semibold text-forest-800">Foto ausgewählt</span>
+                    <span className="text-xs text-sage-600">Die Vorschau lässt dein Browser nicht zu. Das Foto wird trotzdem gespeichert.</span>
+                  </span>
+                ) : (
+                  <img src={photoPreview} alt="Dein Foto" onError={() => setPreviewFailed(true)} className="absolute inset-0 w-full h-full object-cover" />
+                )}
                 <span className="absolute bottom-3 right-3 chip bg-forest-900/70 text-paper-50 backdrop-blur"><CameraIcon className="w-3.5 h-3.5" />Anderes Foto</span>
               </>
             ) : (

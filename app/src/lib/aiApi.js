@@ -52,18 +52,61 @@ async function call(fn, body) {
 }
 
 // Bild verkleinern (längste Seite 1568 px, JPEG): spart Upload, Speicher und Tokens.
+// Bild dekodieren, ohne sich auf eine einzelne Browser-Schnittstelle zu verlassen.
+// Im iOS-Blockierungsmodus (Lockdown Mode) fehlen u. a. FileReader und Teile der Blob-Lader;
+// deshalb erst createImageBitmap, dann ein <img> über eine Objekt-URL.
+async function decodeImage(file) {
+  if (typeof createImageBitmap === 'function') {
+    try {
+      const bitmap = await createImageBitmap(file)
+      return { source: bitmap, width: bitmap.width, height: bitmap.height, release: () => bitmap.close?.() }
+    } catch { /* nächster Weg */ }
+  }
+  const url = URL.createObjectURL(file)
+  try {
+    const img = await new Promise((resolve, reject) => {
+      const el = new Image()
+      el.onload = () => resolve(el)
+      el.onerror = () => reject(new Error('decode'))
+      el.src = url
+    })
+    return { source: img, width: img.naturalWidth, height: img.naturalHeight, release: () => URL.revokeObjectURL(url) }
+  } catch (e) {
+    URL.revokeObjectURL(url)
+    throw e
+  }
+}
+
+function bytesToBase64(bytes) {
+  let bin = ''
+  const step = 0x8000
+  for (let i = 0; i < bytes.length; i += step) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + step))
+  return btoa(bin)
+}
+
+const RAW_FALLBACK_MAX = 6 * 1024 * 1024
+
 export async function resizeImage(file, maxSide = 1568, quality = 0.85) {
   if (!file?.type?.startsWith('image/')) throw new AiError('Bitte ein Foto auswählen.', { code: 'type' })
   if (file.size > 25 * 1024 * 1024) throw new AiError('Das Foto ist zu groß.', { code: 'size' })
-  const bitmap = await createImageBitmap(file)
-  const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height))
-  const canvas = document.createElement('canvas')
-  canvas.width = Math.round(bitmap.width * scale)
-  canvas.height = Math.round(bitmap.height * scale)
-  canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height)
-  bitmap.close?.()
-  const dataUrl = canvas.toDataURL('image/jpeg', quality)
-  return dataUrl.slice(dataUrl.indexOf(',') + 1)
+  try {
+    const img = await decodeImage(file)
+    const scale = Math.min(1, maxSide / Math.max(img.width, img.height))
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.round(img.width * scale)
+    canvas.height = Math.round(img.height * scale)
+    canvas.getContext('2d').drawImage(img.source, 0, 0, canvas.width, canvas.height)
+    img.release()
+    const dataUrl = canvas.toDataURL('image/jpeg', quality)
+    const b64 = dataUrl.slice(dataUrl.indexOf(',') + 1)
+    if (b64.length > 100) return b64
+  } catch { /* unten: Original unverändert senden */ }
+  // Letzter Weg, wenn der Browser das Bild nicht dekodieren lässt: Original senden, sofern klein genug.
+  // Nur JPEG, weil die Serverfunktionen das Bild als JPEG weiterreichen.
+  if (file.size <= RAW_FALLBACK_MAX && file.type === 'image/jpeg' && typeof file.arrayBuffer === 'function') {
+    return bytesToBase64(new Uint8Array(await file.arrayBuffer()))
+  }
+  throw new AiError('Dein Browser gibt das Foto nicht frei. Ist der Blockierungsmodus aktiv, nimm ihn für PlanumPlants aus oder wähle ein kleineres Foto.', { code: 'decode' })
 }
 
 // Streaming-Chat. onDelta(text) je Textstück; liefert { quota, truncated }.
