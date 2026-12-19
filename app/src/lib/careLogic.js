@@ -85,3 +85,14 @@ export function prettyRelative(date, now = new Date()) {
   if (days < 365) return `vor ${Math.floor(days / 30)} Monat${Math.floor(days / 30) === 1 ? '' : 'en'}`
   return `vor ${Math.floor(days / 365)} Jahr${Math.floor(days / 365) === 1 ? '' : 'en'}`
 }
+
+// Feiner als prettyRelative: für "gerade eben gegossen"-Hinweise am Sticker.
+export function prettyAgo(date, now = new Date()) {
+  if (!date) return 'nie'
+  const mins = Math.floor((now.getTime() - new Date(date).getTime()) / 60000)
+  if (mins < 1) return 'gerade eben'
+  if (mins < 60) return `vor ${mins} Min.`
+  const hours = Math.floor(mins / 60)
+  if (hours < 24) return `vor ${hours} Std.`
+  return prettyRelative(date, now)
+}

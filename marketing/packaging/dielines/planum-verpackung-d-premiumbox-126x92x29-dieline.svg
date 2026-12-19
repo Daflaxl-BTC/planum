@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="372.0mm" height="366.0mm" viewBox="0 0 3720 3660">
+<title>Planum Verpackung D - Premium-Box Schuber + Schublade - Stanzkontur</title>
+<desc>Planum Verpackung - Stanzkontur. Konvention: 10 SVG-Einheiten = 1 mm. Magenta durchgezogen = Stanzkontur (CutContour, Spot-Color, overprint). Blau gestrichelt = Rilllinie/Falz. Tuerkis gepunktet = Perforation.</desc>
+
+<!-- Planum Premium-Box, zweiteilig: Schuber (Stanzblatt 316 x 94 mm) + Schublade (Stanzblatt 170 x 140 mm). Endmass geschlossen ca. 126 x 92 x 29 mm. Karton 400 g/m2 oder Graupappe 1,5 mm kaschiert. -->
+<rect x="0" y="0" width="3720" height="3660" fill="#ffffff"/>
+<g id="klebeflaechen">
+<polygon points="180,290 300,260 300,1200 180,1170" fill="#B07F45" opacity="0.16" stroke="none"/>
+<polygon points="290,1790 510,1790 510,1540 310,1540" fill="#B07F45" opacity="0.16" stroke="none"/>
+<polygon points="1930,1790 1710,1790 1710,1540 1910,1540" fill="#B07F45" opacity="0.16" stroke="none"/>
+<polygon points="290,2690 510,2690 510,2940 310,2940" fill="#B07F45" opacity="0.16" stroke="none"/>
+<polygon points="1930,2690 1710,2690 1710,2940 1910,2940" fill="#B07F45" opacity="0.16" stroke="none"/>
+</g>
+<g id="stanzkontur">
+<g id="stanzkontur-schuber"><path d="M 300 260 L 810 260 A 110 110 0 0 0 1030 260 L 2330 260 A 110 110 0 0 0 2550 260 L 3340 260 L 3340 1200 L 300 1200 L 180 1170 L 180 290 Z" fill="none" stroke="#FF00FF" stroke-width="2" stroke-linejoin="round"/></g>
+<g id="stanzkontur-schublade"><path d="M 260 1790 L 290 1790 L 310 1540 L 1910 1540 L 1930 1790 L 1960 1790 L 1960 2690 L 1930 2690 L 1910 2940 L 310 2940 L 290 2690 L 260 2690 Z" fill="none" stroke="#FF00FF" stroke-width="2" stroke-linejoin="round"/></g>
+</g>
+<g id="falzlinien">
+<line x1="300" y1="260" x2="300" y2="1200" fill="none" stroke="#0080FF" stroke-width="1.6" stroke-dasharray="24 12" stroke-linecap="butt"/>
+<line x1="1540" y1="260" x2="1540" y2="1200" fill="none" stroke="#0080FF" stroke-width="1.6" stroke-dasharray="24 12" stroke-linecap="butt"/>
+<line x1="1820" y1="260" x2="1820" y2="1200" fill="none" stroke="#0080FF" stroke-width="1.6" stroke-dasharray="24 12" stroke-linecap="butt"/>
+<line x1="3060" y1="260" x2="3060" y2="1200" fill="none" stroke="#0080FF" stroke-width="1.6" stroke-dasharray="24 12" stroke-linecap="butt"/>
+<line x1="510" y1="1540" x2="510" y2="2940" fill="none" stroke="#0080FF" stroke-width="1.6" stroke-dasharray="24 12" stroke-linecap="butt"/>
+<line x1="1710" y1="1540" x2="1710" y2="2940" fill="none" stroke="#0080FF" stroke-width="1.6" stroke-dasharray="24 12" stroke-linecap="butt"/>
+<line x1="510" y1="1790" x2="1710" y2="1790" fill="none" stroke="#0080FF" stroke-width="1.6" stroke-dasharray="24 12" stroke-linecap="butt"/>
+<line x1="510" y1="2690" x2="1710" y2="2690" fill="none" stroke="#0080FF" stroke-width="1.6" stroke-dasharray="24 12" stroke-linecap="butt"/>
+</g>
+<g id="panel-beschriftung">
+<text x="180" y="140" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="34" font-weight="700" letter-spacing="6" fill="#2e512e" text-anchor="start">TEIL 1 - SCHUBER (Stanzblatt 316,0 x 94,0 mm)</text>
+<text x="920" y="715" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="34" font-weight="400" letter-spacing="12" fill="#8a8f80" text-anchor="middle" opacity="0.75">DECKEL</text>
+<text x="920" y="770" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="27" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle" opacity="0.6">124 x 94 mm</text>
+<text x="1680" y="715" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="34" font-weight="400" letter-spacing="12" fill="#8a8f80" text-anchor="middle" opacity="0.75">SEITE</text>
+<text x="1680" y="770" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="27" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle" opacity="0.6">28 x 94 mm</text>
+<text x="2440" y="715" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="34" font-weight="400" letter-spacing="12" fill="#8a8f80" text-anchor="middle" opacity="0.75">BODEN</text>
+<text x="2440" y="770" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="27" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle" opacity="0.6">124 x 94 mm</text>
+<text x="3200" y="715" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="34" font-weight="400" letter-spacing="12" fill="#8a8f80" text-anchor="middle" opacity="0.75">SEITE</text>
+<text x="3200" y="770" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="27" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle" opacity="0.6">28 x 94 mm</text>
+<text x="920" y="410" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle" opacity="0.7">Daumenausstanzung r = 11 mm</text>
+<g transform="translate(230,730) rotate(-90)"><text x="0" y="0" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="25" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle" opacity="0.7">KLEBELASCHE 12 mm</text></g>
+<text x="180" y="1420" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="34" font-weight="700" letter-spacing="6" fill="#2e512e" text-anchor="start">TEIL 2 - SCHUBLADE / INNENSCHALE (Stanzblatt 170,0 x 140,0 mm)</text>
+<text x="1110" y="2220" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="40" font-weight="400" letter-spacing="14" fill="#8a8f80" text-anchor="middle" opacity="0.75">BODEN</text>
+<text x="1110" y="2290" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="30" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle" opacity="0.6">120 x 90 mm</text>
+<text x="1110" y="1690" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="400" letter-spacing="6" fill="#8a8f80" text-anchor="middle" opacity="0.7">WAND 25 mm</text>
+<text x="1110" y="2840" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="400" letter-spacing="6" fill="#8a8f80" text-anchor="middle" opacity="0.7">WAND 25 mm</text>
+<g transform="translate(400,2240) rotate(-90)"><text x="0" y="0" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="400" letter-spacing="6" fill="#8a8f80" text-anchor="middle" opacity="0.7">WAND 25 mm</text></g>
+<g transform="translate(1850,2240) rotate(-90)"><text x="0" y="0" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="400" letter-spacing="6" fill="#8a8f80" text-anchor="middle" opacity="0.7">WAND 25 mm</text></g>
+<text x="400" y="1675" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle" opacity="0.7">ECKLASCHE</text>
+<text x="1820" y="1675" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle" opacity="0.7">ECKLASCHE</text>
+<text x="400" y="2825" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle" opacity="0.7">ECKLASCHE</text>
+<text x="1820" y="2825" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle" opacity="0.7">ECKLASCHE</text>
+<g id="traegerkarten-position">
+<rect x="635" y="2015" width="950" height="450" fill="none" stroke="#8a8f80" stroke-width="0.8" stroke-dasharray="10 6"/>
+<text x="1110" y="1870" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="25" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle" opacity="0.8">Traegerkarten 95 x 45 mm, liegen flach im Boden</text>
+</g>
+</g>
+<g id="bemassung">
+<line x1="300" y1="1290" x2="3340" y2="1290" fill="none" stroke="#8a8f80" stroke-width="0.8"/>
+<line x1="300" y1="1276" x2="300" y2="1304" fill="none" stroke="#8a8f80" stroke-width="0.8"/>
+<line x1="3340" y1="1276" x2="3340" y2="1304" fill="none" stroke="#8a8f80" stroke-width="0.8"/>
+<text x="1820" y="1330" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle">Umfang 304,0 mm = 2 x (124 + 28)</text>
+<line x1="3430" y1="260" x2="3430" y2="1200" fill="none" stroke="#8a8f80" stroke-width="0.8"/>
+<line x1="3416" y1="260" x2="3444" y2="260" fill="none" stroke="#8a8f80" stroke-width="0.8"/>
+<line x1="3416" y1="1200" x2="3444" y2="1200" fill="none" stroke="#8a8f80" stroke-width="0.8"/>
+<g transform="translate(3414,730) rotate(-90)"><text x="0" y="0" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle">94,0 mm</text></g>
+<line x1="260" y1="3030" x2="1960" y2="3030" fill="none" stroke="#8a8f80" stroke-width="0.8"/>
+<line x1="260" y1="3016" x2="260" y2="3044" fill="none" stroke="#8a8f80" stroke-width="0.8"/>
+<line x1="1960" y1="3016" x2="1960" y2="3044" fill="none" stroke="#8a8f80" stroke-width="0.8"/>
+<text x="1110" y="3070" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle">Stanzblatt 170,0 mm</text>
+<line x1="2050" y1="1540" x2="2050" y2="2940" fill="none" stroke="#8a8f80" stroke-width="0.8"/>
+<line x1="2036" y1="1540" x2="2064" y2="1540" fill="none" stroke="#8a8f80" stroke-width="0.8"/>
+<line x1="2036" y1="2940" x2="2064" y2="2940" fill="none" stroke="#8a8f80" stroke-width="0.8"/>
+<g transform="translate(2034,2240) rotate(-90)"><text x="0" y="0" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle">140,0 mm</text></g>
+</g>
+<g id="legende">
+<line x1="180" y1="3440" x2="320" y2="3440" fill="none" stroke="#FF00FF" stroke-width="2" stroke-dasharray="none"/>
+<text x="350" y="3450" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="start">Stanzkontur / CutContour (Spot-Color, overprint)</text>
+<line x1="180" y1="3490" x2="320" y2="3490" fill="none" stroke="#0080FF" stroke-width="2" stroke-dasharray="24 12"/>
+<text x="350" y="3500" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="start">Rill-/Falzlinie (nicht schneiden)</text>
+<line x1="180" y1="3540" x2="320" y2="3540" fill="none" stroke="#00A0A0" stroke-width="2" stroke-dasharray="6 10"/>
+<text x="350" y="3550" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="start">Perforation / Aufreisslinie</text>
+</g>
+<text x="180" y="90" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="40" font-weight="700" letter-spacing="10" fill="#2e512e" text-anchor="start">PLANUM - VERPACKUNG D - PREMIUM-BOX (SCHUBER + SCHUBLADE)</text>
+<text x="180" y="3360" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="30" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="start">Endmass geschlossen ca. 126 x 92 x 29 mm - zwei Stanzblaetter - Massstab 1:1 (10 SVG-Einheiten = 1 mm)</text>
+</svg>

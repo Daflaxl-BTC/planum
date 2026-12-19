@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Planum Plants</string>
+    <string name="title_activity_main">Planum Plants</string>
+    <string name="package_name">de.planumplants.app</string>
+    <string name="custom_url_scheme">de.planumplants.app</string>
+</resources>

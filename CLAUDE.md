@@ -1,130 +1,215 @@
-# Planum – Intelligentes Pflanzen-Tracking
+# PlanumPlants – Pflanzenpflege mit NFC-Sticker
+
+> Stand 19.12.2026 (App 1.0 fertig für die Einreichung; Wiederbelebung am 13.12.2026). Auftrag: Notion › Felix Ventures › Cockpit & System ›
+> Command Center › Planum › „Planum Wiederbelebungsprompt, Stand 2026-12-13“.
 
 ## Projektübersicht
-Planum ist eine Web-App für das Tracking und die Pflege von Zimmerpflanzen in Privathaushalten. Kunden erwerben ein Paket mit 20 QR-Code-Stickern ("Pflanzenslots") auf Amazon und registrieren ihre Pflanzen über die App. Eine KI-Bilderkennung identifiziert die Pflanze und liefert optimale Pflegehinweise.
+Jede Pflanze bekommt **zwei NFC-Sticker**: Der **Profil-Sticker** öffnet Pflegeprofil und
+KI-Pflegeassistenten, der **Gieß-Sticker** vermerkt mit einem Tap, dass gegossen wurde. Kein Suchen
+in der App, kein doppeltes Gießen, keine vergessene Pflanze. Zielgruppe: Menschen, die sich selbst
+um ihre Pflanzen kümmern und Unterstützung statt Vollautomatik suchen, ausdrücklich auch Obst und
+Gemüse im Topf. Haushalte und WGs teilen eine gemeinsame Pflegehistorie.
+
+- **Marke:** „PlanumPlants“. „Planum“ allein ist in Klasse 9/42 blockiert (DE 396251862,
+  EM 018928587) → Logo, Handles, Auftritt auf PlanumPlants; DPMA-Anmeldung vorbereitet
+  (`docs/markenrecherche-2026-09.md`).
+- **Sticker:** NFC-only (NTAG213, NDEF-URI), **kein QR auf dem Sticker**, QR nur auf dem
+  Trägerpapier. Zwei Formen: Kreis Ø 40 mm (Profil), Tropfen 32 × 40 mm (Gießen). Designrichtungen
+  E6 Nachtwald / E1 Stille Linie (`docs/sticker-variants-e/`). Verpackung: Faltschachtel
+  110 × 75 × 20 mm (`marketing/packaging/`). Alternative ohne Kleben: Pflanzenstecker aus Bambus
+  bzw. beschichtetem Holz mit eingegossenem Chip (in Prüfung durch Claude-App).
+- **Ist-Stand (19.12.2026):** App 1.0 vollständig gestaltet und gebaut (Nachtwald-Oberfläche, alle
+  Kernfunktionen, KI-Einwilligung, Demo-Sticker für App Review). iOS Version 1.0, Build 4, nur iPhone,
+  Hochformat. Einreichung: `docs/app-store-einreichung.md`. Android-Projekt vorhanden, Store offen.
+- **Sticker noch nicht im Verkauf:** Die App nennt sie „bald erhältlich“ (Entscheidung Felix 19.12.2026)
+  und verkauft oder verlinkt nichts dazu (App Review 3.1.1).
+
+## Produkt & Monetarisierung — Planum Free + Planum Base
+- **Planum Free:** Gratis-App (iOS, Android, Web), feste Zahl KI-Anfragen pro Monat, max. 5
+  Pflanzen ohne Sticker je Haushalt (`app/src/lib/plantLimit.js`, serverseitig Migration 16).
+  Bilderverlauf + Zeitraffer gratis.
+- **Planum Base:** **29,99 € UVP** (Amazon + Pflanzenhandel). 10 Pflanzen = 20 NFC-Sticker
+  (Profil + Gieß je Pflanze). Packungsclaim „10 Pflanzen.“, Unterzeile „20 NFC-Sticker — zwei für
+  jede Pflanze“. Base-Vorteile hängen an den Sticker-Pflanzen (hardware-gebunden, App-Review 3.1.4),
+  keine globale Code-Freischaltung.
+- **Verworfen:** Sensor „Pro“, Topf „Max“, QR-Code-Starterpaket, Plant.id-Credits pro Pflanze.
+- **Weitere Erlöse:** Nachkauf-Packs, Affiliate-Links (Erde, Dünger, Töpfe, Zubehör; bevorzugt ohne
+  Abo), optional Abo nur für mehr KI-Kontingent, B2B-Stecker für Gärtnereien. Zahlen und Preise
+  dafür liefert die Claude-App-Instanz (Lieferumfang 9) über Notion.
+- **KI-Kontingente (Vorschlag, final mit Geldplan):** Free 20 Chat-Nachrichten + 2 Foto-Diagnosen
+  pro Monat; Base 100 Chat + 10 Diagnosen. Artbestimmung bei Registrierung zählt nicht.
+- **Durchsetzung:** Entitlements + Quotas serverseitig (Supabase RPC/Edge Functions), nie im Client.
+- `docs/entitlements-stufenmodell.md` beschreibt noch Gratis/Basis/Pro → wird auf Free/Base
+  umgeschrieben; bis dahin gilt dieser Abschnitt.
+
+## Domain & URL-Schema (verbindlich)
+- **Einzige Domain: `https://www.planumplants.de`** (Apex leitet per 307 auf www).
+  Website an der Wurzel, Web-App unter `/app/`.
+- **Chip-URL:** `https://www.planumplants.de/p/{slot_uuid}` (Profil) und
+  `https://www.planumplants.de/p/{slot_uuid}?action=giessen` (Gießen). Beide Sticker eines Paars
+  tragen dieselbe `slot_uuid`. Vercel leitet `/p/*` auf `/app/p/*` weiter (Query bleibt).
+- **Universal Links / App Links:** AASA unter `/.well-known/apple-app-site-association` (Pfad
+  `/p/*`), Android `assetlinks.json`. Ist die App installiert, öffnet sie direkt die Pflanze; sonst
+  die Website mit gleicher Funktion.
+- `/app/qr/{uuid}` bleibt als Alias für bereits gedruckte Mai-Seeds.
+- **Tot:** `app.planum.de` (kein DNS), `planum-quick-alert.vercel.app`, `/nfc/{token}` (signierter
+  Token verworfen, siehe `docs/nfc-architektur.md` §1). Nicht mehr verwenden.
 
 ## Tech-Stack
-- **Frontend**: React (Vite) + Tailwind CSS
-- **Backend**: Supabase (Auth, DB, Storage, Edge Functions)
-- **KI-Bilderkennung**: Plant.id v3 (Kindwise) — Edge Function `identify-plant`
-  mit Auto-Populate von `plant_species` bei probability ≥ 0.6
-- **Hosting**: Vercel
-- **Zahlungen**: Stripe (optional für Shop)
-- **QR-Codes**: Unique IDs, verlinken auf `app.planum.de/qr/{slot_uuid}`
-  (siehe `ScanResolver` — entscheidet je nach Slot-Status zwischen Code-
-  Aktivierung, Haushaltsbeitritt, Pflanze-registrieren oder Detail-Seite)
-  - ⚠️ Domain uneinheitlich: Mai-Seeds nutzen app.planum.de, Juni-Marketing-Assets www.planumplants.de, Vercel-Deploy unter /app/-Pfad, iOS-Migration setzt planumplants.de/app — vor weiteren QR-Drucken final klären.
+- **Frontend:** React (Vite) + Tailwind CSS, Capacitor-Schale für iOS (`app/ios/`) und Android
+  (`app/android/`, im Aufbau). Vite-Base `/app/` (Web) bzw. `/` (Capacitor).
+- **Backend:** Supabase (Auth, DB, Storage, Realtime, Edge Functions), Projekt-Ref per CLI gelinkt
+  (`supabase/.temp/project-ref`).
+- **KI:** Claude API über Edge Functions (Modellrouting unten). Plant.id (Kindwise) läuft noch in
+  `identify-plant`/`assess-plant`, bis der Eval-Entscheid gefallen ist.
+- **Hosting:** Vercel (Landing + App aus einem Build, Root-`vercel.json`). Deploys nur von `main`
+  und nur nach Freigabe.
+- **Zahlungen:** Verkauf über Amazon/Handel; Stripe nur optional.
 
-## Monetarisierungsmodell — Dreistufig: Gratis / Basis / Pro
-Leitprinzip **Pro ⊇ Basis** (kein Feature wird höher wieder weggenommen/verkauft). Volle Spec: `docs/entitlements-stufenmodell.md` (Stand 10.07.2026).
-- **Gratis**: vollwertig nutzbar, Pflanzen einzeln aufrufbar (max. 5). Bilderverlauf + Timelapse-Video gratis. KI-Pflegeabfragen 1×/Monat je Pflanze (Artenbestimmung bei Erstregistrierung zählt nicht).
-- **Basis** (Einmalkauf 19,99€ Sticker-Paket, `basis_unlock` lifetime): unbegrenzte Pflanzen via NFC-Tap, KI 2×/Woche je Pflanze. Erweiterung 9,99€/10 Slots.
-- **Pro** (Sensor-Kit 39,99€ + optional Cloud-Abo 2,99€/Mo): Sensor-Autologging, Messwerte für immer gratis; Abo nur für Langzeit-Historie, Multi-User, Sensor-KI-Diagnose.
-- **Integrierter Shop**: Affiliate-Links für Dünger, Erde, Töpfe.
-- **Durchsetzung**: Entitlements + Quotas serverseitig (Supabase RLS/Edge Functions), nie im Client.
+## Kernfunktionen (umgesetzt in App 1.0)
+1. **Gieß-Tap:** Gieß-Sticker antippen → Pflegelog serverseitig per RPC, Wassertropfen-Quittung,
+   10-Sekunden-Undo.
+2. **Profil-Tap:** öffnet Pflanze mit Pflegeprofil und KI-Assistent; freier Slot → Registrierung.
+3. **Gießvertretung:** Besitzer startet ein Zeitfenster (von–bis). Im Fenster darf jeder, der den
+   Gieß-Sticker antippt, ohne App und Registrierung eintragen; Name und Tätigkeit (gießen, düngen,
+   besprühen, Notiz) optional. Rate-Limit. KI erzeugt ein Übergabe-Briefing.
+4. **Live-Updates** für alle Haushaltsmitglieder (Supabase Realtime): wer wann gegossen, gedüngt,
+   umgetopft hat.
+5. **Herkunftskarte (Pflicht):** Etikett/EAN fotografieren → Art erkennen → geografische Herkunft
+   auf eigener SVG-Karte → daraus Pflegeregeln (Licht, Luftfeuchte, Winterruhe).
+6. **Adaptiver Gießplan** nach Jahreszeit, Heizperiode und Standort; Ampel 🟢 gut · 🟡 Bedarf ·
+   🔴 hoher Bedarf.
+7. **Bild-Pipeline & Wachstum:** Fotoverlauf, Zeitraffer, Gesundheitsbewertung.
+8. **Haushalte & Slot-Pakete:** Beitritt per Sticker-Scan, Paketaktivierung per Code.
+9. **Push-Erinnerungen** bei fälligen Aktionen (Opt-in im Profil; Versand braucht `APNS_*`-Secrets und
+   einen Zeitplan für `push-dispatch`); Affiliate-Shop (Reiter „Zubehör“ erscheint nur mit Produkten).
+10. **Verlauf** (Reiter): Pflege-Feed des Haushalts, live.
+11. **Sticker nachträglich verbinden:** freier Sticker → vorhandene Pflanze ohne Sticker auswählen.
 
-## Kernfeatures
-1. QR-Code scannen → Pflanze registrieren
-2. KI-Bilderkennung zur Pflanzenidentifikation
-3. Automatische Pflegeprofile (Gießen, Düngen, Umtopfen)
-4. Ampelsystem: 🟢 Gut | 🟡 Bedarf | 🔴 Hoher Bedarf
-5. Pflege-Logging (Gießen, Düngen, Umtopfen dokumentieren)
-6. Push-Erinnerungen bei fälligen Pflegeaktionen
-7. Pflanzengalerie mit Wachstumsverlauf
-8. Integrierter Pflegeshop (Affiliate)
+## KI-Einwilligung (Pflicht, App Review 5.1.2(i) und DSGVO)
+Keine KI-Funktion sendet Daten ohne ausdrückliche Einwilligung. `useUi().ensureAiConsent()` vor jedem
+Aufruf einer KI-Edge-Function; der Reiter „Assistent“ zeigt bis dahin `AiConsentCard`. Gespeichert in
+`user_metadata.ai_consent` und lokal (`app/src/lib/aiConsent.js`), widerrufbar im Profil. Der Text nennt
+Anthropic und Kindwise samt Datenarten; ändert sich ein Empfänger, `AI_CONSENT_VERSION` erhöhen und
+`AiConsentBody`, die Datenschutzerklärung und `docs/app-store-einreichung.md` anpassen.
+
+## KI-Funktionen (Claude API, so günstig wie möglich)
+| Funktion | Modell | Hinweis |
+|---|---|---|
+| Pflanzen-Chat (Dialog zur konkreten Pflanze) | `claude-haiku-5-5`, effort `low` | Streaming, Prompt-Caching auf System + Artenprofil |
+| Foto-Diagnose Schädlinge/Krankheiten | `claude-sonnet-5-5`, effort `medium` | nur auf Knopfdruck, Structured Output, Server-Fallback `"default"` |
+| Adaptiver Gießplan | deterministische Formel | Faktoren je Art einmal per Haiku erzeugt und in `plant_species` gecacht |
+| Übergabe-Briefing Gießvertretung | `claude-haiku-5-5` | beim Start der Vertretung |
+| Artbestimmung, Etikett/EAN lesen, Herkunft | `claude-haiku-5-5` Vision | je Art einmal, gecacht |
+| Wachstumsnotiz zum Zeitraffer | `claude-haiku-5-5` Vision | erstes + letztes Foto |
+
+- Kosten-Ziel: ≈ 0,08–0,10 $ pro aktivem Nutzer und Monat (Rechnung im Plan der Code-Instanz).
+- **Plant.id vs. Claude Vision:** Plant.id kostet 0,05 €/Anfrage (ab 1k), 0,03 € (ab 10k).
+  Entscheid per Eval mit 30 eigenen Fotos: liegt Claude Top-1 ≥ Plant.id − 5 Prozentpunkte, fliegt
+  Plant.id raus; sonst nur Fallback bei Claude-Konfidenz < 0,6.
+- Modell-IDs exakt so verwenden, ohne Datumssuffix.
 
 ## Datenbankschema (Supabase)
-Siehe `supabase/migrations/` für das kanonische Schema. Kurzüberblick:
-- `profiles` – 1:1 zu `auth.users`, Profil + Benachrichtigungen
-- `households` – geteilter Zugang für Familienmitglieder (Owner/Admin/Member)
-- `household_members` – Verknüpfung `auth.users` ↔ `households`
-- `qr_packages` – Aktivierungscode (`code`) pro Amazon-Paket, bindet an Household
-- `qr_slots` – N UUIDs pro Paket; `qr_slots.uuid` steckt im QR-Code-Link
-- `plants` – Registrierte Pflanzen, `slot_uuid` referenziert Slot, `household_id` autorisiert
-- `care_logs` – Gieß-/Dünge-/Umtopf-/Misting-/Prune-Events (Enum `care_action`)
-- `plant_species` – Artendatenbank mit Pflegeinfos (geseedet mit 20 gängigen Arten)
+Kanonisch: `supabase/migrations/`. Kurzüberblick:
+- `profiles` – 1:1 zu `auth.users`
+- `households`, `household_members` – geteilter Zugang (Owner/Admin/Member)
+- `qr_packages` – Aktivierungscode je Paket (Name historisch, gilt für NFC-Pakete)
+- `qr_slots` – je Slot eine UUID; **`qr_slots.uuid` steht auf dem Chip** (`/p/{uuid}`)
+- `plants` – registrierte Pflanzen, `slot_uuid` → Slot, `household_id` autorisiert;
+  Fälligkeiten direkt auf `plants` (`next_water_due_at`, `next_fertilize_due_at`, `next_repot_due_at`)
+- `care_logs` – Pflege-Events (Enum `care_action`, inkl. `photo`)
+- `plant_photos`, `plant_species`, `entitlements`, `ai_usage`, `push_tokens`
 
-Pflegetermine liegen direkt auf `plants` (`next_water_due_at`, `next_fertilize_due_at`,
-`next_repot_due_at`); eine separate `care_schedules`-Tabelle wurde verworfen,
-weil die On-Plant-Felder den Use-Case decken.
+RLS gegen `household_members` auf jeder Tabelle. RPCs: `activate_qr_package`,
+`lookup_plant_uuid` (für Fremde nur Existenz + Haushalt, nie Pflanzendaten),
+`join_household_via_slot` (idempotent). Trigger `plants_claim_slot` bindet Slots exklusiv;
+`handle_new_user` legt beim Signup einen Default-Haushalt an.
 
-Mandantenisolation läuft über RLS gegen `household_members`. Aktivierung via
-RPC `activate_qr_package(code, household_id)`; Scan-Lookups via
-`lookup_plant_uuid(plant_uuid)` (Migration 06: gibt zusätzlich `household_id`,
-`household_name` und — nur für Mitglieder — `plant_id` zurück). Beim Signup
-wird automatisch ein Default-Haushalt angelegt (Trigger `handle_new_user`).
-Slot-Bindung läuft über den Trigger `plants_claim_slot` (Migration 05):
-Insert mit `slot_uuid` belegt den Slot exklusiv und blockt Cross-Household-
-Versuche. Familien-Beitritt via Slot-Scan über RPC
-`join_household_via_slot(slot_uuid)` (Migration 06): macht den scannenden
-User zum `member` des Paket-Haushalts (idempotent).
+Erst-Charge-Seeds unter `supabase/seed/`; Encoding-CSV für Hersteller nach
+`docs/nfc-produktionsplan.md` §3.1 (Master-CSV bleibt intern).
 
-Erst-Charge: 251 Pakete (5020 Slots) werden via
-`supabase/seed/initial_packages.sql` erzeugt; Codes/Slot-URLs zum Drucken
-exportierst du mit `supabase/seed/export_codes.sql` (CSV-Download im SQL Editor).
+## Design-Leitlinie
+Umsetzung: `app/tailwind.config.js` (Farben `forest`, `paper`, Akzent `clay`; Statusfarben `moss`,
+`ochre`, `clay`), `app/src/index.css` (Klassen `btn-*`, `input`, `card`, `chip`, `h-display`),
+`app/src/components/ui.jsx` (Hinweise, Bestätigungen, Sheets, Kopfzeilen; kein `alert`/`confirm`),
+`PlantArt.jsx` (gezeichnete Pflanzen statt Emoji), `Brand.jsx` (Marke, Sticker). Schriften lokal
+gebündelt (DM Serif Display, Inter), keine externen Schriftserver.
+
+Modern, ruhig, botanisch, hochwertig: tiefes Waldgrün, Erdtöne, Naturpapier, viel Weißraum,
+**eine** Akzentfarbe. Eigenständig, nicht die Holz-und-Beige-Welt von Kaffeekumpel. Dezente
+Mikroanimationen (Wassertropfen sinkt beim Gieß-Tap in die Erde, Blatt entfaltet sich beim
+Profil-Öffnen). Ausgangspunkt: Sticker-Richtungen E6 Nachtwald und E1 Stille Linie. Keine
+generischen KI-Muster, keine dekorativen Striche oder Linien in Grafiken.
+
+## Arbeitsteilung (seit 13.12.2026)
+- **Claude Code (Code-Tab, dieses Repo):** System, KI-Funktionen, NFC-Blocker, Lieferumfang 1
+  (iOS-Einreichung + Android-Build), 2 (Website inkl. Gießvertretung), 8 (Chip-Weiterleitung).
+- **Claude-App (Projekt Planum):** Vorabprüfung, Marke, Reels, Logo, Instagram, Businessplan,
+  Alibaba-Muster, Geldplan, Prüfpunkt Nebentätigkeit (Lieferumfang 3–7, 9, 10).
+- **Übergabe** über Notion (Planum-Unterseiten) und diese Datei. Entscheidungen der Claude-App
+  (Packs, Abo, Kontingente) hier nachtragen, sobald sie in Notion stehen.
 
 ## Ordnerstruktur
 ```
-Planum/
-├── CLAUDE.md              # Diese Datei
-├── app/                   # Web-App (Vite/React, Supabase, qr-scanner) + Capacitor-iOS-Schale (ios/)
+planum/
+├── CLAUDE.md
+├── app/                   # Web-App (Vite/React) + Capacitor (ios/, android/)
 ├── supabase/
-│   ├── migrations/        # SQL-Migrationen (Schema + RLS)
-│   ├── functions/         # Edge Functions (identify-plant, push-register, push-dispatch)
-│   └── seed/              # Hilfsskripte, z. B. Erst-Charge-Pakete
-├── native/                # iOS-Assets (AASA, Entitlements, Icons)
-├── marketing/             # Marketing-Assets
-├── scripts/               # u. a. generate-sample-urls.mjs
-├── env/                   # Env-Dateien
-├── vercel.json            # Vercel-Konfiguration
-├── docs/
-│   └── businessplan.md    # Vollständiger Businessplan
-├── landing-page/          # Vercel-deploybare Landingpage
-│   ├── package.json
-│   ├── index.html
-│   ├── src/
-│   └── public/
-└── README.md
+│   ├── migrations/        # Schema + RLS + RPCs
+│   ├── functions/         # Edge Functions (identify-plant, assess-plant, delete-account, push-*)
+│   └── seed/              # Pakete, Testcharge, Export
+├── landing-page/          # Website (Vite/React), baut nach landing-page/dist, App unter /app
+├── native/                # AASA, Entitlements, Icons
+├── marketing/             # u. a. packaging/ (Faltschachtel-Dielines)
+├── marketing/app-store/   # Screenshots 1320 × 2868 für App Store Connect
+├── scripts/               # Encoding-CSV-Generator, ios-testflight.sh
+├── docs/                  # siehe Doku-Index
+└── vercel.json            # Build + Redirects/Rewrites
 ```
 
-## Wichtige Links
-- **Amazon Listing**: TBD
-- **Live App**: TBD (Vercel)
-- **GitHub Repo**: TBD
-- **PlantNet API**: https://my.plantnet.org/
-- **Plant.id API**: https://www.kindwise.com/plant-id
-
-## Nächste Schritte
-1. ✅ Businessplan erstellen
-2. ✅ Landingpage entwickeln und deployen
-3. ✅ MVP der Web-App (Supabase + React) — existiert in `app/`
-4. ✅ KI-Integration (Plant.id API) — `supabase/functions/identify-plant/index.ts` produktiv & gehärtet (Security-Review PR#7)
-5. ✅ QR-Code-Generator für Produktion — existiert in `scripts/`
-6. 🔲 Amazon Listing erstellen
-7. 🔲 Beta-Test mit 50 Nutzern
+## Nächste Schritte (Stand 19.12.2026)
+1. ✅ NFC-Blocker, Pflege-RPC, Gießvertretung, Realtime, KI über Claude API (Code-Instanz, 13.12.)
+2. ✅ App 1.0 gestaltet und gebaut, Review-Lücken geschlossen (19.12.)
+3. 🔲 Felix: `ANTHROPIC_API_KEY` setzen, Demo-Konto anlegen, Seed ausführen, Migration 16 freigeben
+4. 🔲 Felix: in App Store Connect Texte, Screenshots, Demo-Zugang eintragen und einreichen
+5. 🔲 `APNS_*`-Secrets + Zeitplan für `push-dispatch`, dann Push-Erinnerungen bewerben
+6. 🔲 Eval Plant.id vs. Claude Vision (30 Fotos), danach ggf. Kindwise entfernen
+7. 🔲 Testcharge 50 Blanko-Sticker mit iPhone, dann Musterbestellung (Pre-mortem vorher)
+8. 🔲 Android: FCM, Play-Store-Eintrag
+9. 🔲 Amazon-Listing, Beta mit 50 Nutzern
 
 ---
 
 ## 📚 Doku-Index (docs/)
-
-Projekt-Doku liegt in `docs/`. Bei Bedarf gezielt lesen:
-
+- `docs/nfc-architektur.md` — **NFC-Architektur, verbindlich** (ersetzt `nfc-token-spec.md`)
+- `docs/nfc-produktionsplan.md` — Testcharge → Masse, Encoding-CSV, Abnahmeprotokoll
+- `docs/fahrplan-2026-09.md` — Lagebild und offene Widersprüche (Stand 05.09.2026)
+- `docs/markenrecherche-2026-09.md` — Marke PlanumPlants, Anmeldestrategie
+- `docs/entitlements-stufenmodell.md` — alter Stand Gratis/Basis/Pro, wird umgeschrieben
+- `docs/app-store-einreichung.md` — **Store-Texte, Datenschutzangaben, Notiz für App Review, Checkliste**
+- `docs/app-store-compliance.md`, `docs/ios-migration-plan.md`, `docs/ios-testflight-build.md` — iOS
 - `docs/DEPLOY-ANLEITUNG.md` — Deployment
-- `docs/entitlements-stufenmodell.md` — **Entitlement-Modell Gratis/Basis/Pro (maßgeblich)**
-- `docs/businessplan.md` — Geschäftsmodell
-- `docs/marktanalyse-wettbewerb.md` — Markt & Wettbewerb
-- `docs/sticker-design-strategie.md`, `docs/print-specs-nfc-stickers.md` — Sticker & Print-Specs
-- `docs/shop-briefing.md` — Shop-Briefing
-- weitere: `docs/prompts/`, `docs/manufacturer/`, `docs/sticker-variants-c/`
+- `docs/businessplan.md`, `docs/marktanalyse-wettbewerb.md` — Geschäftsmodell (Preise veraltet)
+- `docs/print-specs-nfc-stickers.md` — Print-Specs (beschreibt noch 3 Kreisgrößen + QR, überholt)
+- weitere: `docs/sticker-variants-e/`, `docs/prompts/`, `docs/manufacturer/`, `docs/superpowers/`
 
 ---
 
 ## 🔒 Sicherheit (Threat-Model für `security-guidance`-Plugin)
-
-Das `security-guidance`-Plugin reviewt Diffs automatisch. Bei Planum besonders kritisch:
-
-- **API-Keys (Plant.id / PlantNet / Stripe)**: Nur serverseitig (Supabase Edge Function oder Server-Route). Niemals im React/Vite-Client-Bundle — `VITE_`-Variablen sind öffentlich und dürfen keine Secrets enthalten. Bilderkennung serverseitig proxyen.
-- **Supabase RLS**: Auf allen Tabellen (`plants`, `care_logs`, `qr_packages`, …) Row Level Security; Zugriff nur auf eigene `user_id`-Rows. `service_role`-Key nie clientseitig.
-- **QR-/Plant-UUIDs**: Nicht erratbar (zufällige UUID), und `app.planum.de/plant/{uuid}` muss serverseitig die Berechtigung prüfen — keine Daten nur über „unguessable URL" schützen.
-- **Stripe**: Webhook-Signaturen verifizieren, Beträge/Status serverseitig prüfen.
-- **Uploads**: Bild-Uploads validieren (Typ/Größe), nicht ungeprüft an Drittanbieter weiterreichen.
+- **API-Keys (Anthropic, Plant.id, APNs):** nur als Supabase-Edge-Secrets
+  (`ANTHROPIC_API_KEY`, `KINDWISE_API_KEY`, `APNS_*`). Niemals im Vite-Bundle — `VITE_`-Variablen
+  sind öffentlich. KI-Aufrufe immer über Edge Functions, mit Kontingentprüfung vor dem Call.
+- **Supabase RLS:** auf allen Tabellen, Zugriff über `household_members`. `service_role` nie
+  clientseitig.
+- **Slot-UUIDs:** 122 Bit Zufall, nicht erratbar, aber **kein Geheimnis** (wer den Sticker hält,
+  kennt sie). Sie autorisieren nichts; jede Berechtigung prüft Supabase gegen den eingeloggten
+  Nutzer.
+- **Anonymer Schreibpfad (Gießvertretung):** ausschließlich per SECURITY-DEFINER-RPC, nur innerhalb
+  eines aktiven Vertretungsfensters, mit Rate-Limit und Längenbegrenzung für Name/Notiz. Gäste sehen
+  nur Pflanzenname, Foto und Pflegehinweis, nie Haushalts- oder Mitgliederdaten.
+- **Pflege-Logs:** serverseitig per RPC mit Eigentümerprüfung, keine Client-Inserts.
+- **Lock-Bit ist irreversibel:** Domain, Route und Redirect müssen vor jeder Herstellerbestellung
+  von einem fremden Telefon aus getestet sein.
+- **Uploads:** Typ/Größe validieren, vor Weitergabe an KI verkleinern; Storage-Cleanup bei
+  Pflanzen- und Kontolöschung.
+- **Stripe (falls genutzt):** Webhook-Signaturen verifizieren, Beträge serverseitig prüfen.

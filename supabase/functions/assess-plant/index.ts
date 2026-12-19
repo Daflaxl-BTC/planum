@@ -2,10 +2,12 @@
 // NFC/Skip Foto-Update. service-role: Storage-Upload, plant_photos-Insert, plants-Update.
 // Kontingent + Haushaltszugehoerigkeit serverseitig geprueft; Client nie vertraut.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
-import { checkCareQuery, countCareQuery } from "../_shared/quota.ts";
+import { finishFlat, release, reserve } from "../_shared/aiQuota.ts";
 import { rankPlants } from "../_shared/ranking.ts";
-import { computeSchedule } from "../_shared/careSchedule.ts";
 import { identifySpecies, assessHealth } from "../_shared/plantid.ts";
+
+// Plant.id: 0,05 € je Anfrage (ab 1k Credits) ≈ 54.000 Mikro-Dollar.
+const PLANTID_COST_MICROS = 54_000;
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -59,10 +61,8 @@ Deno.serve(async (req) => {
     if (!photo || !householdIds.includes(photo.household_id))
       return json({ error: "photo not in household" }, 403);
 
-    const species = await loadSpecies(admin, plant.species_id);
-    const sched = computeSchedule(plant, species ?? {}, new Date());
     await admin.from("plant_photos").update({ plant_id, status: "confirmed" }).eq("id", photo_id);
-    await admin.from("plants").update({ ...sched, photo_url: photo.image_url ?? undefined }).eq("id", plant_id);
+    if (photo.image_url) await admin.from("plants").update({ photo_url: photo.image_url }).eq("id", plant_id);
     return json({ ok: true });
   }
 
@@ -86,22 +86,20 @@ Deno.serve(async (req) => {
     const plant = await loadOwnedPlant(admin, body.plant_id, householdIds);
     if (!plant) return json({ error: "plant not in household" }, 403);
 
-    const quota = await checkCareQuery(admin, userId, plant.id);
-    if (!quota.ok) return json({ error: "quota exceeded", retryAt: quota.retryAt }, 429);
+    const r = await reserve(admin, userId, "care_query", plant.id);
+    if (r instanceof Response) return r;
 
     let assessment;
     try { assessment = await assessHealth(apiKey, imageBase64); }
-    catch (e) { console.error(e); return json({ error: "assessment failed" }, 502); }
+    catch (e) { console.error(e); await release(admin, r); return json({ error: "assessment failed" }, 502); }
 
-    await countCareQuery(admin, userId, plant.id);
+    await finishFlat(admin, r, "plantid-health", PLANTID_COST_MICROS);
     const { data: photo } = await admin.from("plant_photos").insert({
       plant_id: plant.id, household_id: plant.household_id, user_id: userId,
       image_url: imageUrl, source: "nfc", status: "confirmed", assessment,
     }).select("id").single();
 
-    const species = await loadSpecies(admin, plant.species_id);
-    const sched = computeSchedule(plant, species ?? {}, new Date());
-    await admin.from("plants").update({ ...sched, photo_url: imageUrl }).eq("id", plant.id);
+    await admin.from("plants").update({ photo_url: imageUrl }).eq("id", plant.id);
     return json({ photo_id: photo?.id, assessment, plant_id: plant.id });
   }
 
@@ -113,29 +111,33 @@ Deno.serve(async (req) => {
   if (!plants || plants.length === 0) return json({ error: "no plants to match" }, 422);
 
   let species_id: string | null = null;
+  const ri = await reserve(admin, userId, "identify", null);
+  if (ri instanceof Response) return ri;
   try {
     const ident = await identifySpecies(apiKey, imageBase64);
+    await finishFlat(admin, ri, "plantid-identify", PLANTID_COST_MICROS);
     if (ident.scientific_name) {
       const { data: sp } = await admin.from("plant_species")
         .select("id").ilike("scientific_name", ident.scientific_name).limit(1).maybeSingle();
       species_id = sp?.id ?? null;
     }
-  } catch (e) { console.error("identify failed", e); /* Ranking faellt auf zuletzt zurueck */ }
+  } catch (e) {
+    console.error("identify failed", e); // Ranking faellt auf zuletzt zurueck
+    await release(admin, ri);
+  }
 
   const ranked = rankPlants(plants as any, { species_id });
   const suggested = ranked.suggested;
 
   // Quota VOR der teuren Gesundheitsanalyse pruefen (kein Bezahl-Call bei ausgeschoepftem Kontingent).
-  if (suggested) {
-    const quota = await checkCareQuery(admin, userId, suggested.id);
-    if (!quota.ok) return json({ error: "quota exceeded", retryAt: quota.retryAt }, 429);
-  }
+  const r = await reserve(admin, userId, "care_query", suggested?.id ?? null);
+  if (r instanceof Response) return r;
 
   let assessment;
   try { assessment = await assessHealth(apiKey, imageBase64); }
-  catch (e) { console.error(e); return json({ error: "assessment failed" }, 502); }
+  catch (e) { console.error(e); await release(admin, r); return json({ error: "assessment failed" }, 502); }
 
-  if (suggested) await countCareQuery(admin, userId, suggested.id);
+  await finishFlat(admin, r, "plantid-health", PLANTID_COST_MICROS);
 
   const { data: photo } = await admin.from("plant_photos").insert({
     plant_id: suggested?.id ?? null, household_id: householdIds[0], user_id: userId,
@@ -154,11 +156,5 @@ async function loadOwnedPlant(admin: any, plantId: string, householdIds: string[
     .select("id, species_id, household_id, water_interval_days, fertilize_interval_days, repot_interval_months")
     .eq("id", plantId).maybeSingle();
   if (!data || !householdIds.includes(data.household_id)) return null;
-  return data;
-}
-async function loadSpecies(admin: any, speciesId: string | null) {
-  if (!speciesId) return null;
-  const { data } = await admin.from("plant_species")
-    .select("water_interval_days, fertilize_interval_days, repot_interval_months").eq("id", speciesId).maybeSingle();
   return data;
 }

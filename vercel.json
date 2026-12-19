@@ -3,6 +3,9 @@
   "buildCommand": "cd landing-page && npm run build && cd ../app && npm run build && cp -r dist ../landing-page/dist/app",
   "outputDirectory": "landing-page/dist",
   "framework": null,
+  "redirects": [
+    { "source": "/p/:path*", "destination": "/app/p/:path*", "permanent": false }
+  ],
   "rewrites": [
     { "source": "/app/:path*", "destination": "/app/index.html" },
     { "source": "/impressum", "destination": "/impressum.html" },

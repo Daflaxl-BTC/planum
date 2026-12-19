@@ -35,6 +35,7 @@
 // verwendet, niemals dem Client exponiert.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { finishFlat, release, reserve } from "../_shared/aiQuota.ts";
 
 const PLANT_ID_URL = "https://plant.id/api/v3/identification";
 const AUTO_POPULATE_THRESHOLD = 0.6;
@@ -155,6 +156,13 @@ Deno.serve(async (req) => {
     return jsonResponse({ error: "not authenticated" }, 401);
   }
 
+  // Kontingent (Artbestimmung zählt nicht ins Produktkontingent, nur Missbrauchsschutz)
+  const adminClient = createClient(supabaseUrl, serviceKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const reservation = await reserve(adminClient, userData.user.id, "identify", null);
+  if (reservation instanceof Response) return reservation;
+
   // Plant.id-Call
   const url = new URL(PLANT_ID_URL);
   url.searchParams.set("details", PLANT_ID_DETAILS);
@@ -177,18 +185,20 @@ Deno.serve(async (req) => {
     if (!res.ok) {
       const text = await res.text();
       console.error("plant.id error", res.status, text);
+      await release(adminClient, reservation);
       // 200 mit Error-Body, damit supabase-js nicht throwt und das Frontend
       // den Detail-Text direkt anzeigen kann (Diagnose-Modus).
       return jsonResponse({
         suggestions: [],
         best_match_species_id: null,
         diag_error: `Plant.id ${res.status}: ${text.slice(0, 400)}`,
-        api_key_length: apiKey.length,
       });
     }
     plantIdJson = await res.json();
+    await finishFlat(adminClient, reservation, "plantid-identify", 54_000);
   } catch (err) {
     console.error("plant.id fetch error", err);
+    await release(adminClient, reservation);
     return jsonResponse({
       suggestions: [],
       best_match_species_id: null,
@@ -207,10 +217,6 @@ Deno.serve(async (req) => {
     return jsonResponse({ suggestions: [], best_match_species_id: null });
   }
 
-  // Service-role nur fuer Auto-Populate-INSERTs.
-  const adminClient = createClient(supabaseUrl, serviceKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
 
   const enriched: Array<{
     scientific_name: string;

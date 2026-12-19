@@ -326,7 +326,7 @@ Planum/
 │   ├── app-store-compliance.md  # NEU – Checkliste für Review
 │   └── nfc-token-spec.md     # NEU – Signaturformat, Redemption-Flow
 ├── scripts/
-│   ├── generate-sample-urls.mjs  # (Bestand)
+│   ├── generate-encoding-csv.mjs # Paar-System, Lieferumfang 8
 │   └── sign-nfc-token.mjs    # NEU – Token-Signierung für Chip-Bespielung
 └── marketing/                # (Bestand)
 ```

@@ -2,26 +2,14 @@ import { SHOP_CATEGORIES } from '../lib/shopApi.js'
 
 export default function ShopCategoryFilter({ active, onChange }) {
   return (
-    <div className="-mx-6 px-6 overflow-x-auto scrollbar-none">
-      <div className="flex gap-2 pb-1 w-max">
-        {SHOP_CATEGORIES.map(({ key, label }) => {
-          const isActive = active === key
-          return (
-            <button
-              key={key}
-              type="button"
-              onClick={() => onChange(key)}
-              className={`whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-medium transition-colors ${
-                isActive
-                  ? 'bg-moss-600 text-cream-50'
-                  : 'bg-sage-100 text-sage-700 hover:bg-sage-200'
-              }`}
-            >
-              {label}
-            </button>
-          )
-        })}
-      </div>
+    <div className="flex gap-2 overflow-x-auto no-scrollbar px-6 pb-1">
+      {SHOP_CATEGORIES.map(({ key, label }) => (
+        <button key={key} type="button" onClick={() => onChange(key)} aria-pressed={active === key}
+          className={`flex-shrink-0 rounded-full px-4 h-10 text-sm font-semibold transition-colors border
+            ${active === key ? 'bg-forest-800 text-paper-50 border-forest-800' : 'bg-paper-50 text-forest-700 border-forest-800/12'}`}>
+          {label}
+        </button>
+      ))}
     </div>
   )
 }

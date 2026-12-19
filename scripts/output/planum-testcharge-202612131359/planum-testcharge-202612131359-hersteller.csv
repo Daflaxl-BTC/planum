@@ -1,0 +1,51 @@
+position,pair_id,sticker_type,die_cut_shape,size,plant_uuid,nfc_url_ndef_uri,lock_bit_after_encoding
+1,test-01,profil,circle,"40mm (Ø), Datenformat 46x46mm",3c1f63cf-7b04-4673-b44e-0e575d3b824b,https://www.planumplants.de/p/3c1f63cf-7b04-4673-b44e-0e575d3b824b,no
+2,test-01,giessen,waterdrop,"32x40mm, Datenformat 38x46mm",3c1f63cf-7b04-4673-b44e-0e575d3b824b,https://www.planumplants.de/p/3c1f63cf-7b04-4673-b44e-0e575d3b824b?action=giessen,no
+3,test-02,profil,circle,"40mm (Ø), Datenformat 46x46mm",2c2ab4f8-e500-4f16-ae51-0ef425de7ca1,https://www.planumplants.de/p/2c2ab4f8-e500-4f16-ae51-0ef425de7ca1,no
+4,test-02,giessen,waterdrop,"32x40mm, Datenformat 38x46mm",2c2ab4f8-e500-4f16-ae51-0ef425de7ca1,https://www.planumplants.de/p/2c2ab4f8-e500-4f16-ae51-0ef425de7ca1?action=giessen,no
+5,test-03,profil,circle,"40mm (Ø), Datenformat 46x46mm",40939e53-3351-4e5d-a47f-24c3f303d902,https://www.planumplants.de/p/40939e53-3351-4e5d-a47f-24c3f303d902,no
+6,test-03,giessen,waterdrop,"32x40mm, Datenformat 38x46mm",40939e53-3351-4e5d-a47f-24c3f303d902,https://www.planumplants.de/p/40939e53-3351-4e5d-a47f-24c3f303d902?action=giessen,no
+7,test-04,profil,circle,"40mm (Ø), Datenformat 46x46mm",26353a3e-4ac3-4e79-a1eb-aae9b0238153,https://www.planumplants.de/p/26353a3e-4ac3-4e79-a1eb-aae9b0238153,no
+8,test-04,giessen,waterdrop,"32x40mm, Datenformat 38x46mm",26353a3e-4ac3-4e79-a1eb-aae9b0238153,https://www.planumplants.de/p/26353a3e-4ac3-4e79-a1eb-aae9b0238153?action=giessen,no
+9,test-05,profil,circle,"40mm (Ø), Datenformat 46x46mm",3bab1b3c-8107-482a-ba6a-6e1a97ae0ddf,https://www.planumplants.de/p/3bab1b3c-8107-482a-ba6a-6e1a97ae0ddf,no
+10,test-05,giessen,waterdrop,"32x40mm, Datenformat 38x46mm",3bab1b3c-8107-482a-ba6a-6e1a97ae0ddf,https://www.planumplants.de/p/3bab1b3c-8107-482a-ba6a-6e1a97ae0ddf?action=giessen,no
+11,test-06,profil,circle,"40mm (Ø), Datenformat 46x46mm",e018bae3-e842-4031-abf8-c8443a05085b,https://www.planumplants.de/p/e018bae3-e842-4031-abf8-c8443a05085b,no
+12,test-06,giessen,waterdrop,"32x40mm, Datenformat 38x46mm",e018bae3-e842-4031-abf8-c8443a05085b,https://www.planumplants.de/p/e018bae3-e842-4031-abf8-c8443a05085b?action=giessen,no
+13,test-07,profil,circle,"40mm (Ø), Datenformat 46x46mm",66d42f1d-6e0f-4bfe-a9d7-1f80166e26b4,https://www.planumplants.de/p/66d42f1d-6e0f-4bfe-a9d7-1f80166e26b4,no
+14,test-07,giessen,waterdrop,"32x40mm, Datenformat 38x46mm",66d42f1d-6e0f-4bfe-a9d7-1f80166e26b4,https://www.planumplants.de/p/66d42f1d-6e0f-4bfe-a9d7-1f80166e26b4?action=giessen,no
+15,test-08,profil,circle,"40mm (Ø), Datenformat 46x46mm",464196f0-b910-4511-b374-d3c513c01687,https://www.planumplants.de/p/464196f0-b910-4511-b374-d3c513c01687,no
+16,test-08,giessen,waterdrop,"32x40mm, Datenformat 38x46mm",464196f0-b910-4511-b374-d3c513c01687,https://www.planumplants.de/p/464196f0-b910-4511-b374-d3c513c01687?action=giessen,no
+17,test-09,profil,circle,"40mm (Ø), Datenformat 46x46mm",71600af8-0374-49e4-8e9c-c9273c34457e,https://www.planumplants.de/p/71600af8-0374-49e4-8e9c-c9273c34457e,no
+18,test-09,giessen,waterdrop,"32x40mm, Datenformat 38x46mm",71600af8-0374-49e4-8e9c-c9273c34457e,https://www.planumplants.de/p/71600af8-0374-49e4-8e9c-c9273c34457e?action=giessen,no
+19,test-10,profil,circle,"40mm (Ø), Datenformat 46x46mm",2247101b-26de-47e7-96b8-b0201f4fac8a,https://www.planumplants.de/p/2247101b-26de-47e7-96b8-b0201f4fac8a,no
+20,test-10,giessen,waterdrop,"32x40mm, Datenformat 38x46mm",2247101b-26de-47e7-96b8-b0201f4fac8a,https://www.planumplants.de/p/2247101b-26de-47e7-96b8-b0201f4fac8a?action=giessen,no
+21,test-11,profil,circle,"40mm (Ø), Datenformat 46x46mm",3848a303-a385-441b-89af-725f85820733,https://www.planumplants.de/p/3848a303-a385-441b-89af-725f85820733,no
+22,test-11,giessen,waterdrop,"32x40mm, Datenformat 38x46mm",3848a303-a385-441b-89af-725f85820733,https://www.planumplants.de/p/3848a303-a385-441b-89af-725f85820733?action=giessen,no
+23,test-12,profil,circle,"40mm (Ø), Datenformat 46x46mm",5499d4f5-97fe-461b-ac70-ccc0122ea799,https://www.planumplants.de/p/5499d4f5-97fe-461b-ac70-ccc0122ea799,no
+24,test-12,giessen,waterdrop,"32x40mm, Datenformat 38x46mm",5499d4f5-97fe-461b-ac70-ccc0122ea799,https://www.planumplants.de/p/5499d4f5-97fe-461b-ac70-ccc0122ea799?action=giessen,no
+25,test-13,profil,circle,"40mm (Ø), Datenformat 46x46mm",84165ab4-8200-4422-a13c-2713bbf76aba,https://www.planumplants.de/p/84165ab4-8200-4422-a13c-2713bbf76aba,no
+26,test-13,giessen,waterdrop,"32x40mm, Datenformat 38x46mm",84165ab4-8200-4422-a13c-2713bbf76aba,https://www.planumplants.de/p/84165ab4-8200-4422-a13c-2713bbf76aba?action=giessen,no
+27,test-14,profil,circle,"40mm (Ø), Datenformat 46x46mm",a2e64cc8-06c5-4e3f-aa0b-86eb9d7111ca,https://www.planumplants.de/p/a2e64cc8-06c5-4e3f-aa0b-86eb9d7111ca,no
+28,test-14,giessen,waterdrop,"32x40mm, Datenformat 38x46mm",a2e64cc8-06c5-4e3f-aa0b-86eb9d7111ca,https://www.planumplants.de/p/a2e64cc8-06c5-4e3f-aa0b-86eb9d7111ca?action=giessen,no
+29,test-15,profil,circle,"40mm (Ø), Datenformat 46x46mm",1bb5e7d1-ab7e-4f15-bdc1-186ad921c571,https://www.planumplants.de/p/1bb5e7d1-ab7e-4f15-bdc1-186ad921c571,no
+30,test-15,giessen,waterdrop,"32x40mm, Datenformat 38x46mm",1bb5e7d1-ab7e-4f15-bdc1-186ad921c571,https://www.planumplants.de/p/1bb5e7d1-ab7e-4f15-bdc1-186ad921c571?action=giessen,no
+31,test-16,profil,circle,"40mm (Ø), Datenformat 46x46mm",c561ebfd-4b06-484e-9a00-389ef55f213a,https://www.planumplants.de/p/c561ebfd-4b06-484e-9a00-389ef55f213a,no
+32,test-16,giessen,waterdrop,"32x40mm, Datenformat 38x46mm",c561ebfd-4b06-484e-9a00-389ef55f213a,https://www.planumplants.de/p/c561ebfd-4b06-484e-9a00-389ef55f213a?action=giessen,no
+33,test-17,profil,circle,"40mm (Ø), Datenformat 46x46mm",123cf450-e12a-4655-b33e-83bdbeee5216,https://www.planumplants.de/p/123cf450-e12a-4655-b33e-83bdbeee5216,no
+34,test-17,giessen,waterdrop,"32x40mm, Datenformat 38x46mm",123cf450-e12a-4655-b33e-83bdbeee5216,https://www.planumplants.de/p/123cf450-e12a-4655-b33e-83bdbeee5216?action=giessen,no
+35,test-18,profil,circle,"40mm (Ø), Datenformat 46x46mm",cce07fb6-d29f-403a-a902-4e32c333be9f,https://www.planumplants.de/p/cce07fb6-d29f-403a-a902-4e32c333be9f,no
+36,test-18,giessen,waterdrop,"32x40mm, Datenformat 38x46mm",cce07fb6-d29f-403a-a902-4e32c333be9f,https://www.planumplants.de/p/cce07fb6-d29f-403a-a902-4e32c333be9f?action=giessen,no
+37,test-19,profil,circle,"40mm (Ø), Datenformat 46x46mm",f79847e0-456c-4a31-a295-05852407b633,https://www.planumplants.de/p/f79847e0-456c-4a31-a295-05852407b633,no
+38,test-19,giessen,waterdrop,"32x40mm, Datenformat 38x46mm",f79847e0-456c-4a31-a295-05852407b633,https://www.planumplants.de/p/f79847e0-456c-4a31-a295-05852407b633?action=giessen,no
+39,test-20,profil,circle,"40mm (Ø), Datenformat 46x46mm",ef20d28a-31f7-48bc-ac7e-de928d546b3f,https://www.planumplants.de/p/ef20d28a-31f7-48bc-ac7e-de928d546b3f,no
+40,test-20,giessen,waterdrop,"32x40mm, Datenformat 38x46mm",ef20d28a-31f7-48bc-ac7e-de928d546b3f,https://www.planumplants.de/p/ef20d28a-31f7-48bc-ac7e-de928d546b3f?action=giessen,no
+41,test-21,profil,circle,"40mm (Ø), Datenformat 46x46mm",d218286c-8e30-41dd-9b02-ea821cf1d3b7,https://www.planumplants.de/p/d218286c-8e30-41dd-9b02-ea821cf1d3b7,no
+42,test-21,giessen,waterdrop,"32x40mm, Datenformat 38x46mm",d218286c-8e30-41dd-9b02-ea821cf1d3b7,https://www.planumplants.de/p/d218286c-8e30-41dd-9b02-ea821cf1d3b7?action=giessen,no
+43,test-22,profil,circle,"40mm (Ø), Datenformat 46x46mm",309efb9b-6755-4a49-bd0f-ac65d3d4d5e6,https://www.planumplants.de/p/309efb9b-6755-4a49-bd0f-ac65d3d4d5e6,no
+44,test-22,giessen,waterdrop,"32x40mm, Datenformat 38x46mm",309efb9b-6755-4a49-bd0f-ac65d3d4d5e6,https://www.planumplants.de/p/309efb9b-6755-4a49-bd0f-ac65d3d4d5e6?action=giessen,no
+45,test-23,profil,circle,"40mm (Ø), Datenformat 46x46mm",154b3f8d-348c-4aab-8193-b55a7e21e7f3,https://www.planumplants.de/p/154b3f8d-348c-4aab-8193-b55a7e21e7f3,no
+46,test-23,giessen,waterdrop,"32x40mm, Datenformat 38x46mm",154b3f8d-348c-4aab-8193-b55a7e21e7f3,https://www.planumplants.de/p/154b3f8d-348c-4aab-8193-b55a7e21e7f3?action=giessen,no
+47,test-24,profil,circle,"40mm (Ø), Datenformat 46x46mm",7d2526c8-3e15-4704-bac1-f32fd66ab863,https://www.planumplants.de/p/7d2526c8-3e15-4704-bac1-f32fd66ab863,no
+48,test-24,giessen,waterdrop,"32x40mm, Datenformat 38x46mm",7d2526c8-3e15-4704-bac1-f32fd66ab863,https://www.planumplants.de/p/7d2526c8-3e15-4704-bac1-f32fd66ab863?action=giessen,no
+49,test-25,profil,circle,"40mm (Ø), Datenformat 46x46mm",8462eeca-9cee-4c49-97b5-8917f1253564,https://www.planumplants.de/p/8462eeca-9cee-4c49-97b5-8917f1253564,no
+50,test-25,giessen,waterdrop,"32x40mm, Datenformat 38x46mm",8462eeca-9cee-4c49-97b5-8917f1253564,https://www.planumplants.de/p/8462eeca-9cee-4c49-97b5-8917f1253564?action=giessen,no

@@ -3,15 +3,13 @@
 -- Liefert pro Paket:
 --   * package_id           interne UUID (fuer Logistik)
 --   * code                 Aktivierungscode fuer die Verpackung
---   * slot_index           1..20
---   * slot_uuid            UUID, die im Slot-QR-Code steckt
---   * slot_url             vollstaendige Scan-URL fuer den Druck
+--   * slot_index           1..n
+--   * slot_uuid            UUID auf beiden Chips eines Paars
+--   * url_profil/giessen   exakte NDEF-URI-Records
 --
--- WICHTIG  Vor dem Druck pruefen:
---   * Die Member-App lebt unter dem Pfad /app/ (siehe vercel.json + Vite
---     basename). Solange noch keine Custom Domain auf Vite=base="/" gemappt
---     ist, MUESSEN die QR-URLs den /app/-Prefix enthalten — sonst landen
---     Scans auf der Landingpage. Passe @base_url unten an deinen Stand an.
+-- URL-Schema (verbindlich, docs/nfc-architektur.md): beide Sticker eines Paars tragen dieselbe
+-- slot_uuid; Profil = /p/{uuid}, Gießen = /p/{uuid}?action=giessen. Neue Chargen erzeugt
+-- scripts/generate-encoding-csv.mjs; dieser Export dient zum Nachdrucken bestehender Slots.
 --
 -- Im Supabase SQL Editor: dieses Skript ausfuehren -> Resultset
 -- ueber den "Download CSV"-Button exportieren.
@@ -24,10 +22,7 @@
 
 with
   base as (
-    -- An die Production-URL anpassen!
-    -- Aktuell live: https://planum-quick-alert.vercel.app/app
-    -- Spaeter ggf.: https://app.planum.de/app
-    select 'https://planum-quick-alert.vercel.app/app'::text as base_url
+    select 'https://www.planumplants.de/p/'::text as base_url
   ),
   ordered_slots as (
     select
@@ -41,7 +36,8 @@ select
   p.code,
   os.slot_index,
   os.slot_uuid,
-  (select base_url from base) || '/qr/' || os.slot_uuid::text as slot_url,
+  (select base_url from base) || os.slot_uuid::text           as url_profil,
+  (select base_url from base) || os.slot_uuid::text || '?action=giessen' as url_giessen,
   case when p.household_id is null then 'unredeemed' else 'redeemed' end
                                                               as status,
   p.created_at

@@ -2,15 +2,16 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'de.planumplants.app',
-  appName: 'Planum Plants',
+  appName: 'PlanumPlants',
   // Vite baut mit `--mode capacitor` (base '/') nach dist -> lokal gebündelt.
   webDir: 'dist',
-  ios: {
-    // Universal Links / NFC-Taps auf planumplants.de fängt die App ab,
-    // sonst greift die Web-Rückfallebene. Assoziation via Associated Domains
-    // (siehe native/entitlements/) + AASA (native/aasa/).
-    scheme: 'Planum Plants',
-  },
+  backgroundColor: '#F6F1E6',
+  ios: { contentInset: 'never', backgroundColor: '#F6F1E6' },
+  // Universal Links / NFC-Taps auf planumplants.de faengt die App ueber
+  // Associated Domains (native/entitlements/) + AASA (native/aasa/) ab.
+  // ios.scheme wird dafuer NICHT gebraucht: es ist das interne Schema, mit dem
+  // die WebView die gebuendelten Dateien ausliefert, und muss ein gueltiges
+  // URL-Schema sein (keine Leerzeichen). Default 'capacitor' beibehalten.
   plugins: {
     PushNotifications: {
       presentationOptions: ['badge', 'sound', 'alert'],

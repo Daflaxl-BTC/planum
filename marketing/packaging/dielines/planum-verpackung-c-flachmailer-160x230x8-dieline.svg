@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="240.0mm" height="596.0mm" viewBox="0 0 2400 5960">
+<title>Planum Verpackung C - Flachmailer 160 x 230 x 8 mm - Stanzkontur</title>
+<desc>Planum Verpackung - Stanzkontur. Konvention: 10 SVG-Einheiten = 1 mm. Magenta durchgezogen = Stanzkontur (CutContour, Spot-Color, overprint). Blau gestrichelt = Rilllinie/Falz. Tuerkis gepunktet = Perforation.</desc>
+
+<!-- Planum Flachmailer / Kartonumschlag. Endmass geschlossen 160 x 230 x 8 mm. Stanzblatt 192,0 x 508,0 mm. Material: Vollpappe 400 g/m2 oder E-Welle. Grossbrief-tauglich (max. 353 x 250 x 20 mm). -->
+<rect x="0" y="0" width="2400" height="5960" fill="#ffffff"/>
+<g id="klebeflaechen">
+<rect x="230" y="210" width="80" height="2240" fill="#B07F45" opacity="0.16" stroke="none"/>
+<rect x="2070" y="210" width="80" height="2240" fill="#B07F45" opacity="0.16" stroke="none"/>
+<rect x="450" y="4980" width="1480" height="160" fill="#B07F45" opacity="0.16" stroke="none"/>
+</g>
+<g id="stanzkontur">
+<path d="M 230 210 L 390 180 L 1990 180 L 2150 210 L 2150 2450 L 1990 2480 L 1990 4860 L 1960 5260 L 420 5260 L 390 4860 L 390 2480 L 230 2450 Z" fill="none" stroke="#FF00FF" stroke-width="2" stroke-linejoin="round"/>
+</g>
+<g id="falzlinien">
+<line x1="310" y1="180" x2="310" y2="2480" fill="none" stroke="#0080FF" stroke-width="1.6" stroke-dasharray="24 12" stroke-linecap="butt"/>
+<line x1="390" y1="180" x2="390" y2="2480" fill="none" stroke="#0080FF" stroke-width="1.6" stroke-dasharray="24 12" stroke-linecap="butt"/>
+<line x1="1990" y1="180" x2="1990" y2="2480" fill="none" stroke="#0080FF" stroke-width="1.6" stroke-dasharray="24 12" stroke-linecap="butt"/>
+<line x1="2070" y1="180" x2="2070" y2="2480" fill="none" stroke="#0080FF" stroke-width="1.6" stroke-dasharray="24 12" stroke-linecap="butt"/>
+<line x1="390" y1="2480" x2="1990" y2="2480" fill="none" stroke="#0080FF" stroke-width="1.6" stroke-dasharray="24 12" stroke-linecap="butt"/>
+<line x1="390" y1="2560" x2="1990" y2="2560" fill="none" stroke="#0080FF" stroke-width="1.6" stroke-dasharray="24 12" stroke-linecap="butt"/>
+<line x1="390" y1="4860" x2="1990" y2="4860" fill="none" stroke="#0080FF" stroke-width="1.6" stroke-dasharray="24 12" stroke-linecap="butt"/>
+</g>
+<g id="perforation">
+<line x1="390" y1="4700" x2="1990" y2="4700" fill="none" stroke="#00A0A0" stroke-width="1.6" stroke-dasharray="6 10" stroke-linecap="round"/>
+</g>
+<g id="panel-beschriftung">
+<text x="1190" y="1310" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="40" font-weight="400" letter-spacing="14" fill="#8a8f80" text-anchor="middle" opacity="0.75">RUECKPANEL</text>
+<text x="1190" y="1380" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="30" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle" opacity="0.6">160 x 230 mm</text>
+<text x="1190" y="3690" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="40" font-weight="400" letter-spacing="14" fill="#8a8f80" text-anchor="middle" opacity="0.75">FRONTPANEL</text>
+<text x="1190" y="3760" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="30" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle" opacity="0.6">160 x 230 mm</text>
+<text x="1190" y="2535" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="400" letter-spacing="8" fill="#8a8f80" text-anchor="middle" opacity="0.7">RUECKENFALZ 8 mm</text>
+<text x="1190" y="4940" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="30" font-weight="400" letter-spacing="8" fill="#8a8f80" text-anchor="middle" opacity="0.7">VERSCHLUSSKLAPPE 40 mm</text>
+<text x="1190" y="5080" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle" opacity="0.75">Selbstklebestreifen 16 mm mit Abziehschutz</text>
+<text x="1190" y="4675" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle" opacity="0.8">AUFREISSPERFORATION - 16 mm unter dem Falz</text>
+<g transform="translate(275,1330) rotate(-90)"><text x="0" y="0" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle" opacity="0.7">KLEBELASCHE 8</text></g>
+<g transform="translate(355,1330) rotate(-90)"><text x="0" y="0" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle" opacity="0.7">SEITENWAND 8</text></g>
+<g transform="translate(2035,1330) rotate(-90)"><text x="0" y="0" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle" opacity="0.7">SEITENWAND 8</text></g>
+<g transform="translate(2115,1330) rotate(-90)"><text x="0" y="0" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle" opacity="0.7">KLEBELASCHE 8</text></g>
+<g id="traegerkarten-position">
+<rect x="710" y="2920" width="950" height="450" fill="none" stroke="#8a8f80" stroke-width="0.8" stroke-dasharray="10 6"/>
+<text x="1190" y="2880" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="25" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle" opacity="0.8">Traegerkarten 95 x 45 mm liegen flach - kein Falz noetig</text>
+</g>
+</g>
+<g id="bemassung">
+<line x1="390" y1="5360" x2="1990" y2="5360" fill="none" stroke="#8a8f80" stroke-width="0.8"/>
+<line x1="390" y1="5346" x2="390" y2="5374" fill="none" stroke="#8a8f80" stroke-width="0.8"/>
+<line x1="1990" y1="5346" x2="1990" y2="5374" fill="none" stroke="#8a8f80" stroke-width="0.8"/>
+<text x="1190" y="5400" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle">160,0 mm</text>
+<line x1="230" y1="5440" x2="2150" y2="5440" fill="none" stroke="#8a8f80" stroke-width="0.8"/>
+<line x1="230" y1="5426" x2="230" y2="5454" fill="none" stroke="#8a8f80" stroke-width="0.8"/>
+<line x1="2150" y1="5426" x2="2150" y2="5454" fill="none" stroke="#8a8f80" stroke-width="0.8"/>
+<text x="1190" y="5480" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle">Stanzblatt 192,0 mm</text>
+<line x1="2250" y1="180" x2="2250" y2="2480" fill="none" stroke="#8a8f80" stroke-width="0.8"/>
+<line x1="2236" y1="180" x2="2264" y2="180" fill="none" stroke="#8a8f80" stroke-width="0.8"/>
+<line x1="2236" y1="2480" x2="2264" y2="2480" fill="none" stroke="#8a8f80" stroke-width="0.8"/>
+<g transform="translate(2234,1330) rotate(-90)"><text x="0" y="0" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle">230,0 mm</text></g>
+<line x1="2250" y1="2560" x2="2250" y2="4860" fill="none" stroke="#8a8f80" stroke-width="0.8"/>
+<line x1="2236" y1="2560" x2="2264" y2="2560" fill="none" stroke="#8a8f80" stroke-width="0.8"/>
+<line x1="2236" y1="4860" x2="2264" y2="4860" fill="none" stroke="#8a8f80" stroke-width="0.8"/>
+<g transform="translate(2234,3710) rotate(-90)"><text x="0" y="0" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle">230,0 mm</text></g>
+<line x1="2330" y1="180" x2="2330" y2="5260" fill="none" stroke="#8a8f80" stroke-width="0.8"/>
+<line x1="2316" y1="180" x2="2344" y2="180" fill="none" stroke="#8a8f80" stroke-width="0.8"/>
+<line x1="2316" y1="5260" x2="2344" y2="5260" fill="none" stroke="#8a8f80" stroke-width="0.8"/>
+<g transform="translate(2314,2720) rotate(-90)"><text x="0" y="0" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="middle">Stanzblatt 508,0 mm</text></g>
+</g>
+<g id="legende">
+<line x1="200" y1="5740" x2="340" y2="5740" fill="none" stroke="#FF00FF" stroke-width="2" stroke-dasharray="none"/>
+<text x="370" y="5750" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="start">Stanzkontur / CutContour (Spot-Color, overprint)</text>
+<line x1="200" y1="5790" x2="340" y2="5790" fill="none" stroke="#0080FF" stroke-width="2" stroke-dasharray="24 12"/>
+<text x="370" y="5800" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="start">Rill-/Falzlinie (nicht schneiden)</text>
+<line x1="200" y1="5840" x2="340" y2="5840" fill="none" stroke="#00A0A0" stroke-width="2" stroke-dasharray="6 10"/>
+<text x="370" y="5850" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="start">Perforation / Aufreisslinie</text>
+</g>
+<text x="200" y="90" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="40" font-weight="700" letter-spacing="10" fill="#2e512e" text-anchor="start">PLANUM - VERPACKUNG C - FLACHMAILER / KARTONUMSCHLAG</text>
+<text x="200" y="5660" font-family="Lato, 'Helvetica Neue', Arial, sans-serif" font-size="30" font-weight="400" letter-spacing="0" fill="#8a8f80" text-anchor="start">Geschlossen 160 x 230 x 8 mm - Stanzblatt 192,0 x 508,0 mm - Massstab 1:1 (10 SVG-Einheiten = 1 mm)</text>
+</svg>

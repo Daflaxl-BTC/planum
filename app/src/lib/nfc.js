@@ -1,6 +1,7 @@
 // app/src/lib/nfc.js
 // Foreground Core NFC NDEF-Read via @exxili/capacitor-nfc.
-// Extrahiert slot_uuid aus der NDEF-URL; gleiche Parse-Logik wie bisheriger QR-Pfad.
+// Extrahiert slot_uuid + Aktion aus der NDEF-URL
+// (https://www.planumplants.de/p/{uuid}[?action=giessen], docs/nfc-architektur.md).
 import { NFC } from '@exxili/capacitor-nfc'
 import { Capacitor } from '@capacitor/core'
 
@@ -21,14 +22,23 @@ export function parseSlotUuid(text) {
   return null
 }
 
+// Liefert { uuid, action } – action ist z. B. 'giessen' (Gieß-Sticker) oder null.
+export function parseSticker(text) {
+  const uuid = parseSlotUuid(text)
+  if (!uuid) return null
+  let action = null
+  try { action = new URL(text).searchParams.get('action') } catch { /* kein URL-String */ }
+  return { uuid, action: action ? action.toLowerCase() : null }
+}
+
 export async function isNfcAvailable() {
   if (Capacitor.getPlatform() !== 'ios') return false
   try { return (await NFC.isSupported()).supported } catch { return false }
 }
 
-// Startet eine NFC-Scan-Session, liest die erste NDEF-URL, gibt slot_uuid zurueck.
+// Startet eine NFC-Scan-Session, liest die erste NDEF-URL, gibt { uuid, action } zurück.
 // @exxili liefert Text-/URI-Records bereits als String (data.string()).
-export async function readSlotUuid() {
+export async function readSticker() {
   return new Promise((resolve, reject) => {
     let done = false
     let offRead = () => {}
@@ -44,12 +54,16 @@ export async function readSlotUuid() {
       const records = (msg?.messages ?? []).flatMap((m) => m?.records ?? [])
       for (const r of records) {
         const payload = typeof r?.payload === 'string' ? r.payload : String(r?.payload ?? '')
-        const uuid = parseSlotUuid(payload)
-        if (uuid) return finish(resolve, uuid)
+        const sticker = parseSticker(payload)
+        if (sticker) return finish(resolve, sticker)
       }
       finish(reject, new Error('Kein Planum-Sticker erkannt.'))
     })
     offErr = NFC.onError((e) => finish(reject, new Error(e?.error || 'NFC-Lesung fehlgeschlagen.')))
     NFC.startScan().catch((e) => finish(reject, e))
   })
+}
+
+export async function readSlotUuid() {
+  return (await readSticker()).uuid
 }
