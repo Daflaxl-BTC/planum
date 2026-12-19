@@ -25,3 +25,15 @@ export async function fetchShopProducts(category = 'all') {
   if (error) throw error
   return data ?? []
 }
+
+// Einstellungen des Shops (Amazon-Partner-ID). Fehlt die Tabelle oder der Zugriff, läuft der Shop
+// ohne Partner-ID weiter: Die Links funktionieren, tragen aber keine Vergütung.
+export async function fetchShopSettings() {
+  const { data, error } = await supabase
+    .from('shop_settings')
+    .select('amazon_partner_tag, amazon_tag_in_app')
+    .limit(1)
+    .maybeSingle()
+  if (error) return null
+  return data ?? null
+}

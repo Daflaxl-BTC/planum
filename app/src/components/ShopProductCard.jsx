@@ -16,8 +16,11 @@ const CATEGORY_ICON = {
   sonstiges:    SunIcon,
 }
 
-export default function ShopProductCard({ product }) {
+export default function ShopProductCard({ product, href }) {
   const Icon = CATEGORY_ICON[product.category] || SparklesIcon
+  // Preise zu Amazon-Produkten zeigt die App nicht: Das Partnerprogramm erlaubt sie nur aus der
+  // Amazon-Schnittstelle, und ein gepflegter Hinweis wäre schnell falsch.
+  const priceHint = product.affiliate_network === 'amazon' ? null : product.price_hint
 
   return (
     <article className="card p-3 flex flex-col">
@@ -30,8 +33,8 @@ export default function ShopProductCard({ product }) {
       </div>
       <h3 className="font-semibold text-forest-900 leading-tight px-1">{product.title}</h3>
       {product.subtitle && <p className="text-sm text-sage-600 mt-0.5 px-1">{product.subtitle}</p>}
-      {product.price_hint && <p className="text-xs text-sage-500 mt-1 px-1">{product.price_hint}</p>}
-      <a href={product.affiliate_url} target="_blank" rel="sponsored noopener nofollow" className="btn-secondary btn-sm mt-3">
+      {priceHint && <p className="text-xs text-sage-500 mt-1 px-1">{priceHint}</p>}
+      <a href={href || product.affiliate_url} target="_blank" rel="sponsored noopener nofollow" className="btn-secondary btn-sm mt-3">
         Beim Händler ansehen
       </a>
     </article>
