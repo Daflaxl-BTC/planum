@@ -67,3 +67,29 @@ export async function readSticker() {
 export async function readSlotUuid() {
   return (await readSticker()).uuid
 }
+
+// Eigene Sticker: Schreibt eine NDEF-URI auf einen leeren Sticker (iPhone). Kein Schreibschutz:
+// Ein gesperrter Sticker ließe sich nie wieder ändern.
+export async function canWriteStickers() {
+  return isNfcAvailable()
+}
+
+export function stickerUrl(uuid, watering = false) {
+  return `https://www.planumplants.de/p/${uuid}${watering ? '?action=giessen' : ''}`
+}
+
+export async function writeStickerUrl(url) {
+  return new Promise((resolve, reject) => {
+    let done = false
+    let offWrite = () => {}
+    let offErr = () => {}
+    const finish = (fn, arg) => {
+      if (done) return; done = true
+      offWrite(); offErr()
+      fn(arg)
+    }
+    offWrite = NFC.onWrite(() => finish(resolve))
+    offErr = NFC.onError((e) => finish(reject, new Error(e?.error || 'Der Sticker ließ sich nicht beschreiben.')))
+    NFC.writeNDEF({ records: [{ type: 'U', payload: url }] }).catch((e) => finish(reject, e))
+  })
+}

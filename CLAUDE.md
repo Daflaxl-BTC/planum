@@ -19,14 +19,15 @@ Gemüse im Topf. Haushalte und WGs teilen eine gemeinsame Pflegehistorie.
   110 × 75 × 20 mm (`marketing/packaging/`). Alternative ohne Kleben: Pflanzenstecker aus Bambus
   bzw. beschichtetem Holz mit eingegossenem Chip (in Prüfung durch Claude-App).
 - **Ist-Stand (19.12.2026):** App 1.0 vollständig gestaltet und gebaut (Nachtwald-Oberfläche, alle
-  Kernfunktionen, KI-Einwilligung, Demo-Sticker für App Review). iOS Version 1.0, Build 8, nur iPhone,
+  Kernfunktionen, KI-Einwilligung, Demo-Sticker für App Review). iOS Version 1.0, Build 9, nur iPhone,
   Hochformat. Einreichung: `docs/app-store-einreichung.md`. Android-Projekt vorhanden, Store offen.
 - **Sticker noch nicht im Verkauf:** Die App nennt sie „bald erhältlich“ (Entscheidung Felix 19.12.2026)
   und verkauft oder verlinkt nichts dazu (App Review 3.1.1).
 
 ## Produkt & Monetarisierung — Planum Free + Planum Base
 - **Planum Free:** Gratis-App (iOS, Android, Web), feste Zahl KI-Anfragen pro Monat, max. 5
-  Pflanzen ohne Sticker je Haushalt (`app/src/lib/plantLimit.js`, serverseitig Migration 16).
+  Pflanzen ohne PlanumPlants-Sticker je Haushalt (ohne Sticker oder mit selbst beschriebenem
+  Sticker; `app/src/lib/plantLimit.js`, serverseitig Migration 16 und 24, `free_plant_usage()`).
   Bilderverlauf + Zeitraffer gratis.
 - **Planum Base:** **29,99 € UVP** (Amazon + Pflanzenhandel). 10 Pflanzen = 20 NFC-Sticker
   (Profil + Gieß je Pflanze). Packungsclaim „10 Pflanzen.“, Unterzeile „20 NFC-Sticker — zwei für
@@ -91,6 +92,12 @@ Gemüse im Topf. Haushalte und WGs teilen eine gemeinsame Pflegehistorie.
    Produktbilder sind eigene Illustrationen (`app/public/zubehoer/`, Quelle `marketing/shop-illustrationen/`, Migration 19).
 10. **Verlauf** (Reiter): Pflege-Feed des Haushalts, live.
 11. **Sticker nachträglich verbinden:** freier Sticker → vorhandene Pflanze ohne Sticker auswählen.
+12. **Eigene Sticker (Entscheidung Felix 19.12.2026):** Profil › „Eigene Sticker beschreiben“: leere
+   NFC-Sticker (NTAG213+) per iPhone selbst beschreiben, im Web die Adressen zum Kopieren.
+   `create_custom_sticker()` legt je Pflanze eine neue UUID in einem Paket der Art `eigen` an
+   (Migration 24, max. 30 je Haushalt). Eigene Sticker zählen zur Gratisgrenze und schalten kein
+   Base frei (`is_planum_slot`, `ai_tier`). Nie schreibschützen. Ob die Funktion dauerhaft bleibt,
+   entscheidet Felix nach den ersten Verkäufen (kannibalisiert Sticker- und Holzschild-Absatz).
 
 ## KI-Einwilligung (Pflicht, App Review 5.1.2(i) und DSGVO)
 Keine KI-Funktion sendet Daten ohne ausdrückliche Einwilligung. `useUi().ensureAiConsent()` vor jedem

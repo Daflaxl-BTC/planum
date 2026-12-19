@@ -364,9 +364,9 @@ function LimitReached() {
           <div className="flex gap-1.5 mb-5" aria-hidden="true">
             {Array.from({ length: FREE_PLANT_LIMIT }).map((_, i) => <span key={i} className="w-3 h-8 rounded-full bg-clay-400" />)}
           </div>
-          <h2 className="font-display text-[28px] leading-tight">Fünf Pflanzen ohne Sticker sind belegt</h2>
+          <h2 className="font-display text-[28px] leading-tight">Deine fünf Gratis-Plätze sind belegt</h2>
           <p className="text-forest-200 mt-3 leading-relaxed">
-            Ohne Sticker pflegst du bis zu fünf Pflanzen in der App. Jede weitere verbindest du mit einem Paar PlanumPlants-Sticker.
+            Bis zu fünf Pflanzen pflegst du kostenlos, auch mit selbst beschriebenen Stickern. Jede weitere verbindest du mit einem Paar PlanumPlants-Sticker.
             Die Sticker sind bald erhältlich.
           </p>
           <Link to="/" className="btn w-full bg-paper-50 text-forest-900 mt-6">Zu deinen Pflanzen</Link>

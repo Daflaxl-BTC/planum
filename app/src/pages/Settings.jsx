@@ -5,10 +5,11 @@ import { quotaStatus } from '../lib/aiApi.js'
 import { myHousehold } from '../lib/household.js'
 import { initPushNotifications, pushStatus } from '../lib/push.js'
 import { friendlyError } from '../lib/authErrors.js'
-import { FREE_PLANT_LIMIT } from '../lib/plantLimit.js'
+import { FREE_PLANT_LIMIT, freePlantUsage } from '../lib/plantLimit.js'
 import CoverPanel from '../components/CoverPanel.jsx'
 import GuestAccessCard from '../components/GuestAccessCard.jsx'
 import ActivateSheet from '../components/ActivateSheet.jsx'
+import OwnStickerSheet from '../components/OwnStickerSheet.jsx'
 import { AiConsentBody, PageHeader, Sheet, Toggle, useUi } from '../components/ui.jsx'
 import { BellIcon, ChevronRightIcon, LogoutIcon, MailIcon, PencilIcon, ShieldIcon, SparklesIcon, TagIcon, TrashIcon } from '../components/Icons.jsx'
 
@@ -26,6 +27,7 @@ export default function Settings() {
   const [rename, setRename] = useState(false)
   const [aiInfo, setAiInfo] = useState(false)
   const [del, setDel] = useState(false)
+  const [ownSticker, setOwnSticker] = useState(false)
   const [push, setPush] = useState('unsupported')
 
   async function load() {
@@ -36,13 +38,21 @@ export default function Settings() {
       const hh = await myHousehold()
       setHousehold(hh)
       if (!hh) return
-      const [{ count: members }, { count: withSticker }, { count: without }, { data: slots }] = await Promise.all([
+      const [{ count: members }, { count: total }, free, { data: slots }] = await Promise.all([
         supabase.from('household_members').select('user_id', { count: 'exact', head: true }).eq('household_id', hh.id),
-        supabase.from('plants').select('id', { count: 'exact', head: true }).eq('household_id', hh.id).not('slot_uuid', 'is', null).is('archived_at', null),
-        supabase.from('plants').select('id', { count: 'exact', head: true }).eq('household_id', hh.id).is('slot_uuid', null).is('archived_at', null),
-        supabase.from('qr_slots').select('uuid'),
+        supabase.from('plants').select('id', { count: 'exact', head: true }).eq('household_id', hh.id).is('archived_at', null),
+        freePlantUsage(),
+        supabase.from('qr_slots').select('uuid, plant_id, package:qr_packages!inner(kind)').eq('package.kind', 'planum'),
       ])
-      setCounts({ members: members ?? 1, withSticker: withSticker ?? 0, without: without ?? 0, slots: slots?.length ?? 0 })
+      const planumSlots = slots ?? []
+      setCounts({
+        members: members ?? 1,
+        withSticker: Math.max(0, (total ?? 0) - free.used),
+        without: free.used,
+        total: total ?? 0,
+        slots: planumSlots.length,
+        freeSlots: planumSlots.filter((s) => !s.plant_id).length,
+      })
     } catch { /* Anzeige bleibt leer */ }
   }
   useEffect(() => { load() /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [user])
@@ -87,7 +97,7 @@ export default function Settings() {
               <p className="font-display text-2xl truncate">{household?.name ?? ' '}</p>
               {counts && (
                 <p className="text-sm text-forest-200 mt-0.5">
-                  {counts.members === 1 ? 'Nur du' : `${counts.members} Mitglieder`} · {counts.withSticker + counts.without} {counts.withSticker + counts.without === 1 ? 'Pflanze' : 'Pflanzen'}
+                  {counts.members === 1 ? 'Nur du' : `${counts.members} Mitglieder`} · {counts.total} {counts.total === 1 ? 'Pflanze' : 'Pflanzen'}
                 </p>
               )}
             </div>
@@ -107,16 +117,17 @@ export default function Settings() {
 
         <div className="card p-5">
           <Row icon={TagIcon} title="Sticker" sub={counts
-            ? `${counts.withSticker} ${counts.withSticker === 1 ? 'Pflanze' : 'Pflanzen'} mit Sticker · ${Math.min(counts.without, FREE_PLANT_LIMIT)} von ${FREE_PLANT_LIMIT} ohne Sticker`
+            ? `${counts.withSticker} mit PlanumPlants-Sticker · ${Math.min(counts.without, FREE_PLANT_LIMIT)} von ${FREE_PLANT_LIMIT} Gratis-Plätzen`
             : 'Wird geladen …'} />
-          {counts?.slots > 0 && (
+          {counts?.freeSlots > 0 && (
             <p className="text-sm text-sage-600 mt-3">
-              {Math.max(0, counts.slots - counts.withSticker)} gekoppelte Sticker-Paare sind noch frei.
+              {counts.freeSlots} gekoppelte Sticker-Paare sind noch frei.
             </p>
           )}
           <button onClick={() => setActivate(true)} className="btn-secondary w-full mt-4">Sticker-Set koppeln</button>
+          <button onClick={() => setOwnSticker(true)} className="btn-ghost w-full mt-1">Eigene Sticker beschreiben</button>
           <p className="text-xs text-sage-500 mt-3 leading-relaxed">
-            PlanumPlants-Sticker sind bald erhältlich. Ohne Sticker pflegst du bis zu fünf Pflanzen.
+            PlanumPlants-Sticker sind bald erhältlich. Bis dahin beschreibst du leere NFC-Sticker selbst; sie zählen zu deinen fünf Gratis-Plätzen.
           </p>
         </div>
 
@@ -191,6 +202,7 @@ export default function Settings() {
       </div>
 
       <ActivateSheet open={activate} onClose={() => setActivate(false)} onDone={load} />
+      <OwnStickerSheet open={ownSticker} onClose={() => { setOwnSticker(false); load() }} />
       <RenameSheet open={rename} onClose={() => setRename(false)} household={household} onSaved={load} />
       <Sheet open={aiInfo} onClose={() => setAiInfo(false)} title={ui.aiConsent ? 'KI-Funktionen' : 'KI-Funktionen einschalten?'}>
         <AiConsentBody />

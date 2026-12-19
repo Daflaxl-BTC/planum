@@ -30,7 +30,8 @@ export function friendlyError(err, fallback = 'Das hat nicht geklappt. Bitte ver
   if (/different household/i.test(msg)) return 'Dieser Sticker gehört zu einem anderen Haushalt.'
   if (/unactivated package|not activated yet/i.test(msg)) return 'Das Sticker-Set ist noch nicht gekoppelt. Gib zuerst den Code aus der Verpackung ein.'
   if (/qr_slot .* does not exist|slot is unknown/i.test(msg)) return 'Diesen Sticker kennen wir nicht.'
-  if (/free_plant_limit/i.test(msg)) return 'Fünf Pflanzen ohne Sticker sind belegt.'
+  if (/free_plant_limit/i.test(msg)) return 'Deine fünf Gratis-Plätze sind belegt.'
+  if (/custom_sticker_limit/i.test(msg)) return 'Du hast schon 30 eigene Sticker-Paare angelegt.'
   // Eigene Servermeldungen (RPCs) sind bereits deutsch formuliert.
   if (msg && /[äöüß]|\b(nicht|bitte|schon|kein|keine|der|die|das)\b/i.test(msg)) return msg
   return fallback
