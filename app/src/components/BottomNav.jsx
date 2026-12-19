@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
+import { useKeyboardOpen } from '../lib/keyboard.js'
 import { HistoryIcon, LeafIcon, NfcIcon, ShoppingBagIcon, UserIcon } from './Icons.jsx'
 
 // Der Zubehör-Reiter erscheint nur, wenn es Empfehlungen gibt; ein leerer Reiter wäre ein totes Ende.
@@ -24,6 +25,7 @@ function useHasShop() {
 
 export default function BottomNav() {
   const hasShop = useHasShop()
+  const keyboardOpen = useKeyboardOpen()
   const items = [
     { to: '/', label: 'Pflanzen', icon: LeafIcon, end: true },
     { to: '/activity', label: 'Verlauf', icon: HistoryIcon },
@@ -31,6 +33,7 @@ export default function BottomNav() {
     ...(hasShop ? [{ to: '/shop', label: 'Zubehör', icon: ShoppingBagIcon }] : []),
     { to: '/settings', label: 'Profil', icon: UserIcon },
   ]
+  if (keyboardOpen) return null
   return (
     <nav className="fixed bottom-0 inset-x-0 z-40 pointer-events-none" aria-label="Hauptnavigation">
       <div className="max-w-md mx-auto px-4" style={{ paddingBottom: 'max(env(safe-area-inset-bottom), .75rem)' }}>

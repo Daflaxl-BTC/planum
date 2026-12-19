@@ -6,6 +6,7 @@ import { resizeToBlob, scanSpecies } from '../lib/aiApi.js'
 import { computeNextDue } from '../lib/careLogic.js'
 import { freePlantUsage, isLimitError, FREE_PLANT_LIMIT } from '../lib/plantLimit.js'
 import { friendlyError } from '../lib/authErrors.js'
+import { myHousehold } from '../lib/household.js'
 import { FullScreenLoader, PageHeader, Spinner, useUi } from '../components/ui.jsx'
 import { LightPicker, RoomPicker } from '../components/EditPlantSheet.jsx'
 import PlantArt, { PlantImage } from '../components/PlantArt.jsx'
@@ -194,7 +195,8 @@ export default function RegisterPlant() {
       // Über einen Sticker gestartet: Slot und Haushalt explizit setzen, damit der
       // Trigger plants_claim_slot gegen den richtigen Haushalt prüft.
       if (slotUuid) payload.slot_uuid = slotUuid
-      if (householdId) payload.household_id = householdId
+      // Sonst den eigenen Haushalt setzen; fehlt er, legt myHousehold ihn an.
+      payload.household_id = householdId || (await myHousehold())?.id || undefined
 
       const { data: inserted, error: insErr } = await supabase.from('plants').insert(payload).select('id').single()
       if (insErr) throw insErr

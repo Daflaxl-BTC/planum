@@ -13,6 +13,13 @@ const config: CapacitorConfig = {
   // die WebView die gebuendelten Dateien ausliefert, und muss ein gueltiges
   // URL-Schema sein (keine Leerzeichen). Default 'capacitor' beibehalten.
   plugins: {
+    // Tastatur: Die WebView schrumpft mit (resize native). Ohne das blieb die Seite nach dem
+    // Schließen der Tastatur verschoben, und feste Elemente wie die Navigationsleiste
+    // reagierten nicht mehr auf Tippen (Befund 19.12.2026).
+    Keyboard: {
+      resize: 'native',
+      resizeOnFullScreen: true,
+    },
     PushNotifications: {
       presentationOptions: ['badge', 'sound', 'alert'],
     },
