@@ -424,3 +424,29 @@ enabled = true
 # formatted with uppercase keywords, indent 2, max width 180, trailing commas,
 # and column/key alignment. Set to "null" to emit raw, unformatted SQL.
 # format_options = "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":180,\"commaStyle\":\"trailing\"}"
+
+# Deutsche E-Mail-Vorlagen (Stand 19.12.2026). In Produktion gesetzt über
+# Dashboard › Authentication › Emails; diese Dateien sind die Quelle.
+[auth.email.template.confirmation]
+subject = "Bestätige deine Anmeldung bei PlanumPlants"
+content_path = "./supabase/templates/confirm-sign-up.html"
+
+[auth.email.template.magic_link]
+subject = "Dein Code für PlanumPlants"
+content_path = "./supabase/templates/magic-link.html"
+
+[auth.email.template.recovery]
+subject = "Neues Passwort für PlanumPlants"
+content_path = "./supabase/templates/recovery.html"
+
+[auth.email.template.email_change]
+subject = "Bestätige deine neue E-Mail-Adresse"
+content_path = "./supabase/templates/email-change.html"
+
+[auth.email.template.reauthentication]
+subject = "Dein Bestätigungscode für PlanumPlants"
+content_path = "./supabase/templates/reauthentication.html"
+
+[auth.email.template.invite]
+subject = "Einladung zu PlanumPlants"
+content_path = "./supabase/templates/invite.html"
