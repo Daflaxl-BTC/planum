@@ -98,6 +98,10 @@ Gemüse im Topf. Haushalte und WGs teilen eine gemeinsame Pflegehistorie.
    (Migration 24, max. 30 je Haushalt). Eigene Sticker zählen zur Gratisgrenze und schalten kein
    Base frei (`is_planum_slot`, `ai_tier`). Nie schreibschützen. Ob die Funktion dauerhaft bleibt,
    entscheidet Felix nach den ersten Verkäufen (kannibalisiert Sticker- und Holzschild-Absatz).
+13. **Pflege-Momente (Entscheidung Felix 19.12.2026, Muster Kaffeekumpel):** nach jedem Eintrag ein
+   Vollbild-Moment unter zwei Sekunden (Gießen, Schneiden, Umtopfen, Besprühen, Düngen), frei auf Canvas
+   gezeichnet (`app/src/lib/momentArt.js`, `components/CareMoment.jsx`), Haptik über `@capacitor/haptics`.
+   Tipp überspringt; „Bewegung reduzieren“ zeigt nur die Textzeile. Zufallswerte als feste Tabelle je Index.
 
 ## KI-Einwilligung (Pflicht, App Review 5.1.2(i) und DSGVO)
 Keine KI-Funktion sendet Daten ohne ausdrückliche Einwilligung. `useUi().ensureAiConsent()` vor jedem
