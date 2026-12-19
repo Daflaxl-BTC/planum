@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase.js'
 import { LIGHT, ROOMS } from '../lib/careMeta.js'
 import { friendlyError } from '../lib/authErrors.js'
 import { Sheet } from './ui.jsx'
+import SpeciesSelect from './SpeciesSelect.jsx'
 
 export function RoomPicker({ value, onChange }) {
   return (
@@ -41,6 +42,8 @@ export default function EditPlantSheet({ plant, open, onClose, onSaved }) {
   const [nickname, setNickname] = useState('')
   const [location, setLocation] = useState('')
   const [light, setLight] = useState('')
+  const [speciesId, setSpeciesId] = useState('')
+  const [speciesList, setSpeciesList] = useState([])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
 
@@ -49,7 +52,12 @@ export default function EditPlantSheet({ plant, open, onClose, onSaved }) {
     setNickname(plant.nickname ?? '')
     setLocation(plant.location ?? '')
     setLight(plant.light_condition ?? '')
+    setSpeciesId(plant.species_id ?? '')
     setError(null)
+    let active = true
+    supabase.from('plant_species').select('id, common_name_de, scientific_name').order('common_name_de')
+      .then(({ data }) => { if (active) setSpeciesList(data ?? []) })
+    return () => { active = false }
   }, [open, plant])
 
   async function save(e) {
@@ -57,9 +65,15 @@ export default function EditPlantSheet({ plant, open, onClose, onSaved }) {
     if (!nickname.trim()) return
     setBusy(true)
     setError(null)
-    const { error: err } = await supabase.from('plants')
-      .update({ nickname: nickname.trim(), location: location.trim() || null, light_condition: light || null })
-      .eq('id', plant.id)
+    const patch = { nickname: nickname.trim(), location: location.trim() || null, light_condition: light || null }
+    // Die Art lässt sich nachtragen oder ändern. Eine gewählte Art ersetzt die bloße Vermutung
+    // aus der Erkennung; das Feld zu leeren entfernt die Art nicht versehentlich.
+    if (speciesId && speciesId !== (plant.species_id ?? '')) {
+      patch.species_id = speciesId
+      patch.detected_species_name = null
+      patch.detected_confidence = null
+    }
+    const { error: err } = await supabase.from('plants').update(patch).eq('id', plant.id)
     setBusy(false)
     if (err) { setError(friendlyError(err)); return }
     onSaved?.()
@@ -72,6 +86,14 @@ export default function EditPlantSheet({ plant, open, onClose, onSaved }) {
         <div>
           <label className="label" htmlFor="edit-name">Name</label>
           <input id="edit-name" className="input" required maxLength={60} value={nickname} onChange={(e) => setNickname(e.target.value)} />
+        </div>
+        <div>
+          <span className="label">Art</span>
+          <SpeciesSelect species={speciesList} value={speciesId} onChange={setSpeciesId} />
+          <p className="text-xs text-sage-500 mt-2">
+            {plant.species_id ? 'Aus der Art ergeben sich Gieß- und Düngeabstände.'
+              : 'Noch keine Art hinterlegt: Es gilt ein Standardplan. Mit der Art passen sich die Abstände an.'}
+          </p>
         </div>
         <div>
           <span className="label">Standort</span>
