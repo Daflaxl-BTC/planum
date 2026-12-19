@@ -67,7 +67,9 @@ export default function Login() {
     setStatus('busy')
     setError(null)
     const { error: err } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: 'https://www.planumplants.de/app/reset-password',
+      // Ziel ist die Callback-Seite: Nur sie ist im Auth-Dienst als Weiterleitung freigegeben.
+      // Sie erkennt den Passwort-Link und führt zum Formular für das neue Passwort.
+      redirectTo: 'https://www.planumplants.de/app/auth/callback',
     })
     if (err) { setStatus('idle'); setError(authError(err)) } else setStatus('reset')
   }
