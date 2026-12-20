@@ -35,6 +35,8 @@ export async function reserve(
       quota: row?.quota ?? null,
       retryAt: row?.resets_at ?? null,
       tier: row?.tier ?? null,
+      credits: row?.credits ?? 0,
+      cost: row?.cost ?? null,
     }, 429);
   }
   return { usageId: row.usage_id, used: row.used, quota: row.quota, resetsAt: row.resets_at, tier: row.tier };

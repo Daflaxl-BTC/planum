@@ -14,7 +14,7 @@ const LIGHTS = ["low", "medium", "bright", "direct"] as const;
 const LIGHT_DE: Record<string, string> = { low: "Schatten", medium: "Halbschatten", bright: "hell", direct: "volle Sonne" };
 export const NAV_TARGETS = [
   "pflanze", "neue_pflanze", "pflanzen", "verlauf", "sticker", "profil", "zubehoer", "sticker_koppeln",
-  "eigene_sticker", "foto_aufnehmen", "vertretung", "konto_loeschen",
+  "eigene_sticker", "foto_aufnehmen", "vertretung", "konto_loeschen", "guthaben",
 ] as const;
 
 export const TOOLS = [
@@ -179,7 +179,7 @@ export const TOOLS = [
     name: "app_oeffnen",
     description:
       "Zeigt einen Knopf, der einen Bereich der App öffnet. Für Dinge, die nur dort gehen: Foto aufnehmen, Sticker koppeln " +
-      "oder beschreiben, Konto löschen, Zubehör. ziel pflanze braucht plant_id.",
+      "oder beschreiben, Konto löschen, Zubehör, KI-Guthaben aufladen. ziel pflanze braucht plant_id.",
     input_schema: {
       type: "object",
       properties: {
@@ -615,7 +615,9 @@ export async function runTool(ctx: AgentCtx, name: string, input: Record<string,
       const { data, error } = await ctx.user.rpc("ai_quota_status");
       if (error) return err("Kontingent nicht lesbar");
       const names: Record<string, string> = { chat: "Assistent", diagnose: "Fotoanalysen", briefing: "Übergaben", growth: "Wachstumsnotizen" };
+      const { data: credits } = await ctx.user.rpc("ai_credit_balance");
       return ok({
+        guthaben_punkte: typeof credits === "number" ? credits : 0,
         kontingente: ((data ?? []) as { bucket: string; used: number; quota: number; resets_at: string }[]).map((b) => ({
           art: names[b.bucket] ?? b.bucket, genutzt: b.used, frei: Math.max(0, b.quota - b.used), neu_ab: fmtDay(b.resets_at),
         })),
@@ -637,6 +639,7 @@ function navFor(target: string, plant: PlantLite | null): { to: string; label: s
     case "eigene_sticker": return { to: "/settings?open=eigene-sticker", label: "Eigene Sticker beschreiben" };
     case "vertretung": return { to: "/settings?open=vertretung", label: "Gießvertretung öffnen" };
     case "konto_loeschen": return { to: "/settings?open=konto", label: "Konto im Profil löschen" };
+    case "guthaben": return { to: "/settings?open=guthaben", label: "KI-Guthaben aufladen" };
     case "profil": return { to: "/settings", label: "Profil öffnen" };
     case "zubehoer": return { to: "/shop", label: "Zubehör öffnen" };
   }

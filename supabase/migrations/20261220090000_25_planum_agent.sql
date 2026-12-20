@@ -231,6 +231,7 @@ create index if not exists plant_knowledge_fts on public.plant_knowledge using g
 alter table public.plant_knowledge enable row level security;
 drop policy if exists plant_knowledge_read on public.plant_knowledge;
 create policy plant_knowledge_read on public.plant_knowledge for select to authenticated using (true);
+grant select on public.plant_knowledge to authenticated;
 
 -- Oder-Suche über alle Begriffe, gewichtet nach Titel/Stichworten vor Text.
 create or replace function public.search_plant_knowledge(p_query text, p_limit int default 4)
@@ -248,7 +249,7 @@ begin
     return;
   end if;
   return query
-    select k.slug, k.title, k.topic, k.body, ts_rank_cd(k.fts, v_tsq, 1)::real as rank
+    select k.slug, k.title, k.topic, k.body, ts_rank('{0.02, 0.05, 0.15, 1.0}'::float4[], k.fts, v_tsq, 0)::real as rank
       from public.plant_knowledge k
      where k.fts @@ v_tsq
      order by rank desc
@@ -282,6 +283,7 @@ create policy assistant_messages_own_select on public.assistant_messages
 drop policy if exists assistant_messages_own_delete on public.assistant_messages;
 create policy assistant_messages_own_delete on public.assistant_messages
   for delete to authenticated using (user_id = auth.uid());
+grant select, delete on public.assistant_messages to authenticated;
 -- Schreiben nur über die Edge Function (service_role).
 
 create table if not exists public.assistant_pending (

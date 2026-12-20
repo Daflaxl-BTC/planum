@@ -2,12 +2,11 @@
 // NFC/Skip Foto-Update. service-role: Storage-Upload, plant_photos-Insert, plants-Update.
 // Kontingent + Haushaltszugehoerigkeit serverseitig geprueft; Client nie vertraut.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
-import { finishFlat, release, reserve } from "../_shared/aiQuota.ts";
+import { finish, release, reserve } from "../_shared/aiQuota.ts";
+import { MODEL_SONNET } from "../_shared/claude.ts";
 import { rankPlants } from "../_shared/ranking.ts";
-import { identifySpecies, assessHealth } from "../_shared/plantid.ts";
-
-// Plant.id: 0,05 € je Anfrage (ab 1k Credits) ≈ 54.000 Mikro-Dollar.
-const PLANTID_COST_MICROS = 54_000;
+import { assessHealthClaude, identifyTop } from "../_shared/claudeHealth.ts";
+// Seit 20.12.2026 Claude Sonnet 5.5 statt Plant.id (gleiches Antwortformat für die App).
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -25,8 +24,7 @@ Deno.serve(async (req) => {
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const supabaseAnon = Deno.env.get("SUPABASE_ANON_KEY");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  const apiKey = Deno.env.get("KINDWISE_API_KEY");
-  if (!supabaseUrl || !supabaseAnon || !serviceKey || !apiKey) return json({ error: "env missing" }, 500);
+  if (!supabaseUrl || !supabaseAnon || !serviceKey) return json({ error: "env missing" }, 500);
 
   const authHeader = req.headers.get("Authorization");
   if (!authHeader) return json({ error: "missing authorization header" }, 401);
@@ -90,10 +88,12 @@ Deno.serve(async (req) => {
     if (r instanceof Response) return r;
 
     let assessment;
-    try { assessment = await assessHealth(apiKey, imageBase64); }
-    catch (e) { console.error(e); await release(admin, r); return json({ error: "assessment failed" }, 502); }
+    try {
+      const h = await assessHealthClaude(imageBase64);
+      assessment = h.result;
+      await finish(admin, r, MODEL_SONNET, h.usage);
+    } catch (e) { console.error(e); await release(admin, r); return json({ error: "assessment failed" }, 502); }
 
-    await finishFlat(admin, r, "plantid-health", PLANTID_COST_MICROS);
     const { data: photo } = await admin.from("plant_photos").insert({
       plant_id: plant.id, household_id: plant.household_id, user_id: userId,
       image_url: imageUrl, source: "nfc", status: "confirmed", assessment,
@@ -114,8 +114,8 @@ Deno.serve(async (req) => {
   const ri = await reserve(admin, userId, "identify", null);
   if (ri instanceof Response) return ri;
   try {
-    const ident = await identifySpecies(apiKey, imageBase64);
-    await finishFlat(admin, ri, "plantid-identify", PLANTID_COST_MICROS);
+    const ident = await identifyTop(imageBase64);
+    await finish(admin, ri, MODEL_SONNET, ident.usage);
     if (ident.scientific_name) {
       const { data: sp } = await admin.from("plant_species")
         .select("id").ilike("scientific_name", ident.scientific_name).limit(1).maybeSingle();
@@ -134,10 +134,11 @@ Deno.serve(async (req) => {
   if (r instanceof Response) return r;
 
   let assessment;
-  try { assessment = await assessHealth(apiKey, imageBase64); }
-  catch (e) { console.error(e); await release(admin, r); return json({ error: "assessment failed" }, 502); }
-
-  await finishFlat(admin, r, "plantid-health", PLANTID_COST_MICROS);
+  try {
+    const h = await assessHealthClaude(imageBase64);
+    assessment = h.result;
+    await finish(admin, r, MODEL_SONNET, h.usage);
+  } catch (e) { console.error(e); await release(admin, r); return json({ error: "assessment failed" }, 502); }
 
   const { data: photo } = await admin.from("plant_photos").insert({
     plant_id: suggested?.id ?? null, household_id: householdIds[0], user_id: userId,

@@ -109,17 +109,14 @@ export function AiConsentBody() {
   return (
     <div className="text-[15px] text-sage-700 leading-relaxed space-y-3">
       <p>
-        Chat, Foto-Diagnose, Artbestimmung, Herkunft, Wachstumsnotiz und Übergabetext werden von KI-Diensten
-        erzeugt. Dafür überträgt PlanumPlants Daten an zwei Anbieter:
+        Assistent, Fotoanalyse, Artbestimmung, Herkunft, Wachstumsnotiz und Übergabetext werden von einem
+        KI-Dienst erzeugt. Dafür überträgt PlanumPlants Daten an:
       </p>
       <ul className="space-y-2">
         <li className="card-flat p-3">
           <span className="font-semibold text-forest-900">Anthropic (Claude), USA</span><br />
-          Deine Fragen, Pflanzenfotos sowie Name, Art, Standort und Pflegeverlauf der Pflanze.
-        </li>
-        <li className="card-flat p-3">
-          <span className="font-semibold text-forest-900">Kindwise (Plant.id), Tschechien</span><br />
-          Pflanzenfotos für Artbestimmung und Zustandsprüfung.
+          Deine Nachrichten und Fotos, Name, Art, Standort und Pflegeverlauf der Pflanzen deines Haushalts sowie
+          das heutige Datum. Der Assistent trägt Pflege nur auf deine Anweisung ein oder ändert Pflanzen.
         </li>
       </ul>
       <p>

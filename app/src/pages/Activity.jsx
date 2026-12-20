@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
+import { useDataChanged } from '../lib/useDataChanged.js'
 import { useAuth } from '../contexts/AuthContext.jsx'
 import { PageHeader, Spinner } from '../components/ui.jsx'
 import { PlantImage } from '../components/PlantArt.jsx'
@@ -31,6 +32,7 @@ export default function Activity() {
     setLogs(data ?? [])
   }, [])
   useEffect(() => { load() }, [load])
+  useDataChanged(load)
   useLiveCare(() => load())
 
   const groups = useMemo(() => {
@@ -46,8 +48,8 @@ export default function Activity() {
 
   function who(log) {
     if (log.source === 'vertretung') return log.guest_name ? `${log.guest_name} (Gast)` : 'Gast'
-    if (log.user_id === user?.id) return log.source === 'nfc' ? 'Du, per Sticker' : 'Du'
-    return log.source === 'nfc' ? 'Haushalt, per Sticker' : 'Haushalt'
+    const via = log.source === 'nfc' ? ', per Sticker' : log.source === 'assistent' ? ', per Assistent' : ''
+    return (log.user_id === user?.id ? 'Du' : 'Haushalt') + via
   }
 
   return (

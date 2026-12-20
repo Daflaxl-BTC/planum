@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
+import { useDataChanged } from '../lib/useDataChanged.js'
 import { useAuth } from '../contexts/AuthContext.jsx'
 import { PlantImage } from '../components/PlantArt.jsx'
 import StatusDot from '../components/StatusDot.jsx'
@@ -48,6 +49,7 @@ export default function Dashboard() {
   }, [])
 
   useEffect(() => { load() }, [load])
+  useDataChanged(load)
 
   // Live: andere Haushaltsmitglieder oder die Vertretung tragen ein
   useLiveCare((ev) => {

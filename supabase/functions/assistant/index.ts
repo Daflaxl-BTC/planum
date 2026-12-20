@@ -142,9 +142,11 @@ Deno.serve(async (req) => {
   const askedAt = new Date();
 
   // Verlauf: abwechselnd, beginnt mit user
-  const { data: hist } = await auth.admin.from("assistant_messages")
-    .select("role, content, events, has_image").eq("user_id", auth.userId)
-    .order("created_at", { ascending: false }).limit(HISTORY);
+  // Je Pflanze ein eigener Gesprächsfaden, dazu ein allgemeiner Faden (plant_id null).
+  let histQuery = auth.admin.from("assistant_messages")
+    .select("role, content, events, has_image").eq("user_id", auth.userId);
+  histQuery = currentPlant ? histQuery.eq("plant_id", currentPlant.id) : histQuery.is("plant_id", null);
+  const { data: hist } = await histQuery.order("created_at", { ascending: false }).limit(HISTORY);
   const history: Msg[] = [];
   for (const h of ((hist ?? []) as { role: "user" | "assistant"; content: string; events: AgentEvent[]; has_image: boolean }[]).reverse()) {
     const text = h.role === "assistant"

@@ -3,6 +3,9 @@ import Layout from './components/Layout.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
 import DeepLinkHandler from './components/DeepLinkHandler.jsx'
 import CareMomentLayer from './components/CareMoment.jsx'
+import { CreditsHost } from './components/CreditsSheet.jsx'
+import StoreSync from './components/StoreSync.jsx'
+import Assistant from './pages/Assistant.jsx'
 import Login from './pages/Login.jsx'
 import ResetPassword from './pages/ResetPassword.jsx'
 import AuthCallback from './pages/AuthCallback.jsx'
@@ -21,6 +24,8 @@ export default function App() {
     <>
       <DeepLinkHandler />
       <CareMomentLayer />
+      <CreditsHost />
+      <StoreSync />
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/reset-password" element={<ResetPassword />} />
@@ -31,6 +36,7 @@ export default function App() {
         {/* Alias für bereits gedruckte Mai-Seeds */}
         <Route path="/qr/:slotUuid" element={<ScanResolver />} />
 
+        <Route path="/assistent" element={<ProtectedRoute><Assistant /></ProtectedRoute>} />
         <Route element={<ProtectedRoute><Layout /></ProtectedRoute>}>
           <Route index element={<Dashboard />} />
           <Route path="activity" element={<Activity />} />

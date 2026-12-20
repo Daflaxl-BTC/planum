@@ -1,10 +1,11 @@
-// Einwilligung in die Übermittlung an KI-Dienste (Anthropic, Kindwise).
+// Einwilligung in die Übermittlung an den KI-Dienst (Anthropic). Version 2026-12b: Plant.id entfällt,
+// der Assistent sieht die Pflanzenliste des Haushalts (neue Datenart, daher neue Abfrage).
 // Ohne Einwilligung ruft die App keine KI-Funktion auf (App Review 5.1.2(i), DSGVO Art. 6 Abs. 1 lit. a).
 // Gespeichert im Nutzerkonto (user_metadata) und lokal, damit die Abfrage nicht je Gerät wiederkehrt.
 import { supabase } from './supabase.js'
 
 const KEY = 'planum.aiConsent'
-export const AI_CONSENT_VERSION = '2026-12'
+export const AI_CONSENT_VERSION = '2026-12b'
 
 function readLocal() {
   try { return JSON.parse(localStorage.getItem(KEY) || 'null') } catch { return null }

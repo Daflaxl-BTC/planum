@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
 import { useAuth } from '../contexts/AuthContext.jsx'
 import { quotaStatus } from '../lib/aiApi.js'
@@ -10,12 +11,14 @@ import CoverPanel from '../components/CoverPanel.jsx'
 import GuestAccessCard from '../components/GuestAccessCard.jsx'
 import ActivateSheet from '../components/ActivateSheet.jsx'
 import OwnStickerSheet from '../components/OwnStickerSheet.jsx'
+import CreditsSheet from '../components/CreditsSheet.jsx'
+import { creditBalance } from '../lib/store.js'
 import { AiConsentBody, PageHeader, Sheet, Toggle, useUi } from '../components/ui.jsx'
 import { BellIcon, ChevronRightIcon, LogoutIcon, MailIcon, PencilIcon, ShieldIcon, SparklesIcon, TagIcon, TrashIcon } from '../components/Icons.jsx'
 
 const APP_VERSION = '1.0'
 const CONTACT = 'felix.ventures.contact@proton.me'
-const QUOTA_LABEL = { chat: 'Fragen im Chat', diagnose: 'Foto-Diagnosen', identify: 'Artbestimmungen', growth: 'Wachstumsnotizen', briefing: 'Übergabetexte' }
+const QUOTA_LABEL = { chat: 'Nachrichten an den Assistenten', diagnose: 'Fotoanalysen', identify: 'Artbestimmungen', growth: 'Wachstumsnotizen', briefing: 'Übergabetexte' }
 
 export default function Settings() {
   const { user, signOut } = useAuth()
@@ -28,12 +31,29 @@ export default function Settings() {
   const [aiInfo, setAiInfo] = useState(false)
   const [del, setDel] = useState(false)
   const [ownSticker, setOwnSticker] = useState(false)
+  const [credits, setCredits] = useState(false)
+  const [balance, setBalance] = useState(null)
+  const [params, setParams] = useSearchParams()
+
+  // Ziele aus dem Assistenten: /settings?open=koppeln|eigene-sticker|konto|vertretung|guthaben
+  useEffect(() => {
+    const open = params.get('open')
+    if (!open) return
+    if (open === 'koppeln') setActivate(true)
+    else if (open === 'eigene-sticker') setOwnSticker(true)
+    else if (open === 'konto') setDel(true)
+    else if (open === 'guthaben') setCredits(true)
+    else if (open === 'vertretung') setTimeout(() => document.getElementById('vertretung')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 300)
+    params.delete('open')
+    setParams(params, { replace: true })
+  }, [params, setParams])
   const [push, setPush] = useState('unsupported')
 
   async function load() {
     if (!user) return
     pushStatus().then(setPush).catch(() => {})
     quotaStatus().then(setQuota).catch(() => setQuota(null))
+    creditBalance().then(setBalance).catch(() => setBalance(null))
     try {
       const hh = await myHousehold()
       setHousehold(hh)
@@ -113,7 +133,7 @@ export default function Settings() {
 
         <GuestAccessCard household={household} onChanged={(v) => setHousehold((h) => ({ ...h, guest_logging: v }))} />
 
-        <CoverPanel householdId={household?.id} userId={user?.id} />
+        <div id="vertretung" className="scroll-mt-6"><CoverPanel householdId={household?.id} userId={user?.id} /></div>
 
         <div className="card p-5">
           <Row icon={TagIcon} title="Sticker" sub={counts
@@ -141,7 +161,7 @@ export default function Settings() {
             <Toggle checked={ui.aiConsent} onChange={toggleAi} label="KI-Funktionen" />
           </div>
           <p className="text-sm text-sage-600 mt-3 leading-relaxed">
-            Für Chat, Diagnose und Artbestimmung überträgt die App Daten an Anthropic (Claude) und Kindwise (Plant.id).{' '}
+            Für Assistent, Fotoanalyse und Artbestimmung überträgt die App Daten an Anthropic (Claude).{' '}
             <button onClick={() => setAiInfo(true)} className="font-semibold text-forest-800 underline underline-offset-4">Welche Daten?</button>
           </p>
           {ui.aiConsent && quota && (
@@ -160,6 +180,20 @@ export default function Settings() {
               <li className="text-xs text-sage-500">Die Kontingente erneuern sich am Monatsanfang.</li>
             </ul>
           )}
+        </div>
+
+        <div className="card p-5">
+          <div className="flex items-center gap-3">
+            <IconBubble icon={SparklesIcon} />
+            <div className="flex-1 min-w-0">
+              <p className="font-semibold text-forest-900">KI-Guthaben</p>
+              <p className="text-xs text-sage-500">{balance == null ? 'Wird geladen …' : `${balance} Punkte · verfällt nicht`}</p>
+            </div>
+            <button onClick={() => setCredits(true)} className="btn-secondary btn-sm">Aufladen</button>
+          </div>
+          <p className="text-sm text-sage-600 mt-3 leading-relaxed">
+            Greift, wenn das Monatskontingent aufgebraucht ist: 1 Punkt je Nachricht an den Assistenten, 3 Punkte je Fotoanalyse.
+          </p>
         </div>
 
         {push !== 'unsupported' && (
@@ -203,6 +237,7 @@ export default function Settings() {
 
       <ActivateSheet open={activate} onClose={() => setActivate(false)} onDone={load} />
       <OwnStickerSheet open={ownSticker} onClose={() => { setOwnSticker(false); load() }} />
+      <CreditsSheet open={credits} onClose={() => { setCredits(false); load() }} />
       <RenameSheet open={rename} onClose={() => setRename(false)} household={household} onSaved={load} />
       <Sheet open={aiInfo} onClose={() => setAiInfo(false)} title={ui.aiConsent ? 'KI-Funktionen' : 'KI-Funktionen einschalten?'}>
         <AiConsentBody />
@@ -314,6 +349,7 @@ function DeleteAccountSheet({ open, onClose, email, onDeleted }) {
           <p className="text-[15px] text-sage-700 leading-relaxed">
             Dein Konto, dein Profil und deine persönlichen Daten werden dauerhaft gelöscht. Bist du das einzige Mitglied deines Haushalts,
             verschwinden auch dessen Pflanzen, Fotos und Pflegeverläufe. Geteilte Haushalte bleiben für die anderen Mitglieder bestehen.
+            Ein vorhandenes KI-Guthaben verfällt mit dem Konto.
           </p>
           <p className="text-[15px] text-sage-700 leading-relaxed mt-3">
             Zur Sicherheit schicken wir einen Bestätigungscode an <span className="font-semibold text-forest-900 break-all">{email}</span>.
