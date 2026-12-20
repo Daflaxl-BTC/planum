@@ -1,6 +1,6 @@
 # Planum — NFC-Produktionsplan (Testcharge → Masse)
 
-**Stand:** 13.12.2026 (Generator, Abnahme erweitert; Erstfassung 05.09.2026) · **Grundlage:** `docs/nfc-architektur.md`, `docs/print-specs-nfc-stickers.md`
+**Stand:** 20.12.2026 (Reichweitentest ergänzt; Generator und Abnahme 13.12.; Erstfassung 05.09.2026) · **Grundlage:** `docs/nfc-architektur.md`, `docs/print-specs-nfc-stickers.md`
 **Entscheid Felix (05.09.2026):** Testcharge selbst codieren, Masse beim Hersteller.
 
 ---
@@ -38,10 +38,18 @@ wenn ein fremder Mensch mit einem fremden Telefon meinen Sticker antippt?*
 
 | Position | Spezifikation | Menge | Kosten |
 |---|---|---|---|
-| Blanko-NFC-Sticker | NTAG213, Ø 25–30 mm, PET oder Papier, **nicht gesperrt** | 50 | ca. 12–18 € |
+| Blanko-NFC-Sticker | NTAG213, Ø 25–30 mm, PET oder Papier, **nicht gesperrt** | 20 | ca. 6–10 € |
+| Blanko-NFC-Sticker | NTAG213, Ø 40 mm (Antenne möglichst ≥ 35 mm) | 15 | ca. 8–15 € |
+| Blanko-NFC-Sticker | NTAG213, Ø 50 mm (Antenne ca. 40 mm) | 10 | ca. 8–15 € |
+| On-Metal-Sticker | NTAG213 mit Ferritschicht, Ø 30–38 mm | 5 | ca. 4–8 € |
 | App | NFC Tools (wakdev), iOS oder Android | 1 | kostenlos |
 | App-Erweiterung | NFC Tools PRO (Serienschreiben, Auto-Modus) | 1 | ca. 3–5 € |
-| **Summe** | | | **ca. 15–23 €** |
+| **Summe** | | | **ca. 30–55 € (Schätzung, Preise vor Kauf prüfen)** |
+
+Die drei Größen sind kein Luxus, sondern der Reichweitentest aus §2.5: Felix musste das iPhone bei
+den ersten Stickern sehr nah heranhalten (20.12.2026). **Beim Kauf zählt die Antennengröße, nicht
+die Stanzgröße:** Ein Sticker mit Ø 50 mm trägt oft nur eine Antenne von etwa 40 mm, einer mit Ø 22 mm
+eine von 20 mm. Händler nennen beide Maße; ohne Angabe zur Antenne nicht kaufen.
 
 Bezugsquellen für Blanko-Tags: `nfc21.de`, `nfc-tag-shop.de`, Amazon (Suchbegriff „NTAG213 Sticker
 25mm blanko beschreibbar"). **Achte auf zwei Dinge:** ausdrücklich NTAG213 (nicht NTAG215/216 — die
@@ -111,7 +119,7 @@ Punkt: Datum, Gerät (Modell + OS), Sticker-Nr., Ergebnis, bei Fehler Screenshot
 | 13 | iPhone **mit** installierter App (TestFlight) | Tap öffnet direkt die App auf der Pflanze (Universal Link) |
 | 14 | Android mit installierter App | dito über App Link (`assetlinks.json` verifiziert) |
 | 15 | Zweiter Tap desselben Stickers | funktioniert identisch (Regressionstest gegen die alte Token-Idee) |
-| 16 | Tap durch Topfwand / auf Terracotta / am Bambus-Stecker | lesbar, Abstand notieren |
+| 16 | Tap durch Topfwand / auf Terracotta / am Bambus-Stecker | lesbar, Abstand nach §2.5 messen |
 | 17 | Fremdes Telefon, fremder Mensch, keine Erklärung | versteht in unter 30 Sekunden, was zu tun ist |
 
 Punkt 17 ist der wertvollste und der, den man am liebsten überspringt. Punkte 13/14 setzen voraus,
@@ -119,6 +127,42 @@ dass AASA und `assetlinks.json` live ausgeliefert werden.
 
 **Bambus-/Holzstecker (Variante in Prüfung):** gleiches URL-Schema, gleiche CSV. Nur die Spalten
 `die_cut_shape`/`size` ändern sich; Punkt 16 mit dem Stecker in feuchter Erde wiederholen.
+
+### 2.5 Reichweitentest (Ziel: bequemes Antippen statt Andrücken)
+
+Mit dem Handy bleibt NFC eine Sache weniger Zentimeter. Erreichbar und für Planum ausreichend sind
+**2,5 cm verlässlich, gemessen durch eine normale Handyhülle**. Was darunter liegt, fühlt sich nach
+„Andrücken“ an; mehr als etwa 5 cm sind mit Smartphones nicht realistisch.
+
+**Hebel nach Wirkung:**
+1. **Richtige Stelle am Handy.** iPhone: obere Kante der Rückseite, nahe der Kamera. Viele Android-Geräte:
+   Mitte der Rückseite. Gehört als Bild auf das Trägerpapier und in die Packungsbeilage.
+2. **Antennengröße.** Größte Antenne, die in die Stanzform passt. Wichtigster Hebel am Sticker selbst.
+3. **Kein Metall dahinter.** Metalltöpfe, Übertöpfe mit Metallfolie, Fensterbänke aus Aluminium dämpfen
+   stark; dort nur On-Metal-Sticker mit Ferritschicht.
+4. **Echte NXP-Inlays, sauber abgestimmt.** Billige Inlays sind oft verstimmt und verlieren deutlich.
+5. **Chip-Typ.** NTAG215/216 bringen keine Reichweite, nur Speicher. Type-5-Tags (ICODE SLIX, ST25TV)
+   gelten als reichweitenstärker; ob iPhones sie ohne App genauso öffnen wie NTAG213, ist ungeprüft.
+   Nur als Variante testen, nicht blind umstellen.
+
+**Messung (je Sticker-Variante):**
+
+| Variable | Ausprägungen |
+|---|---|
+| Größe | Ø 25–30 mm · Ø 40 mm · Ø 50 mm · On-Metal Ø 30–38 mm |
+| Untergrund | Kunststofftopf · Terracotta (trocken) · Terracotta (nass gegossen) · Metallübertopf · Holzstecker |
+| Gerät | Felix' iPhone · ein zweites iPhone · ein Samsung oder Pixel |
+| Hülle | mit · ohne |
+
+Vorgehen: Lineal senkrecht auf den Sticker, Handy mit der Antennenstelle langsam annähern, Abstand
+notieren, bei dem der Sticker **fünfmal hintereinander** öffnet. Dazu eine Zeile „Gefühl“
+(angenehm / geht / nervt). Ergebnis in eine Tabelle, Fotos der Aufbauten dazu.
+
+**Entscheidungsregel:** Gewählt wird die **kleinste** Größe, die auf Kunststoff und Terracotta mit
+Hülle auf allen drei Geräten ≥ 2,5 cm schafft. Schafft der Ø-40-Kreis das, der 32 × 40-Tropfen aber
+nicht, wird der Tropfen auf etwa 40 × 50 mm vergrößert (Stanzform noch nicht gebaut, also kostenlos
+änderbar). Scheitern alle Varianten am Metallübertopf, bekommt die Packung einen Hinweis und der
+Holzstecker wird die empfohlene Lösung für Metalltöpfe.
 
 ---
 
@@ -177,20 +221,26 @@ Getsmart (Velia Gao) ist der warme Kontakt, SPV Field hat eine v2-Anfrage liegen
 weitere über Alibaba (Verified Supplier, ≥ 5 Jahre, Trade Assurance) parallel anfragen — nicht aus
 Misstrauen, sondern weil ein einziges Angebot kein Preis ist, sondern eine Behauptung.
 
-> **Betreff:** Planum — NFC sticker order, two die-cut shapes, encoding + lock
+> **Betreff:** Planum: NFC sticker order, two die-cut shapes, encoding and lock
 >
-> Dear …,
+> Dear sales team,
 >
 > we are preparing a production order for NFC plant-care stickers and would like to request a
 > quotation.
 >
 > **Product:** PET sticker, ≥ 125 µm, waterproof and UV-resistant, soft-touch matte lamination plus
-> scratch-resistant varnish, flexible for curved surfaces. Chip: NTAG213. No hot stamping — metallic
+> scratch-resistant varnish, flexible for curved surfaces. Chip: NTAG213. No hot stamping; metallic
 > accents are simulated in full-colour print.
 >
 > **Two die-cut shapes:**
 > · circle, Ø 40 mm (artwork 46 × 46 mm incl. 3 mm bleed)
-> · water-drop, 32 × 40 mm (artwork 38 × 46 mm incl. 3 mm bleed)
+> · water-drop, 32 × 40 mm (artwork 38 × 46 mm incl. 3 mm bleed); we may enlarge it to 40 × 50 mm
+>   after our read-range test
+>
+> **Antenna and read range:** genuine NXP NTAG213 inlays only. Please use the largest antenna that
+> fits each die-cut and state the antenna size for each shape. We need a reliable read distance of at
+> least 25 mm with current iPhone and Samsung phones through a phone case. Please also quote the
+> circle as an on-metal version with a ferrite layer.
 >
 > **Artwork:** PDF/X-1a, CMYK, ISO Coated v2 (FOGRA39), CutContour as a genuine spot colour set to
 > overprint. Please confirm preflight on receipt.
@@ -210,8 +260,8 @@ Misstrauen, sondern weil ein einziges Angebot kein Preis ist, sondern eine Behau
 > **Documents required with the shipment:** RoHS declaration of conformity and test report for the
 > inlay, REACH/SVHC declaration for film and adhesive.
 >
-> We would like to start with 15–30 samples covering both shapes, followed by a pilot run of
-> 1,000–1,300 pieces.
+> We would like to start with 15 to 30 samples covering both shapes, followed by a pilot run of
+> 1,000 to 1,300 pieces.
 >
 > Kind regards,
 > Felix Bredl · Felix Ventures
