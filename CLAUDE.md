@@ -145,7 +145,10 @@ Der Text nennt Anthropic samt Datenarten (Pflanzenliste des Haushalts für den A
   87,8 %, Gattung 91,1 %; bei Sicherheit ≥ 0,85 (45 % der Fotos) 93 % richtig. Auf denselben 82 Fotos
   Plant.id Art Top-1 79,3 %, Sonnet 72,0 % (10:4 abweichende Paare, nicht signifikant, p = 0,18),
   Gattung gleichauf 90,2 %. 6 der 10 Verluste waren vorsichtige Gattungsantworten → Prompt verlangt
-  seit 20.12. immer die wahrscheinlichste Art; Nachmessung offen. Sonnet high bringt nichts.
+  seit 20.12. immer die wahrscheinlichste Art. Nachmessung mit neuem Prompt (397 Fotos): Art Top-1
+  77,8 % (+3 Punkte auf denselben 360), Top-3 88,2 %, Gattung 90,4 %; bei Sicherheit ≥ 0,85 (47 % der
+  Fotos) 94 % richtig, unter 0,6 (16 %) nur 35 %. Auf den 82 Plant.id-Fotos 73,2 % gegen 79,3 %
+  (11:6, p = 0,33). Sonnet high bringt nichts. Option, falls nötig: Plant.id nur unter Sicherheit 0,6.
   Auswertung: Notion „Planum Artbestimmung: Eval Claude gegen Plant.id“.
 - Modell-IDs exakt so verwenden, ohne Datumssuffix.
 
