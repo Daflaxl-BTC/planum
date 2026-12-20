@@ -223,7 +223,8 @@ planum/
 5. 🔲 Felix: Vereinbarung kostenpflichtige Apps, drei In-App-Käufe, Server-Notifications-URL, Demo-Konto,
    Einreichung nach `docs/app-store-einreichung.md`
 6. 🔲 Nachmessung Artbestimmung mit neuem Prompt (≈ 5 $), `APNS_*`-Secrets + Zeitplan für `push-dispatch`
-7. 🔲 Testcharge 50 Blanko-Sticker mit iPhone, dann Musterbestellung (Pre-mortem vorher)
+7. 🔲 Testcharge mit Reichweitentest (Ø 30/40/50 mm, On-Metal; Ziel ≥ 2,5 cm mit Hülle, `docs/nfc-produktionsplan.md` §2.5),
+   dann Musterbestellung (Pre-mortem vorher)
 8. 🔲 Android: FCM, Play-Store-Eintrag
 9. 🔲 Amazon-Listing, Beta mit 50 Nutzern
 
