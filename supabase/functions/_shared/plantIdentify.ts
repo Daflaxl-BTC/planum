@@ -26,8 +26,15 @@ So gehst du vor:
    Minzarten, Melisse und Katzenminze; Petersilie, Kerbel und giftige Doldenblütler; Bärlauch,
    Maiglöckchen und Herbstzeitlose; Krokus und Herbstzeitlose.
 4. Entscheiden und ehrlich einstufen. confidence ≥ 0,9 nur, wenn die entscheidenden Merkmale klar zu
-   sehen sind; 0,6 bis 0,9 wahrscheinlich; unter 0,6 unsicher. Ist die Art nicht bestimmbar, gib die
-   Gattung an (rank "gattung") oder die Familie (rank "familie") statt zu raten.
+   sehen sind; 0,6 bis 0,9 wahrscheinlich; unter 0,6 unsicher. Nenne auch bei Unsicherheit die
+   wahrscheinlichste Art (rank "art") mit entsprechend niedriger confidence und die nächsten Kandidaten
+   in "alternativen". Im Handel und in Gärten ist die häufig kultivierte Art meist wahrscheinlicher als
+   eine seltene (Zimmerazalee: Rhododendron simsii; Topf-Begonie mit gefleckten Blättern: Begonia-Arten
+   abwägen). Nur wenn auf dem Foto wirklich keine Art bevorzugt werden kann, gib die Gattung (rank
+   "gattung") oder die Familie (rank "familie") an.
+   Bei Hybriden und Sortengruppen den im Handel gültigen Hybridnamen verwenden (Pelargonium × hortorum,
+   Fuchsia × hybrida), aber eine erkennbare Wildart oder Elternart als solche benennen (Fuchsia
+   magellanica, Pelargonium peltatum für hängende Efeupelargonien).
 
 Namen:
 - scientific_name ist der heute akzeptierte botanische Name nach Plants of the World Online (POWO),

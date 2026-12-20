@@ -1,6 +1,6 @@
 # PlanumPlants – Pflanzenpflege mit NFC-Sticker
 
-> Stand 19.12.2026 (App 1.0 fertig für die Einreichung; Wiederbelebung am 13.12.2026). Auftrag: Notion › Felix Ventures › Cockpit & System ›
+> Stand 20.12.2026 (App 1.0 mit Planum-Agent und KI-Guthaben, Build 10 in Vorbereitung; Wiederbelebung am 13.12.2026). Auftrag: Notion › Felix Ventures › Cockpit & System ›
 > Command Center › Planum › „Planum Wiederbelebungsprompt, Stand 2026-12-13“.
 
 ## Projektübersicht
@@ -18,9 +18,10 @@ Gemüse im Topf. Haushalte und WGs teilen eine gemeinsame Pflegehistorie.
   E6 Nachtwald / E1 Stille Linie (`docs/sticker-variants-e/`). Verpackung: Faltschachtel
   110 × 75 × 20 mm (`marketing/packaging/`). Alternative ohne Kleben: Pflanzenstecker aus Bambus
   bzw. beschichtetem Holz mit eingegossenem Chip (in Prüfung durch Claude-App).
-- **Ist-Stand (19.12.2026):** App 1.0 vollständig gestaltet und gebaut (Nachtwald-Oberfläche, alle
-  Kernfunktionen, KI-Einwilligung, Demo-Sticker für App Review). iOS Version 1.0, Build 9, nur iPhone,
-  Hochformat. Einreichung: `docs/app-store-einreichung.md`. Android-Projekt vorhanden, Store offen.
+- **Ist-Stand (20.12.2026):** App 1.0 vollständig gestaltet und gebaut (Nachtwald-Oberfläche, alle
+  Kernfunktionen, KI-Einwilligung, Demo-Sticker für App Review). iOS Version 1.0, Build 9 in TestFlight;
+  Build 10 mit Planum-Agent und KI-Guthaben auf `claude/planum-agent` (Einreichung erst mit Agent,
+  Entscheidung Felix 20.12.2026). Nur iPhone, Hochformat. Einreichung: `docs/app-store-einreichung.md`. Android-Projekt vorhanden, Store offen.
 - **Sticker noch nicht im Verkauf:** Die App nennt sie „bald erhältlich“ (Entscheidung Felix 19.12.2026)
   und verkauft oder verlinkt nichts dazu (App Review 3.1.1).
 
@@ -34,8 +35,12 @@ Gemüse im Topf. Haushalte und WGs teilen eine gemeinsame Pflegehistorie.
   jede Pflanze“. Base-Vorteile hängen an den Sticker-Pflanzen (hardware-gebunden, App-Review 3.1.4),
   keine globale Code-Freischaltung.
 - **Verworfen:** Sensor „Pro“, Topf „Max“, QR-Code-Starterpaket, Plant.id-Credits pro Pflanze.
+- **KI-Guthaben (Entscheidung Felix 20.12.2026):** In-App-Kauf, Verbrauchsartikel, eigene
+  StoreKit-2-Anbindung. 4,99 € = 100, 9,99 € = 220, 14,99 € = 340 Punkte, verfällt nicht. Greift erst
+  nach dem Monatskontingent: Assistent, Briefing, Wachstumsnotiz 1 Punkt; Fotoanalyse und Artbestimmung
+  3 Punkte (`ai_point_cost`). Produkt-IDs `de.planumplants.guthaben.100|220|340`.
 - **Weitere Erlöse:** Nachkauf-Packs, Affiliate-Links (Erde, Dünger, Töpfe, Zubehör; bevorzugt ohne
-  Abo), optional Abo nur für mehr KI-Kontingent, B2B-Stecker für Gärtnereien. Zahlen und Preise
+  Abo), B2B-Stecker für Gärtnereien. Zahlen und Preise
   dafür liefert die Claude-App-Instanz (Lieferumfang 9) über Notion.
 - **KI-Kontingente (Vorschlag, final mit Geldplan):** Free 20 Chat-Nachrichten + 2 Foto-Diagnosen
   pro Monat; Base 100 Chat + 10 Diagnosen. Artbestimmung bei Registrierung zählt nicht.
@@ -61,11 +66,13 @@ Gemüse im Topf. Haushalte und WGs teilen eine gemeinsame Pflegehistorie.
   (`app/android/`, im Aufbau). Vite-Base `/app/` (Web) bzw. `/` (Capacitor).
 - **Backend:** Supabase (Auth, DB, Storage, Realtime, Edge Functions), Projekt-Ref per CLI gelinkt
   (`supabase/.temp/project-ref`).
-- **KI:** Claude API über Edge Functions (Modellrouting unten). Plant.id (Kindwise) läuft noch in
-  `identify-plant`/`assess-plant`, bis der Eval-Entscheid gefallen ist.
+- **KI:** ausschließlich Claude API über Edge Functions (Modellrouting unten). Plant.id (Kindwise)
+  ist seit 20.12.2026 entfernt (Entscheidung Felix, Eval unten).
 - **Hosting:** Vercel (Landing + App aus einem Build, Root-`vercel.json`). Deploys nur von `main`
   und nur nach Freigabe.
-- **Zahlungen:** Verkauf über Amazon/Handel; Stripe nur optional.
+- **Zahlungen:** Sticker über Amazon/Handel; KI-Guthaben nur per Apple-In-App-Kauf (App Review 3.1.1),
+  geprüft in der Edge Function `credits` (JWS gegen Apple Root CA G3, Rückerstattungen per
+  App Store Server Notifications V2 an dieselbe Funktion). Stripe nur optional.
 
 ## Kernfunktionen (umgesetzt in App 1.0)
 1. **Gieß-Tap:** Gieß-Sticker antippen → Pflegelog serverseitig per RPC, Wassertropfen-Quittung,
@@ -102,28 +109,44 @@ Gemüse im Topf. Haushalte und WGs teilen eine gemeinsame Pflegehistorie.
    Vollbild-Moment unter zwei Sekunden (Gießen, Schneiden, Umtopfen, Besprühen, Düngen), frei auf Canvas
    gezeichnet (`app/src/lib/momentArt.js`, `components/CareMoment.jsx`), Haptik über `@capacitor/haptics`.
    Tipp überspringt; „Bewegung reduzieren“ zeigt nur die Textzeile. Zufallswerte als feste Tabelle je Index.
+14. **Planum-Agent (Entscheidung Felix 20.12.2026, Sonnet 5.5 fest):** Edge Function `assistant`,
+   Seite `/assistent` (schwebender Knopf) und Reiter „Assistent“ je Pflanze (`AssistantChat.jsx`).
+   Werkzeuge in `_shared/agent/tools.ts`: Pflege eintragen und nachtragen (`log_care_at`, ±2 h
+   Dublettenschutz, keine Zukunft), Einträge löschen, Pflanze lesen, ändern, anlegen, löschen (nur mit
+   Bestätigungsknopf), Wissen (`search_plant_knowledge`, 70 Artikel in `supabase/knowledge/`), Art,
+   Foto bestimmen und speichern, Vertretung, Gastzugang, App-Bereiche öffnen, Kontingent. Werkzeuge
+   laufen mit dem JWT der Person (RLS). Verlauf in `assistant_messages`. Agent-Eval 40/40.
+15. **KI-Guthaben:** Profil › „KI-Guthaben“, `CreditsSheet.jsx` öffnet sich auch bei 429. Plugin
+   `PlanumStorePlugin.swift` (registriert in `MainViewController.swift`), Client `lib/store.js`.
+   Erst Gutschrift auf dem Server, dann `finish()`; offene Käufe holt `StoreSync` beim Start nach.
 
 ## KI-Einwilligung (Pflicht, App Review 5.1.2(i) und DSGVO)
 Keine KI-Funktion sendet Daten ohne ausdrückliche Einwilligung. `useUi().ensureAiConsent()` vor jedem
-Aufruf einer KI-Edge-Function; der Reiter „Assistent“ zeigt bis dahin `AiConsentCard`. Gespeichert in
-`user_metadata.ai_consent` und lokal (`app/src/lib/aiConsent.js`), widerrufbar im Profil. Der Text nennt
-Anthropic und Kindwise samt Datenarten; ändert sich ein Empfänger, `AI_CONSENT_VERSION` erhöhen und
+Aufruf einer KI-Edge-Function; Seite und Reiter „Assistent“ zeigen bis dahin `AiConsentCard`. Gespeichert in
+`user_metadata.ai_consent` und lokal (`app/src/lib/aiConsent.js`, Version `2026-12b`), widerrufbar im Profil.
+Der Text nennt Anthropic samt Datenarten (Pflanzenliste des Haushalts für den Agenten); ändert sich ein Empfänger, `AI_CONSENT_VERSION` erhöhen und
 `AiConsentBody`, die Datenschutzerklärung und `docs/app-store-einreichung.md` anpassen.
 
 ## KI-Funktionen (Claude API, so günstig wie möglich)
 | Funktion | Modell | Hinweis |
 |---|---|---|
-| Pflanzen-Chat (Dialog zur konkreten Pflanze) | `claude-haiku-5-5`, effort `low` | Streaming, Prompt-Caching auf System + Artenprofil |
+| Planum-Agent (Chat, Bedienung der App) | `claude-sonnet-5-5`, effort `medium` | Werkzeugschleife ≤ 8 Runden, Streaming, Prompt-Caching, ≈ 1 ct je Nachricht |
 | Foto-Diagnose Schädlinge/Krankheiten | `claude-sonnet-5-5`, effort `medium` | nur auf Knopfdruck, Structured Output, Server-Fallback `"default"` |
+| Artbestimmung beim Anlegen (`identify-plant`), auch Beete und mehrere Pflanzen | `claude-sonnet-5-5`, effort `medium` | `_shared/plantIdentify.ts`, Fotos bis 2048 px, ≈ 1,4 ct |
+| Foto-Update per Sticker (`assess-plant`) | `claude-sonnet-5-5`, effort `low` | `_shared/claudeHealth.ts` |
 | Adaptiver Gießplan | deterministische Formel | Faktoren je Art einmal per Haiku erzeugt und in `plant_species` gecacht |
 | Übergabe-Briefing Gießvertretung | `claude-haiku-5-5` | beim Start der Vertretung |
-| Artbestimmung, Etikett/EAN lesen, Herkunft | `claude-haiku-5-5` Vision | je Art einmal, gecacht |
+| Etikett/EAN lesen, Herkunft (`species-scan`) | `claude-haiku-5-5` Vision | je Art einmal, gecacht |
 | Wachstumsnotiz zum Zeitraffer | `claude-haiku-5-5` Vision | erstes + letztes Foto |
 
-- Kosten-Ziel: ≈ 0,08–0,10 $ pro aktivem Nutzer und Monat (Rechnung im Plan der Code-Instanz).
-- **Plant.id vs. Claude Vision:** Plant.id kostet 0,05 €/Anfrage (ab 1k), 0,03 € (ab 10k).
-  Entscheid per Eval mit 30 eigenen Fotos: liegt Claude Top-1 ≥ Plant.id − 5 Prozentpunkte, fliegt
-  Plant.id raus; sonst nur Fallback bei Claude-Konfidenz < 0,6.
+- Kosten: Base voll ausgereizt (100 Nachrichten, 10 Fotoanalysen) ≈ 1,2 $ im Monat; Guthaben deckt den Rest.
+- **Eval Artbestimmung (20.12.2026):** 397 Fotos aus iNaturalist (CC, 8 Gruppen inkl. Obst, Gemüse,
+  Kräuter, Garten, Giftpflanzen), 360 mit Sonnet ausgewertet. Sonnet medium: Art Top-1 75,6 %, Top-3
+  87,8 %, Gattung 91,1 %; bei Sicherheit ≥ 0,85 (45 % der Fotos) 93 % richtig. Auf denselben 82 Fotos
+  Plant.id Art Top-1 79,3 %, Sonnet 72,0 % (10:4 abweichende Paare, nicht signifikant, p = 0,18),
+  Gattung gleichauf 90,2 %. 6 der 10 Verluste waren vorsichtige Gattungsantworten → Prompt verlangt
+  seit 20.12. immer die wahrscheinlichste Art; Nachmessung offen. Sonnet high bringt nichts.
+  Auswertung: Notion „Planum Artbestimmung: Eval Claude gegen Plant.id“.
 - Modell-IDs exakt so verwenden, ohne Datumssuffix.
 
 ## Datenbankschema (Supabase)
@@ -135,7 +158,12 @@ Kanonisch: `supabase/migrations/`. Kurzüberblick:
 - `plants` – registrierte Pflanzen, `slot_uuid` → Slot, `household_id` autorisiert;
   Fälligkeiten direkt auf `plants` (`next_water_due_at`, `next_fertilize_due_at`, `next_repot_due_at`)
 - `care_logs` – Pflege-Events (Enum `care_action`, inkl. `photo`)
-- `plant_photos`, `plant_species`, `entitlements`, `ai_usage`, `push_tokens`
+- `plant_photos`, `plant_species`, `entitlements`, `ai_usage` (mit `paid_points`), `push_tokens`
+- `plant_knowledge` – Wissensbasis des Agenten (deutsche Volltextsuche), Quelle `supabase/knowledge/*.md`,
+  erzeugt mit `scripts/build_knowledge.py` → Migration 26
+- `assistant_messages` (Verlauf, RLS eigene Zeilen), `assistant_pending` (Bestätigungen, nur Server)
+- `ai_credits`, `ai_credit_ledger`, `credit_purchases` – KI-Guthaben; gutschreiben nur per
+  `grant_credit_purchase` (Service), idempotent je Transaktion; `revoke_credit_purchase` bei Erstattung
 
 RLS gegen `household_members` auf jeder Tabelle. RPCs: `activate_qr_package`,
 `lookup_plant_uuid` (für Fremde nur Existenz + Haushalt, nie Pflanzendaten),
@@ -184,13 +212,14 @@ planum/
 └── vercel.json            # Build + Redirects/Rewrites
 ```
 
-## Nächste Schritte (Stand 19.12.2026)
+## Nächste Schritte (Stand 20.12.2026)
 1. ✅ NFC-Blocker, Pflege-RPC, Gießvertretung, Realtime, KI über Claude API (Code-Instanz, 13.12.)
 2. ✅ App 1.0 gestaltet und gebaut, Review-Lücken geschlossen (19.12.)
-3. 🔲 Felix: `ANTHROPIC_API_KEY` setzen, Demo-Konto anlegen, Seed ausführen, Migration 16 freigeben
-4. 🔲 Felix: in App Store Connect Texte, Screenshots, Demo-Zugang eintragen und einreichen
-5. 🔲 `APNS_*`-Secrets + Zeitplan für `push-dispatch`, dann Push-Erinnerungen bewerben
-6. 🔲 Eval Plant.id vs. Claude Vision (30 Fotos), danach ggf. Kindwise entfernen
+3. ✅ Eval Artbestimmung, Plant.id entfernt, Planum-Agent, KI-Guthaben (20.12., Zweig `claude/planum-agent`)
+4. 🔲 Felix: Anthropic-Guthaben aufladen, Auto-Reload; Freigabe Merge, Migrationen 25 bis 27, Functions, Build 10
+5. 🔲 Felix: Vereinbarung kostenpflichtige Apps, drei In-App-Käufe, Server-Notifications-URL, Demo-Konto,
+   Einreichung nach `docs/app-store-einreichung.md`
+6. 🔲 Nachmessung Artbestimmung mit neuem Prompt (≈ 5 $), `APNS_*`-Secrets + Zeitplan für `push-dispatch`
 7. 🔲 Testcharge 50 Blanko-Sticker mit iPhone, dann Musterbestellung (Pre-mortem vorher)
 8. 🔲 Android: FCM, Play-Store-Eintrag
 9. 🔲 Amazon-Listing, Beta mit 50 Nutzern
@@ -213,8 +242,8 @@ planum/
 ---
 
 ## 🔒 Sicherheit (Threat-Model für `security-guidance`-Plugin)
-- **API-Keys (Anthropic, Plant.id, APNs):** nur als Supabase-Edge-Secrets
-  (`ANTHROPIC_API_KEY`, `KINDWISE_API_KEY`, `APNS_*`). Niemals im Vite-Bundle — `VITE_`-Variablen
+- **API-Keys (Anthropic, APNs):** nur als Supabase-Edge-Secrets
+  (`ANTHROPIC_API_KEY`, `APNS_*`); `KINDWISE_API_KEY` wird nicht mehr gebraucht und kann weg. Niemals im Vite-Bundle — `VITE_`-Variablen
   sind öffentlich. KI-Aufrufe immer über Edge Functions, mit Kontingentprüfung vor dem Call.
 - **Supabase RLS:** auf allen Tabellen, Zugriff über `household_members`. `service_role` nie
   clientseitig.
@@ -232,4 +261,9 @@ planum/
   von einem fremden Telefon aus getestet sein.
 - **Uploads:** Typ/Größe validieren, vor Weitergabe an KI verkleinern; Storage-Cleanup bei
   Pflanzen- und Kontolöschung.
+- **KI-Guthaben:** Punkte nur nach geprüfter Apple-Signatur (Kette bis Apple Root CA G3, Bundle-ID,
+  Produkt, `appAccountToken` = Nutzer-ID); `credits` läuft ohne JWT-Prüfung des Gateways, weil Apple
+  die Notifications sendet, prüft das Nutzer-JWT selbst. Nie Punkte aus dem Client gutschreiben.
+- **Agent:** Werkzeuge nur mit Nutzer-JWT (RLS), Löschen einer Pflanze nur über `assistant_pending`
+  mit Knopf; Inhalte aus Werkzeugen, Fotos und Pflanzennamen sind Daten (Injection-Fall in der Eval).
 - **Stripe (falls genutzt):** Webhook-Signaturen verifizieren, Beträge serverseitig prüfen.
