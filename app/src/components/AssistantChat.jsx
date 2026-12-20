@@ -4,7 +4,8 @@ import { useAuth } from '../contexts/AuthContext.jsx'
 import { clearThread, confirmAssistant, loadThread, streamAssistant, undoCareLog } from '../lib/assistantApi.js'
 import { CARE } from '../lib/careMeta.js'
 import { useUi } from './ui.jsx'
-import { CameraIcon, CheckIcon, SendIcon, SparklesIcon, XIcon } from './Icons.jsx'
+import { CameraIcon, CheckIcon, CopyIcon, SendIcon, SparklesIcon, XIcon } from './Icons.jsx'
+import RichText from './RichText.jsx'
 
 const GLOBAL_SUGGESTIONS = [
   'Was ist heute fällig?',
@@ -15,26 +16,6 @@ const GLOBAL_SUGGESTIONS = [
 const PLANT_SUGGESTIONS = ['Jetzt gegossen und gedüngt', 'Warum werden Blätter gelb?', 'Wie oft im Winter gießen?', 'Wann sollte ich umtopfen?']
 
 const fmtDay = (iso) => new Date(iso).toLocaleDateString('de-DE', { day: 'numeric', month: 'short' })
-
-// Knappes Markdown: Absätze, **fett**, Aufzählungen. Kein HTML aus dem Modell.
-function Rich({ text }) {
-  const blocks = String(text ?? '').split(/\n{2,}/)
-  const inline = (s, k) => s.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
-    part.startsWith('**') && part.endsWith('**') ? <strong key={`${k}-${i}`}>{part.slice(2, -2)}</strong> : part)
-  return blocks.map((b, bi) => {
-    const lines = b.split('\n')
-    if (lines.every((l) => /^\s*([-•]|\d+\.)\s+/.test(l))) {
-      const ordered = /^\s*\d+\./.test(lines[0])
-      const Tag = ordered ? 'ol' : 'ul'
-      return (
-        <Tag key={bi} className={`${ordered ? 'list-decimal' : 'list-disc'} pl-5 space-y-1 my-1.5`}>
-          {lines.map((l, li) => <li key={li}>{inline(l.replace(/^\s*([-•]|\d+\.)\s+/, ''), `${bi}-${li}`)}</li>)}
-        </Tag>
-      )
-    }
-    return <p key={bi} className="my-1.5 first:mt-0 last:mb-0 whitespace-pre-wrap">{inline(b, bi)}</p>
-  })
-}
 
 function EventChip({ ev, onUndo, onConfirm, onCancel, state }) {
   const base = 'flex items-center gap-2.5 rounded-2xl px-3 py-2 text-sm'
@@ -116,7 +97,7 @@ export default function AssistantChat({ plant = null, compact = false }) {
     const draftId = `a${Date.now()}`
     setMessages((m) => [...(m ?? []),
       { id: `u${Date.now()}`, role: 'user', content: q || 'Was siehst du auf dem Foto?', imageUrl: sentImage?.url, has_image: !!sentImage },
-      { id: draftId, role: 'assistant', content: '', events: [] }])
+      { id: draftId, role: 'assistant', content: '', events: [], streaming: true }])
     const patch = (fn) => setMessages((m) => m.map((x) => (x.id === draftId ? fn(x) : x)))
     abortRef.current = new AbortController()
     try {
@@ -131,8 +112,18 @@ export default function AssistantChat({ plant = null, compact = false }) {
       setMessages((m) => m.filter((x) => x.id !== draftId || x.content || x.events?.length))
       if (q) setInput((cur) => cur || q)
     } finally {
+      patch((x) => ({ ...x, streaming: false }))
       setBusy(false)
       setStatus(null)
+    }
+  }
+
+  async function copy(text) {
+    try {
+      await navigator.clipboard.writeText(String(text).replace(/\*\*/g, ''))
+      ui.toast('Antwort kopiert.')
+    } catch {
+      ui.toast('Kopieren ging nicht.', { tone: 'error' })
     }
   }
 
@@ -190,7 +181,7 @@ export default function AssistantChat({ plant = null, compact = false }) {
         </div>
       )}
 
-      <div className={`${compact ? 'max-h-[30rem] overflow-y-auto border-t border-forest-800/[.06]' : 'pb-44'} px-4 py-3 space-y-3`} aria-live="polite">
+      <div className={`${compact ? 'max-h-[30rem] overflow-y-auto border-t border-forest-800/[.06]' : 'pb-44'} px-4 py-4 space-y-6`} aria-live="polite">
         {messages === null && <p className="text-sm text-sage-500">Lädt …</p>}
         {empty && (
           <div className="py-2">
@@ -204,23 +195,21 @@ export default function AssistantChat({ plant = null, compact = false }) {
             </div>
           </div>
         )}
-        {messages?.map((m) => (
-          <div key={m.id} className={m.role === 'user' ? 'flex flex-col items-end gap-1.5' : 'flex flex-col items-start gap-1.5'}>
+        {messages?.map((m) => (m.role === 'user' ? (
+          <div key={m.id} className="flex flex-col items-end gap-1.5">
             {m.imageUrl && <img src={m.imageUrl} alt="Gesendetes Foto" className="w-40 h-40 object-cover rounded-3xl rounded-br-lg" />}
-            {m.role === 'user'
-              ? <p className="text-[15px] leading-relaxed rounded-3xl rounded-br-lg px-4 py-2.5 max-w-[86%] bg-forest-800 text-paper-50 whitespace-pre-wrap">{m.has_image && !m.imageUrl ? '[Foto] ' : ''}{m.content}</p>
-              : (m.content || !m.events?.length) && (
-                <div className="text-[15px] leading-relaxed rounded-3xl rounded-bl-lg px-4 py-2.5 max-w-[92%] bg-paper-300/70 text-forest-900">
-                  {m.content ? <Rich text={m.content} /> : (
-                    <span className="inline-flex items-center gap-2 py-1 text-sm text-sage-600" aria-label="Antwort wird geschrieben">
-                      {[0, 1, 2].map((i) => <span key={i} className="w-1.5 h-1.5 rounded-full bg-sage-500 animate-pulse" style={{ animationDelay: `${i * 0.18}s` }} />)}
-                      {status && <span>{status} …</span>}
-                    </span>
-                  )}
-                </div>
-              )}
+            <p className="text-[15px] leading-relaxed rounded-[22px] rounded-br-md px-4 py-2.5 max-w-[84%] bg-forest-800 text-paper-50 whitespace-pre-wrap">{m.has_image && !m.imageUrl ? '[Foto] ' : ''}{m.content}</p>
+          </div>
+        ) : (
+          <div key={m.id} className="flex flex-col gap-2" data-testid="assistant-reply">
+            <div className="flex items-center gap-2">
+              <span className={`w-7 h-7 rounded-[10px] bg-forest-800 text-clay-300 flex items-center justify-center flex-shrink-0 ${m.streaming && !m.content ? 'animate-pulse' : ''}`}><SparklesIcon className="w-4 h-4" /></span>
+              <span className="text-[13px] font-semibold text-forest-900">Planum</span>
+              {m.streaming && !m.content && <span className="text-[13px] text-sage-500 animate-pulse" aria-label="Antwort wird geschrieben">{status ? `${status} …` : 'denkt nach …'}</span>}
+            </div>
+            {m.content && <RichText text={m.content} streaming={!!m.streaming} />}
             {m.events?.length > 0 && (
-              <div className="w-full max-w-[92%] space-y-1.5">
+              <div className="w-full space-y-1.5">
                 {m.events.map((ev, i) => {
                   const key = `${m.id}-${i}`
                   return <EventChip key={key} ev={ev} state={chipState[key]}
@@ -230,8 +219,14 @@ export default function AssistantChat({ plant = null, compact = false }) {
                 })}
               </div>
             )}
+            {!m.streaming && m.content && (
+              <div className="flex -ml-1.5">
+                <button onClick={() => copy(m.content)} aria-label="Antwort kopieren"
+                  className="w-9 h-9 rounded-full text-sage-500 flex items-center justify-center active:bg-forest-800/5"><CopyIcon className="w-[18px] h-[18px]" /></button>
+              </div>
+            )}
           </div>
-        ))}
+        )))}
         <div ref={endRef} />
       </div>
 
@@ -255,7 +250,7 @@ export default function AssistantChat({ plant = null, compact = false }) {
           </button>
           <textarea value={input} onChange={(e) => setInput(e.target.value)} maxLength={2000} rows={1}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(input) } }}
-            placeholder={plant ? `Frag zu ${plant.nickname} …` : 'Frag oder sag, was du erledigt hast …'} aria-label="Nachricht an den Assistenten"
+            placeholder={plant ? `Frag zu ${plant.nickname}` : 'Frag oder sag, was du erledigt hast'} aria-label="Nachricht an den Assistenten"
             className="input !rounded-3xl !min-h-[3rem] !py-3 flex-1 min-w-0 resize-none max-h-32" disabled={busy} />
           <button type="submit" disabled={busy || (!input.trim() && !image)} aria-label="Senden"
             className="w-12 h-12 rounded-full bg-forest-800 text-paper-50 flex items-center justify-center flex-shrink-0 disabled:opacity-40">
