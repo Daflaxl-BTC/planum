@@ -3,7 +3,7 @@
 // Kontingente prüft der Server; hier nur Anzeige und verständliche Fehlertexte.
 import { supabase } from './supabase.js'
 
-const FN_BASE = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1`
+export const FN_BASE = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1`
 
 export class AiError extends Error {
   constructor(message, { status, code, retryAt } = {}) {
@@ -18,13 +18,15 @@ const KIND_LABEL = {
   chat: 'Fragen', diagnose: 'Foto-Diagnosen', briefing: 'Briefings', growth: 'Wachstumsnotizen', identify: 'Artbestimmungen',
 }
 
-function friendly(status, body) {
+export function friendly(status, body) {
   if (status === 429) {
     const until = body?.retryAt
       ? new Date(body.retryAt).toLocaleDateString('de-DE', { day: 'numeric', month: 'long' })
       : 'nächsten Monat'
     const what = KIND_LABEL[body?.kind] ?? 'KI-Anfragen'
-    return new AiError(`Deine ${what} für diesen Monat sind aufgebraucht (${body?.used}/${body?.quota}). Wieder ab ${until}.`, {
+    // Kaufdialog für KI-Guthaben öffnen (CreditsHost hört darauf).
+    try { window.dispatchEvent(new CustomEvent('planum:need-credits', { detail: { kind: body?.kind } })) } catch { /* ohne Fenster */ }
+    return new AiError(`Deine ${what} für diesen Monat sind aufgebraucht. Mit KI-Guthaben geht es sofort weiter, sonst wieder ab ${until}.`, {
       status, code: 'quota', retryAt: body?.retryAt,
     })
   }
@@ -33,7 +35,7 @@ function friendly(status, body) {
   return new AiError('Das hat gerade nicht geklappt. Bitte versuch es gleich nochmal.', { status, code: body?.error })
 }
 
-async function authHeaders() {
+export async function authHeaders() {
   const { data } = await supabase.auth.getSession()
   const token = data.session?.access_token
   if (!token) throw new AiError('Bitte melde dich an.', { status: 401, code: 'auth' })
@@ -51,7 +53,7 @@ async function call(fn, body) {
   return data
 }
 
-// Bild verkleinern (längste Seite 1568 px, JPEG): spart Upload, Speicher und Tokens.
+// Bild verkleinern (längste Seite 2048 px, JPEG): genug Details für die Artbestimmung, spart Upload und Tokens.
 // Bild dekodieren, ohne sich auf eine einzelne Browser-Schnittstelle zu verlassen.
 // Im iOS-Blockierungsmodus (Lockdown Mode) fehlen u. a. FileReader und Teile der Blob-Lader;
 // deshalb erst createImageBitmap, dann ein <img> über eine Objekt-URL.
@@ -168,7 +170,7 @@ function readOrientation(seg) {
   return 0
 }
 
-export async function resizeImage(file, maxSide = 1568, quality = 0.85) {
+export async function resizeImage(file, maxSide = 2048, quality = 0.85) {
   if (!file?.type?.startsWith('image/')) throw new AiError('Bitte ein Foto auswählen.', { code: 'type' })
   if (file.size > 25 * 1024 * 1024) throw new AiError('Das Foto ist zu groß.', { code: 'size' })
   try {
@@ -244,7 +246,7 @@ export async function quotaStatus() {
 }
 
 // Verkleinertes JPEG als Blob, z. B. für den Upload des Profilfotos.
-export async function resizeToBlob(file, maxSide = 1568, quality = 0.85) {
+export async function resizeToBlob(file, maxSide = 2048, quality = 0.85) {
   const b64 = await resizeImage(file, maxSide, quality)
   const bin = atob(b64)
   const bytes = new Uint8Array(bin.length)

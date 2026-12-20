@@ -87,17 +87,20 @@ export default function RegisterPlant() {
     setIdentifyFailed(false)
     setAiNote(null)
     try {
-      const { base64 } = await resizeToBlob(file, 1280)
+      const { base64 } = await resizeToBlob(file, 2048)
       const { data, error: fnErr } = await supabase.functions.invoke('identify-plant', { body: { image_base64: base64 } })
       if (fnErr) throw fnErr
       if (data?.diag_error) { setIdentifyFailed(true); setAiNote('Die Erkennung hat gerade nicht geklappt. Du kannst die Pflanze trotzdem anlegen: Sie startet mit einem Standardplan, und die Art trägst du später im Profil der Pflanze nach.'); return }
       const list = (data?.suggestions ?? []).filter((s) => (s.probability ?? 0) >= MIN_SUGGESTION_PROBABILITY).slice(0, 3)
       setAiSuggestions(list)
       if (list.length === 0) setAiNote('Keine eindeutige Erkennung. Fotografiere das Etikett, wähle die Art unten selbst oder lass sie vorerst offen.')
+      const notes = [list[0]?.sicherheit, (list[0]?.probability ?? 0) < 0.7 && data?.foto_tipp ? `Tipp: ${data.foto_tipp}` : null].filter(Boolean)
+      if (list.length && notes.length) setAiNote(notes.join(' '))
       const best = data?.best_match_species_id
       if (best && !form.species_id) chooseSpecies(best)
     } catch (err) {
       const quota = err?.context?.status === 429
+      if (quota) { try { window.dispatchEvent(new CustomEvent('planum:need-credits', { detail: { kind: 'identify' } })) } catch { /* ohne Fenster */ } }
       setIdentifyFailed(!quota)
       setAiNote(quota ? 'Dein Kontingent für Artbestimmungen ist für diesen Monat aufgebraucht. Wähle die Art unten selbst oder lass sie vorerst offen.'
         : 'Die Erkennung hat gerade nicht geklappt. Du kannst die Pflanze trotzdem anlegen: Sie startet mit einem Standardplan, und die Art trägst du später im Profil der Pflanze nach.')

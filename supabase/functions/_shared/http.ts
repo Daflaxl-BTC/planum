@@ -15,7 +15,7 @@ export function json(body: unknown, status = 200): Response {
   });
 }
 
-export type Ctx = { userId: string; admin: SupabaseClient; householdIds: string[] };
+export type Ctx = { userId: string; admin: SupabaseClient; householdIds: string[]; user: SupabaseClient; authHeader: string };
 
 // Liefert Ctx oder eine fertige Fehler-Response.
 export async function requireUser(req: Request): Promise<Ctx | Response> {
@@ -39,7 +39,7 @@ export async function requireUser(req: Request): Promise<Ctx | Response> {
   const { data: memberships } = await admin
     .from("household_members").select("household_id").eq("user_id", data.user.id);
   const householdIds = (memberships ?? []).map((m: { household_id: string }) => m.household_id);
-  return { userId: data.user.id, admin, householdIds };
+  return { userId: data.user.id, admin, householdIds, user: userClient, authHeader };
 }
 
 export async function readJson(req: Request): Promise<Record<string, unknown> | null> {

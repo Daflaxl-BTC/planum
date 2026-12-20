@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
-import PlantChat from '../components/PlantChat.jsx'
+import { useDataChanged } from '../lib/useDataChanged.js'
+import AssistantChat from '../components/AssistantChat.jsx'
 import PhotoDiagnosis from '../components/PhotoDiagnosis.jsx'
 import PhotoTimeline from '../components/PhotoTimeline.jsx'
 import OriginCard from '../components/OriginCard.jsx'
@@ -19,6 +20,8 @@ const TABS = [['care', 'Pflege'], ['assistant', 'Assistent'], ['photos', 'Fotos'
 
 export default function PlantDetail() {
   const { id } = useParams()
+  const [params] = useSearchParams()
+  const startTab = ['care', 'assistant', 'photos', 'history'].includes(params.get('tab')) ? params.get('tab') : 'care'
   const navigate = useNavigate()
   const ui = useUi()
   const [plant, setPlant] = useState(null)
@@ -47,7 +50,8 @@ export default function PlantDetail() {
     setLoading(false)
   }, [id])
 
-  useEffect(() => { setLoading(true); setTab('care'); load() }, [load])
+  useEffect(() => { setLoading(true); setTab(startTab); load() }, [load]) // eslint-disable-line react-hooks/exhaustive-deps
+  useDataChanged(load)
   useLiveCare(() => load(), id)
   const logCare = useLogCare(load)
 
@@ -173,7 +177,7 @@ export default function PlantDetail() {
 
         {tab === 'assistant' && (ui.aiConsent ? (
           <>
-            <PlantChat plant={plant} />
+            <AssistantChat plant={plant} compact />
             <PhotoDiagnosis plant={plant} onDone={load} />
           </>
         ) : <AiConsentCard />)}
@@ -336,6 +340,7 @@ function History({ logs }) {
                 {meta.past}
                 {log.source === 'vertretung' && <span className="font-normal text-sage-600"> · Gast{log.guest_name ? ` (${log.guest_name})` : ''}</span>}
                 {log.source === 'nfc' && <span className="font-normal text-sage-600"> · per Sticker</span>}
+                {log.source === 'assistent' && <span className="font-normal text-sage-600"> · per Assistent</span>}
               </p>
               {log.notes && <p className="text-sm text-sage-600 break-words">{log.notes}</p>}
             </div>
