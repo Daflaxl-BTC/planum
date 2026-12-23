@@ -221,8 +221,8 @@ planum/
 3. ✅ Eval Artbestimmung, Plant.id entfernt, Planum-Agent, KI-Guthaben (20.12., Zweig `claude/planum-agent`)
 4. ✅ Migrationen 25 bis 27, Functions, Build 10 und 11 (Assistent mit gesetzten Antworten) in TestFlight (20.12.)
 5. 🔲 Einreichung nach `docs/app-store-einreichung.md` (Store-Seite am 23.12. ausgefüllt, Build 11 gewählt,
-   Verfügbarkeit DACH). Blocker: Vertrag gebührenpflichtige Apps (W-8BEN, Bank), eigener SMTP-Versand für
-   Supabase Auth (Scaleway, Absender planumplants.de), Demo-Zugang und Kontakt in den Prüfinformationen
+   Verfügbarkeit DACH). Blocker: Vertrag gebührenpflichtige Apps (W-8BEN, Bank), Demo-Zugang und Kontakt in
+   den Prüfinformationen. Mailversand erledigt (23.12., siehe Sicherheit › Mailversand)
 6. 🔲 Nachmessung Artbestimmung mit neuem Prompt (≈ 5 $), `APNS_*`-Secrets + Zeitplan für `push-dispatch`
 7. 🔲 Testcharge mit Reichweitentest (Ø 30/40/50 mm, On-Metal; Ziel ≥ 2,5 cm mit Hülle, `docs/nfc-produktionsplan.md` §2.5),
    dann Musterbestellung (Pre-mortem vorher)
@@ -271,4 +271,10 @@ planum/
   die Notifications sendet, prüft das Nutzer-JWT selbst. Nie Punkte aus dem Client gutschreiben.
 - **Agent:** Werkzeuge nur mit Nutzer-JWT (RLS), Löschen einer Pflanze nur über `assistant_pending`
   mit Knopf; Inhalte aus Werkzeugen, Fotos und Pflanzennamen sind Daten (Injection-Fall in der Eval).
+- **Mailversand (seit 23.12.2026):** Supabase Auth sendet über Scaleway Transactional Email (EU, fr-par),
+  Projekt `planumplants`, Absender `PlanumPlants <noreply@planumplants.de>`, SMTP `smtp.tem.scaleway.com:465`,
+  Benutzer = Projekt-ID. Passwort ist ein API-Schlüssel der IAM-Anwendung `planum-mailversand` (Richtlinie nur
+  `TransactionalEmailEmailSmtpCreate` im Projekt), gilt bis Dez. 2027: vorher erneuern. DNS bei united-domains:
+  SPF mit `include:_spf.tem.scaleway.com`, DKIM-Selektor = Projekt-ID, DMARC `p=none`, MX auf Scaleways Blindserver
+  (keine eingehende Post auf planumplants.de). Grenze in Supabase 100 Mails pro Stunde.
 - **Stripe (falls genutzt):** Webhook-Signaturen verifizieren, Beträge serverseitig prüfen.

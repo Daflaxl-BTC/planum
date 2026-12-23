@@ -16,7 +16,7 @@ manuelle Veröffentlichung.
 |---|---|---|---|
 | 1 | Anthropic-Guthaben und Auto-Reload | Felix | erledigt 20.12. |
 | 2 | Vertrag „Gebührenpflichtige Apps“ aktiv: Steuerformular W-8BEN ausfüllen, Bankdaten bestätigt; Vertragsadresse prüfen (steht auf Scharnhorststr. 46) | Felix | offen, Blocker für Testkauf und Prüfung der Käufe |
-| 3 | Eigener Mailversand (SMTP) für Supabase Auth mit Absender auf planumplants.de; der eingebaute Versand stellt nur an Teamadressen zu | Claude mit Felix (Anmeldungen) | offen, Blocker |
+| 3 | Eigener Mailversand (SMTP) für Supabase Auth: Scaleway Transactional Email, Projekt planumplants, Absender PlanumPlants <noreply@planumplants.de>, Grenze 100 Mails pro Stunde | Claude mit Felix | erledigt 23.12., Testmail mit DKIM, SPF und DMARC „pass“ im Posteingang |
 | 4 | Datenschutzangaben veröffentlichen (App-Datenschutz › Veröffentlichen, Zusicherung durch Felix) | Felix | offen |
 | 5 | Prüfinformationen: Demo-Konto (Benutzername, Passwort) und Kontakt (Name, Telefon, E-Mail) | Felix | offen |
 | 6 | Testlauf Build 11 in TestFlight: Kauf 100 Punkte (Punkte im Profil), Assistent, Gieß-Tap mit echtem Sticker, Kontolöschung mit Code-Mail | Felix | offen |
