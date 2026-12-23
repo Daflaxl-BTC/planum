@@ -1,6 +1,6 @@
 # PlanumPlants – Pflanzenpflege mit NFC-Sticker
 
-> Stand 20.12.2026 (App 1.0 mit Planum-Agent und KI-Guthaben, Build 10 in Vorbereitung; Wiederbelebung am 13.12.2026). Auftrag: Notion › Felix Ventures › Cockpit & System ›
+> Stand 23.12.2026 (App 1.0 mit Planum-Agent und KI-Guthaben, Build 11 in TestFlight; Wiederbelebung am 13.12.2026). Auftrag: Notion › Felix Ventures › Cockpit & System ›
 > Command Center › Planum › „Planum Wiederbelebungsprompt, Stand 2026-12-13“.
 
 ## Projektübersicht
@@ -219,9 +219,10 @@ planum/
 1. ✅ NFC-Blocker, Pflege-RPC, Gießvertretung, Realtime, KI über Claude API (Code-Instanz, 13.12.)
 2. ✅ App 1.0 gestaltet und gebaut, Review-Lücken geschlossen (19.12.)
 3. ✅ Eval Artbestimmung, Plant.id entfernt, Planum-Agent, KI-Guthaben (20.12., Zweig `claude/planum-agent`)
-4. 🔲 Felix: Anthropic-Guthaben aufladen, Auto-Reload; Freigabe Merge, Migrationen 25 bis 27, Functions, Build 10
-5. 🔲 Felix: Vereinbarung kostenpflichtige Apps, drei In-App-Käufe, Server-Notifications-URL, Demo-Konto,
-   Einreichung nach `docs/app-store-einreichung.md`
+4. ✅ Migrationen 25 bis 27, Functions, Build 10 und 11 (Assistent mit gesetzten Antworten) in TestFlight (20.12.)
+5. 🔲 Einreichung nach `docs/app-store-einreichung.md` (Store-Seite am 23.12. ausgefüllt, Build 11 gewählt,
+   Verfügbarkeit DACH). Blocker: Vertrag gebührenpflichtige Apps (W-8BEN, Bank), eigener SMTP-Versand für
+   Supabase Auth (Scaleway, Absender planumplants.de), Demo-Zugang und Kontakt in den Prüfinformationen
 6. 🔲 Nachmessung Artbestimmung mit neuem Prompt (≈ 5 $), `APNS_*`-Secrets + Zeitplan für `push-dispatch`
 7. 🔲 Testcharge mit Reichweitentest (Ø 30/40/50 mm, On-Metal; Ziel ≥ 2,5 cm mit Hülle, `docs/nfc-produktionsplan.md` §2.5),
    dann Musterbestellung (Pre-mortem vorher)
