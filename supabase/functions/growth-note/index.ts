@@ -28,7 +28,7 @@ type PhotoRow = { image_url: string; taken_at: string };
 Deno.serve(async (req) => {
   const pre = preflight(req);
   if (pre) return pre;
-  const ctx = await requireUser(req);
+  const ctx = await requireUser(req, { aiConsent: true });
   if (ctx instanceof Response) return ctx;
   const body = await readJson(req);
   if (!body || !isUuid(body.plant_id)) return json({ error: "plant_id required" }, 400);

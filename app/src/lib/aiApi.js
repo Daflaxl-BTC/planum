@@ -30,6 +30,11 @@ export function friendly(status, body) {
       status, code: 'quota', retryAt: body?.retryAt,
     })
   }
+  if (status === 403 && body?.error === 'consent_required') {
+    // Der Server findet keine Einwilligung im Konto: Abfrage erneut zeigen (UiProvider hört darauf).
+    try { window.dispatchEvent(new CustomEvent('planum:need-consent')) } catch { /* ohne Fenster */ }
+    return new AiError('Für die KI-Funktionen fehlt noch deine Einwilligung. Bitte bestätige sie und versuch es noch einmal.', { status, code: 'consent' })
+  }
   if (body?.error === 'refusal') return new AiError(body?.message ?? 'Dazu kann der Assistent nichts sagen.', { status, code: 'refusal' })
   if (status === 401) return new AiError('Bitte melde dich erneut an.', { status, code: 'auth' })
   return new AiError('Das hat gerade nicht geklappt. Bitte versuch es gleich nochmal.', { status, code: body?.error })

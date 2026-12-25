@@ -84,8 +84,11 @@ export default function PlantDetail() {
       danger: true,
     })
     if (!ok) return
-    const { error } = await supabase.from('plants').delete().eq('id', plant.id)
+    const { data: gone, error } = await supabase.from('plants').delete().eq('id', plant.id).select('id')
     if (error) { ui.toast(friendlyError(error), { tone: 'error' }); return }
+    if (!gone?.length) { ui.toast('Diese Pflanze konnte nicht gelöscht werden.', { tone: 'error' }); return }
+    // Fotodateien im Hintergrund aus dem Dateispeicher entfernen (Migration 30).
+    supabase.functions.invoke('storage-cleanup', { body: {} }).catch(() => {})
     ui.toast(`${plant.nickname} wurde gelöscht.`)
     navigate('/', { replace: true })
   }

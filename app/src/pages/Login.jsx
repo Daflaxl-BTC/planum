@@ -132,7 +132,8 @@ export default function Login() {
         </button>
         {signup && (
           <p className="text-xs text-sage-500 leading-relaxed text-center">
-            Mit dem Anlegen nimmst du die{' '}
+            Mit dem Anlegen akzeptierst du die{' '}
+            <a className="underline underline-offset-2" href="https://www.planumplants.de/nutzungsbedingungen" target="_blank" rel="noopener noreferrer">Nutzungsbedingungen</a> und nimmst die{' '}
             <a className="underline underline-offset-2" href="https://www.planumplants.de/datenschutz" target="_blank" rel="noopener noreferrer">Datenschutzerklärung</a> zur Kenntnis.
           </p>
         )}
@@ -167,7 +168,12 @@ function AuthShell({ children }) {
           <Wordmark className="text-2xl" />
         </div>
         <div className="flex-1">{children}</div>
-        <div style={{ height: 'calc(2rem + env(safe-area-inset-bottom))' }} />
+        <nav aria-label="Rechtliches" className="flex justify-center gap-5 pt-10 text-sm text-sage-500">
+          <a className="underline underline-offset-4 py-2" href="https://www.planumplants.de/datenschutz" target="_blank" rel="noopener noreferrer">Datenschutz</a>
+          <a className="underline underline-offset-4 py-2" href="https://www.planumplants.de/nutzungsbedingungen" target="_blank" rel="noopener noreferrer">Nutzungsbedingungen</a>
+          <a className="underline underline-offset-4 py-2" href="https://www.planumplants.de/impressum" target="_blank" rel="noopener noreferrer">Impressum</a>
+        </nav>
+        <div style={{ height: 'calc(1rem + env(safe-area-inset-bottom))' }} />
       </div>
     </div>
   )

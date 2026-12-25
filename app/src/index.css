@@ -72,6 +72,7 @@
   .stagger > *:nth-child(n+6) { animation-delay: .25s; }
   .no-scrollbar { scrollbar-width: none; } .no-scrollbar::-webkit-scrollbar { display: none; }
   .pb-nav { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)); }
+  .pb-nav-fab { padding-bottom: calc(10.5rem + env(safe-area-inset-bottom)); }
 }
 
 @keyframes drop-fall {

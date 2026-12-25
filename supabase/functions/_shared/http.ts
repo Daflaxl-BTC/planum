@@ -17,8 +17,16 @@ export function json(body: unknown, status = 200): Response {
 
 export type Ctx = { userId: string; admin: SupabaseClient; householdIds: string[]; user: SupabaseClient; authHeader: string };
 
-// Liefert Ctx oder eine fertige Fehler-Response.
-export async function requireUser(req: Request): Promise<Ctx | Response> {
+// Einwilligung in die KI-Funktionen, gespeichert im Konto (user_metadata.ai_consent). Die App fragt
+// vor jedem KI-Aufruf; der Server prüft zusätzlich, damit ohne Einwilligung nichts an Anthropic geht,
+// auch nicht über eine ältere App-Version oder einen direkten Aufruf (DSGVO Art. 6 Abs. 1 lit. a, Art. 7).
+export function hasAiConsent(user: { user_metadata?: Record<string, unknown> } | null | undefined): boolean {
+  const c = user?.user_metadata?.ai_consent as { granted?: unknown } | undefined;
+  return c?.granted === true;
+}
+
+// Liefert Ctx oder eine fertige Fehler-Response. Mit { aiConsent: true } nur bei erteilter Einwilligung.
+export async function requireUser(req: Request, opts: { aiConsent?: boolean } = {}): Promise<Ctx | Response> {
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const supabaseAnon = Deno.env.get("SUPABASE_ANON_KEY");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -32,6 +40,7 @@ export async function requireUser(req: Request): Promise<Ctx | Response> {
   });
   const { data, error } = await userClient.auth.getUser();
   if (error || !data?.user) return json({ error: "not authenticated" }, 401);
+  if (opts.aiConsent && !hasAiConsent(data.user)) return json({ error: "consent_required" }, 403);
 
   const admin = createClient(supabaseUrl, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },

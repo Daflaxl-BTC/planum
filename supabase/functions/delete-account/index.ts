@@ -26,6 +26,7 @@
 // exponiert.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { processStorageTrash } from "../_shared/storageTrash.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -124,10 +125,16 @@ Deno.serve(async (req) => {
     return jsonResponse({ error: "deletion failed" }, 500);
   }
 
-  // Storage: Ordner {household_id}/ der gelöschten Haushalte leeren. Fehler hier
-  // brechen die Löschung nicht ab (Konto ist schon weg), werden aber geloggt.
+  // Dateispeicher: vorgemerkte Fotos der gelöschten Pflanzen (Migration 30), die Ordner
+  // {household_id}/ der gelöschten Haushalte und nicht mehr verwendete Dateien in {user_id}/.
+  // Fehler hier brechen die Löschung nicht ab (Konto ist schon weg), werden aber geloggt.
   const householdIds = ((purged ?? []) as string[]).filter(Boolean);
   let removed = 0;
+  try {
+    if (householdIds.length) removed += (await processStorageTrash(adminClient, householdIds)).removed;
+  } catch (e) {
+    console.error("delete-account storage trash", e instanceof Error ? e.message : String(e));
+  }
   for (const hid of householdIds) {
     try {
       removed += await removeFolder(adminClient, "plants", hid);
@@ -135,13 +142,42 @@ Deno.serve(async (req) => {
       console.error("delete-account storage cleanup", hid, e instanceof Error ? e.message : String(e));
     }
   }
+  try {
+    removed += await removeUnreferenced(adminClient, userId);
+  } catch (e) {
+    console.error("delete-account user folder", e instanceof Error ? e.message : String(e));
+  }
 
   return jsonResponse({ ok: true, households_removed: householdIds.length, files_removed: removed });
 });
 
-// Löscht alle Dateien unter prefix/ rekursiv (Storage kennt keine echten Ordner).
+// Eigene Uploads liegen unter {user_id}/. Was eine Pflanze eines weiterbestehenden Haushalts noch
+// als Foto nutzt, bleibt; alles andere wird gelöscht.
 // deno-lint-ignore no-explicit-any
-async function removeFolder(admin: any, bucket: string, prefix: string): Promise<number> {
+async function removeUnreferenced(admin: any, userId: string): Promise<number> {
+  const files = await listFolder(admin, "plants", userId);
+  if (!files.length) return 0;
+  const used = new Set<string>();
+  const pattern = `%/storage/v1/object/public/plants/${userId}/%`;
+  const [{ data: plants }, { data: photos }] = await Promise.all([
+    admin.from("plants").select("photo_url").like("photo_url", pattern),
+    admin.from("plant_photos").select("image_url").like("image_url", pattern),
+  ]);
+  for (const r of [...(plants ?? []).map((p: { photo_url: string }) => p.photo_url), ...(photos ?? []).map((p: { image_url: string }) => p.image_url)]) {
+    const m = String(r).match(/\/storage\/v1\/object\/public\/plants\/([^?#]+)/);
+    if (m) used.add(m[1]);
+  }
+  const gone = files.filter((f) => !used.has(f));
+  for (let i = 0; i < gone.length; i += 100) {
+    const { error } = await admin.storage.from("plants").remove(gone.slice(i, i + 100));
+    if (error) throw error;
+  }
+  return gone.length;
+}
+
+// Listet alle Dateien unter prefix/ rekursiv (Storage kennt keine echten Ordner).
+// deno-lint-ignore no-explicit-any
+async function listFolder(admin: any, bucket: string, prefix: string): Promise<string[]> {
   const files: string[] = [];
   const queue = [prefix];
   while (queue.length) {
@@ -158,6 +194,12 @@ async function removeFolder(admin: any, bucket: string, prefix: string): Promise
       if (data.length < 100) break;
     }
   }
+  return files;
+}
+
+// deno-lint-ignore no-explicit-any
+async function removeFolder(admin: any, bucket: string, prefix: string): Promise<number> {
+  const files = await listFolder(admin, bucket, prefix);
   for (let i = 0; i < files.length; i += 100) {
     const { error } = await admin.storage.from(bucket).remove(files.slice(i, i + 100));
     if (error) throw error;

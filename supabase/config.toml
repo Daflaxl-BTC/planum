@@ -450,3 +450,11 @@ content_path = "./supabase/templates/reauthentication.html"
 [auth.email.template.invite]
 subject = "Einladung zu PlanumPlants"
 content_path = "./supabase/templates/invite.html"
+
+# Functions, die ihre Anmeldung selbst prüfen (Apple-Notifications, geplanter Aufräumlauf):
+# ohne JWT-Prüfung des Gateways ausrollen.
+[functions.credits]
+verify_jwt = false
+
+[functions.storage-cleanup]
+verify_jwt = false

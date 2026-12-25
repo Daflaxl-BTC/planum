@@ -133,6 +133,9 @@ Aufruf einer KI-Edge-Function; Seite und Reiter „Assistent“ zeigen bis dahin
 `user_metadata.ai_consent` und lokal (`app/src/lib/aiConsent.js`, Version `2026-12b`), widerrufbar im Profil.
 Der Text nennt Anthropic samt Datenarten (Pflanzenliste des Haushalts für den Agenten); ändert sich ein Empfänger, `AI_CONSENT_VERSION` erhöhen und
 `AiConsentBody`, die Datenschutzerklärung und `docs/app-store-einreichung.md` anpassen.
+Der Server prüft zusätzlich (seit 25.12.2026): Jede KI-Function ruft `requireUser(req, { aiConsent: true })`
+bzw. `hasAiConsent()` auf und antwortet ohne `user_metadata.ai_consent.granted` mit 403 `consent_required`; die App
+zeigt dann die Abfrage erneut (`planum:need-consent`). `grantAiConsent` gilt erst, wenn das Konto gespeichert ist.
 
 ## KI-Funktionen (Claude API, so günstig wie möglich)
 | Funktion | Modell | Hinweis |
@@ -180,6 +183,15 @@ RLS gegen `household_members` auf jeder Tabelle. RPCs: `activate_qr_package`,
 `join_household_via_slot` (idempotent). Trigger `plants_claim_slot` bindet Slots exklusiv;
 `handle_new_user` legt beim Signup einen Default-Haushalt an.
 
+Rechte: Supabase gibt neuen Funktionen in `public` EXECUTE an anon und authenticated; `revoke ... from public`
+nimmt das nicht weg. Interne SECURITY-DEFINER-Helfer deshalb ausdrücklich `from public, anon, authenticated`
+sperren (Migration 29, 25.12.2026: `_write_care_log` war ohne Anmeldung aufrufbar). Der Test
+`tests/db/security.test.mjs` vergleicht alle Definer-Funktionen mit einer Freigabeliste.
+
+Löschen: Trigger auf `plants` und `plant_photos` merken Fotopfade in `storage_trash` vor (Migration 30); die Function
+`storage-cleanup` entfernt Dateien, auf die nichts mehr zeigt (App nach dem Löschen, Assistent, `delete-account`,
+täglicher Lauf über `.github/workflows/speicher-aufraeumen.yml` mit `STORAGE_CLEANUP_SECRET`).
+
 Erst-Charge-Seeds unter `supabase/seed/`; Encoding-CSV für Hersteller nach
 `docs/nfc-produktionsplan.md` §3.1 (Master-CSV bleibt intern).
 
@@ -218,6 +230,8 @@ planum/
 ├── marketing/             # u. a. packaging/ (Faltschachtel-Dielines)
 ├── marketing/app-store/   # Screenshots 1320 × 2868 für App Store Connect
 ├── scripts/               # Encoding-CSV-Generator, ios-testflight.sh
+├── tests/                 # Testreihe: db/, functions/ (lokale Supabase + KI-Nachbau), e2e/ (Playwright)
+├── .github/workflows/     # tests.yml bei jedem PR, speicher-aufraeumen.yml täglich
 ├── docs/                  # siehe Doku-Index
 └── vercel.json            # Build + Redirects/Rewrites
 ```
@@ -278,3 +292,14 @@ planum/
 - **Agent:** Werkzeuge nur mit Nutzer-JWT (RLS), Löschen einer Pflanze nur über `assistant_pending`
   mit Knopf; Inhalte aus Werkzeugen, Fotos und Pflanzennamen sind Daten (Injection-Fall in der Eval).
 - **Stripe (falls genutzt):** Webhook-Signaturen verifizieren, Beträge serverseitig prüfen.
+
+## 🧪 Testreihe (seit 25.12.2026)
+Jeder Pull Request läuft durch `.github/workflows/tests.yml` (drei Jobs, alle grün vor dem Merge):
+- **Web-App:** Playwright im iPhone-Format gegen nachgebaute Supabase (`tests/e2e/mock.mjs`): Rundgang über alle
+  Bildschirme (Konsolenfehler, Überlauf, verdeckte Elemente), Assistent (Verlauf, Entwurf, Scrollen, Rhythmus),
+  Einwilligung, Kontingent. Bildschirmfotos als Artefakt.
+- **Datenbank und Server:** `supabase start` spielt alle Migrationen von Grund auf ein; `tests/db/` prüft Rechte,
+  Haushaltsgrenzen, Pflege, Gäste, Guthaben; `tests/functions/` startet `assistant`, `storage-cleanup` und
+  `delete-account` mit Deno gegen einen Nachbau der Anthropic-API (`ANTHROPIC_BASE_URL`, kostenlos).
+- **Edge Functions:** `deno check` aller Functions und `deno test _shared/`.
+Neue Funktion oder neue Tabelle: Test dazuschreiben. Der Agent-Eval mit echtem Modell (Kosten) bleibt manuell.

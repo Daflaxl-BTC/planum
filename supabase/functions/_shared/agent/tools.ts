@@ -3,6 +3,7 @@
 // Schreibzugriffe laufen mit dem Nutzer-JWT (RLS und auth.uid() in den RPCs); nur Fotos und
 // Bestätigungen schreibt die Funktion mit service_role, nach eigener Haushaltsprüfung.
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { processStorageTrash } from "../storageTrash.ts";
 import { identifyPlants } from "../plantIdentify.ts";
 
 export const ACTIONS = ["water", "fertilize", "mist", "repot", "prune"] as const;
@@ -836,9 +837,17 @@ function navFor(target: string, plant: PlantLite | null): { to: string; label: s
 }
 
 export async function deletePlant(ctx: AgentCtx, plant: PlantLite, pendingId: string): Promise<string> {
-  const { error } = await ctx.user.from("plants").delete().eq("id", plant.id);
+  const { data: gone, error } = await ctx.user.from("plants").delete().eq("id", plant.id).select("id");
   if (error) return err(error.message.slice(0, 160));
+  // RLS verweigert still: ohne gelöschte Zeile kein Erfolg melden.
+  if (!gone?.length) return err("Pflanze nicht gefunden oder keine Berechtigung");
   await ctx.admin.from("assistant_pending").update({ done_at: new Date().toISOString() }).eq("id", pendingId);
+  // Fotodateien der Pflanze aus dem Dateispeicher entfernen (Migration 30).
+  try {
+    await processStorageTrash(ctx.admin, [plant.household_id]);
+  } catch (e) {
+    console.error("storage cleanup", e instanceof Error ? e.message : String(e));
+  }
   ctx.plants.delete(plant.id);
   ctx.changed = true;
   ctx.events.push({ type: "plant_deleted", plant_name: plant.nickname });

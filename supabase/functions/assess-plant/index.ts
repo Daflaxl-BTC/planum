@@ -4,6 +4,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { finish, release, reserve } from "../_shared/aiQuota.ts";
 import { MODEL_SONNET } from "../_shared/claude.ts";
+import { hasAiConsent } from "../_shared/http.ts";
 import { rankPlants } from "../_shared/ranking.ts";
 import { assessHealthClaude, identifyTop } from "../_shared/claudeHealth.ts";
 // Seit 20.12.2026 Claude Sonnet 5.5 statt Plant.id (gleiches Antwortformat für die App).
@@ -66,6 +67,8 @@ Deno.serve(async (req) => {
 
   // ---- mode: assess (NFC + Skip) ----
   if (mode !== "assess") return json({ error: "unknown mode" }, 400);
+  // Die Fotoanalyse geht an Anthropic: nur mit Einwilligung, und vor dem Hochladen prüfen.
+  if (!hasAiConsent(userData.user)) return json({ error: "consent_required" }, 403);
   const imageBase64 = body.image_base64;
   if (!imageBase64 || typeof imageBase64 !== "string" || imageBase64.length < 100) {
     return json({ error: "image_base64 required" }, 400);

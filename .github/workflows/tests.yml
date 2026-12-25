@@ -1,0 +1,113 @@
+# Feste Testreihe: läuft bei jedem Pull Request und bei jedem Push auf main.
+# Kostet nichts: Supabase läuft lokal im Runner, die KI-Antworten kommen aus einem Nachbau
+# (tests/functions/anthropic-mock.mjs), echte Server und Schlüssel werden nie benutzt.
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web-app:
+    name: Web-App im Browser (iPhone-Format)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            app/package-lock.json
+            tests/package-lock.json
+      - run: npm ci
+        working-directory: app
+      - run: npm ci
+        working-directory: tests
+      - run: npx playwright install --with-deps chromium
+        working-directory: tests
+      - run: npm run test:e2e
+        working-directory: tests
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bildschirme-und-berichte
+          path: |
+            tests/screens/
+            tests/playwright-report/
+            tests/test-results/
+          retention-days: 14
+
+  datenbank-und-server:
+    name: Datenbank, Rechte und Edge Functions
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tests/package-lock.json
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - run: npm ci
+        working-directory: tests
+      - name: Lokale Supabase starten (spielt alle Migrationen von Grund auf ein)
+        run: supabase start -x studio,imgproxy,logflare,vector,supavisor,edge-runtime,mailpit,postgres-meta
+      - name: Zugangsdaten des lokalen Stacks übernehmen
+        run: |
+          supabase status -o env > /tmp/status.env
+          set -a; . /tmp/status.env; set +a
+          {
+            echo "SUPABASE_URL=$API_URL"
+            echo "SUPABASE_ANON_KEY=$ANON_KEY"
+            echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY"
+            echo "DB_URL=$DB_URL"
+          } >> "$GITHUB_ENV"
+      - name: Edge Functions und KI-Nachbau starten
+        run: |
+          printf 'SUPABASE_URL=%s\nSUPABASE_ANON_KEY=%s\nSUPABASE_SERVICE_ROLE_KEY=%s\nANTHROPIC_API_KEY=test\nANTHROPIC_BASE_URL=http://127.0.0.1:54999\nSTORAGE_CLEANUP_SECRET=test-secret\n' \
+            "$SUPABASE_URL" "$SUPABASE_ANON_KEY" "$SUPABASE_SERVICE_ROLE_KEY" > /tmp/fn.env
+          (cd tests && PORT=54999 nohup node functions/anthropic-mock.mjs > /tmp/mock.log 2>&1 &)
+          cd supabase/functions
+          DENO_SERVE_ADDRESS=tcp:127.0.0.1:8001 nohup deno run -A --env-file=/tmp/fn.env assistant/index.ts > /tmp/assistant.log 2>&1 &
+          DENO_SERVE_ADDRESS=tcp:127.0.0.1:8002 nohup deno run -A --env-file=/tmp/fn.env storage-cleanup/index.ts > /tmp/cleanup.log 2>&1 &
+          DENO_SERVE_ADDRESS=tcp:127.0.0.1:8003 nohup deno run -A --env-file=/tmp/fn.env delete-account/index.ts > /tmp/delete.log 2>&1 &
+          for port in 8001 8002 8003 54999; do
+            for i in $(seq 1 60); do curl -s -o /dev/null "http://127.0.0.1:$port" && break; sleep 2; done
+          done
+      - run: npm run test:db
+        working-directory: tests
+      - run: npm run test:functions
+        working-directory: tests
+      - name: Protokolle bei Fehlern
+        if: failure()
+        run: tail -n 80 /tmp/assistant.log /tmp/cleanup.log /tmp/delete.log /tmp/mock.log || true
+
+  edge-functions:
+    name: Edge Functions prüfen (Typen, Einheitentests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Typprüfung aller Functions
+        working-directory: supabase/functions
+        run: deno check */index.ts
+      - name: Einheitentests
+        working-directory: supabase/functions
+        run: deno test -A _shared/
