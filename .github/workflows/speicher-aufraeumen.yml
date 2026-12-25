@@ -1,0 +1,22 @@
+# Täglicher Aufräumlauf: entfernt Fotodateien gelöschter Pflanzen und Konten aus dem Dateispeicher
+# (Migration 30, Edge Function storage-cleanup). Läuft nur, wenn das Secret STORAGE_CLEANUP_SECRET
+# im Repository gesetzt ist; derselbe Wert steht als Secret der Edge Function in Supabase.
+name: Speicher aufräumen
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+jobs:
+  aufraeumen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: storage-cleanup aufrufen
+        env:
+          SECRET: ${{ secrets.STORAGE_CLEANUP_SECRET }}
+        run: |
+          if [ -z "$SECRET" ]; then echo "STORAGE_CLEANUP_SECRET fehlt, nichts zu tun"; exit 0; fi
+          curl -fsS -X POST "https://snttiuvcpryobleinmxs.supabase.co/functions/v1/storage-cleanup" \
+            -H "x-cleanup-secret: $SECRET" -H "Content-Type: application/json" -d '{}'
