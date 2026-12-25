@@ -52,7 +52,7 @@ type ChatRow = { role: "user" | "assistant"; content: string };
 Deno.serve(async (req) => {
   const pre = preflight(req);
   if (pre) return pre;
-  const ctx = await requireUser(req);
+  const ctx = await requireUser(req, { aiConsent: true });
   if (ctx instanceof Response) return ctx;
   const body = await readJson(req);
   if (!body) return json({ error: "invalid json" }, 400);

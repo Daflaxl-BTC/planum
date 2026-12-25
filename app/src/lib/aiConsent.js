@@ -21,10 +21,30 @@ export function hasAiConsent(user) {
   return !!(local && local.version === AI_CONSENT_VERSION && local.user === user?.id)
 }
 
+// Der Server prüft die Einwilligung im Konto. Gelingt das Speichern dort nicht, gilt sie als nicht erteilt.
 export async function grantAiConsent(user) {
   const value = { granted: true, version: AI_CONSENT_VERSION, at: new Date().toISOString() }
+  const { error } = await supabase.auth.updateUser({ data: { ai_consent: value } })
+  if (error) throw error
   writeLocal({ ...value, user: user?.id })
-  try { await supabase.auth.updateUser({ data: { ai_consent: value } }) } catch { /* lokal reicht fürs Erste */ }
+}
+
+// Ältere Versionen haben die Einwilligung teils nur lokal gespeichert. Steht sie lokal, aber nicht im
+// Konto, wird sie einmal nachgetragen, damit der Server sie kennt.
+export async function syncAiConsent(user) {
+  if (!user) return
+  const meta = user.user_metadata?.ai_consent
+  if (meta?.granted) return
+  if (meta && meta.granted === false) { writeLocal(null); return }
+  const local = readLocal()
+  if (!local || local.user !== user.id || local.version !== AI_CONSENT_VERSION) return
+  try {
+    await supabase.auth.updateUser({ data: { ai_consent: { granted: true, version: local.version, at: local.at } } })
+  } catch { /* beim nächsten Start erneut */ }
+}
+
+export function forgetLocalConsent() {
+  writeLocal(null)
 }
 
 export async function revokeAiConsent() {

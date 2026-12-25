@@ -48,7 +48,7 @@ function addUsage(a: Usage, b: Partial<Usage> | undefined): Usage {
 Deno.serve(async (req) => {
   const pre = preflight(req);
   if (pre) return pre;
-  const auth = await requireUser(req);
+  const auth = await requireUser(req, { aiConsent: true });
   if (auth instanceof Response) return auth;
   const body = await readJson(req);
   if (!body) return json({ error: "invalid json" }, 400);

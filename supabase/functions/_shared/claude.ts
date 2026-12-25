@@ -38,7 +38,9 @@ export function claude(): Anthropic {
   if (client) return client;
   const apiKey = Deno.env.get("ANTHROPIC_API_KEY");
   if (!apiKey) throw new Error("ANTHROPIC_API_KEY fehlt");
-  client = new Anthropic({ apiKey, maxRetries: 2 });
+  // ANTHROPIC_BASE_URL nur für die Tests (tests/functions/anthropic-mock.mjs); in Produktion nicht gesetzt.
+  const baseURL = Deno.env.get("ANTHROPIC_BASE_URL") || undefined;
+  client = new Anthropic({ apiKey, baseURL, maxRetries: 2 });
   return client;
 }
 
