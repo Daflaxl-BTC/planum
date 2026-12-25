@@ -90,7 +90,7 @@ Gemüse im Topf. Haushalte und WGs teilen eine gemeinsame Pflegehistorie.
 6. **Adaptiver Gießplan** nach Jahreszeit, Heizperiode und Standort; Ampel 🟢 gut · 🟡 Bedarf ·
    🔴 hoher Bedarf. **Eigener Pflegerhythmus** je Pflanze (Karte „Pflegerhythmus“ › Anpassen, oder per
    Assistent): Gießen, Düngen, Umtopfen; ein eigener Wert gilt fest, ohne Jahreszeitfaktor; Trigger
-   `plants_rhythm_changed` rechnet die Fälligkeiten sofort neu (Migration 28, Test `mock/mig28.mjs`).
+   `plants_rhythm_changed` rechnet die Fälligkeiten sofort neu (Migration 28).
 7. **Bild-Pipeline & Wachstum:** Fotoverlauf, Zeitraffer, Gesundheitsbewertung.
 8. **Haushalte & Slot-Pakete:** Beitritt per Sticker-Scan, Paketaktivierung per Code.
 9. **Push-Erinnerungen** bei fälligen Aktionen (Opt-in im Profil; Versand braucht `APNS_*`-Secrets und
