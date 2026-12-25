@@ -1,0 +1,15 @@
+{
+  "name": "planum-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:db": "node --test --test-concurrency=1 db/*.test.mjs",
+    "test:functions": "node --test --test-concurrency=1 functions/*.test.mjs",
+    "test:e2e": "playwright test -c e2e/playwright.config.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.0",
+    "@supabase/supabase-js": "^2.106.2",
+    "pg": "^8.23.1"
+  }
+}

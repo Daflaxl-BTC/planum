@@ -78,6 +78,7 @@ export const FOOTER = {
   legal: [
     { href: '/impressum', label: 'Impressum' },
     { href: '/datenschutz', label: 'Datenschutz' },
+    { href: '/nutzungsbedingungen', label: 'Nutzungsbedingungen' },
   ],
   contact: 'felix.ventures.contact@proton.me',
   provider: 'Felix Ventures, Inh. Felix Georg Bredl',

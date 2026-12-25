@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
+import { updateSlot, useSlot } from '../lib/chatStore.js'
 import { diagnosePlant } from '../lib/aiApi.js'
 import { AiBadge, QuotaHint, Spinner, useUi } from './ui.jsx'
 import { CameraIcon } from './Icons.jsx'
@@ -47,13 +48,17 @@ export function DiagnosisResult({ d }) {
   )
 }
 
+const DIAG_INIT = { note: '', busy: false, error: null, result: null }
+
 export default function PhotoDiagnosis({ plant, onDone }) {
   const ui = useUi()
   const fileRef = useRef(null)
-  const [note, setNote] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState(null)
-  const [result, setResult] = useState(null)
+  // Zustand außerhalb der Komponente: Beobachtung, laufende Auswertung und Ergebnis bleiben beim
+  // Wechsel zwischen den Reitern erhalten.
+  const key = `diagnose:${plant.id}`
+  const { note, busy, error, result } = useSlot(key, DIAG_INIT)
+  const set = (patch) => updateSlot(key, patch)
+  const setNote = (v) => set({ note: v })
 
   async function pick() {
     if (!(await ui.ensureAiConsent())) return
@@ -64,17 +69,15 @@ export default function PhotoDiagnosis({ plant, onDone }) {
     const file = e.target.files?.[0]
     e.target.value = ''
     if (!file) return
-    setBusy(true)
-    setError(null)
-    setResult(null)
+    set({ busy: true, error: null, result: null })
     try {
       const res = await diagnosePlant(plant.id, file, note.trim())
-      setResult(res)
+      set({ result: res, note: '' })
       onDone?.()
     } catch (err) {
-      setError(err.message)
+      set({ error: err.message })
     } finally {
-      setBusy(false)
+      set({ busy: false })
     }
   }
 

@@ -10,6 +10,7 @@
     { "source": "/app/:path*", "destination": "/app/index.html" },
     { "source": "/impressum", "destination": "/impressum.html" },
     { "source": "/datenschutz", "destination": "/datenschutz.html" },
+    { "source": "/nutzungsbedingungen", "destination": "/nutzungsbedingungen.html" },
     { "source": "/danke", "destination": "/danke.html" },
     { "source": "/(.*)", "destination": "/index.html" }
   ],
@@ -55,6 +56,15 @@
     },
     {
       "source": "/datenschutz",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'"
+        }
+      ]
+    },
+    {
+      "source": "/nutzungsbedingungen",
       "headers": [
         {
           "key": "Content-Security-Policy",

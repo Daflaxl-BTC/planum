@@ -3,7 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useNavigate } from 'react-router-dom'
 import { CheckIcon, ChevronLeftIcon, InfoIcon, SparklesIcon, XIcon } from './Icons.jsx'
 import { useAuth } from '../contexts/AuthContext.jsx'
-import { grantAiConsent, hasAiConsent, revokeAiConsent } from '../lib/aiConsent.js'
+import { forgetLocalConsent, grantAiConsent, hasAiConsent, revokeAiConsent, syncAiConsent } from '../lib/aiConsent.js'
 
 const UiContext = createContext(null)
 export const useUi = () => useContext(UiContext)
@@ -16,7 +16,14 @@ export function UiProvider({ children }) {
   const [aiConsent, setAiConsentState] = useState(() => hasAiConsent(user))
   const seq = useRef(0)
 
-  useEffect(() => { setAiConsentState(hasAiConsent(user)) }, [user])
+  useEffect(() => { setAiConsentState(hasAiConsent(user)); syncAiConsent(user) }, [user])
+
+  // Meldet der Server "consent_required", fragt die App beim nächsten KI-Aufruf erneut.
+  useEffect(() => {
+    const onNeed = () => { forgetLocalConsent(); setAiConsentState(false) }
+    window.addEventListener('planum:need-consent', onNeed)
+    return () => window.removeEventListener('planum:need-consent', onNeed)
+  }, [])
 
   const dismiss = useCallback((id) => setToasts((t) => t.filter((x) => x.id !== id)), [])
   const toast = useCallback((message, opts = {}) => {
@@ -41,8 +48,16 @@ export function UiProvider({ children }) {
   }, [user])
 
   async function answerConsent(ok) {
-    if (ok) await setAiConsent(true)
-    consentAsk?.resolve(ok)
+    let granted = false
+    if (ok) {
+      try {
+        await setAiConsent(true)
+        granted = true
+      } catch {
+        toast('Die Einwilligung ließ sich gerade nicht speichern. Bitte prüfe die Verbindung und versuch es noch einmal.', { tone: 'error' })
+      }
+    }
+    consentAsk?.resolve(granted)
     setConsentAsk(null)
   }
 
@@ -98,7 +113,10 @@ export function AiConsentCard() {
       <h3 className="h-display text-2xl mb-3">KI-Funktionen einschalten</h3>
       <AiConsentBody />
       <button className="btn-primary w-full mt-5" disabled={busy}
-        onClick={async () => { setBusy(true); try { await ui.setAiConsent(true) } finally { setBusy(false) } }}>
+        onClick={async () => {
+          setBusy(true)
+          try { await ui.setAiConsent(true) } catch { ui.toast('Die Einwilligung ließ sich gerade nicht speichern. Bitte prüfe die Verbindung.', { tone: 'error' }) } finally { setBusy(false) }
+        }}>
         Einverstanden
       </button>
     </div>

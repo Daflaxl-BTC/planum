@@ -218,6 +218,7 @@ export default function Settings() {
 
         <div className="card divide-y divide-forest-800/[.07]">
           <LinkRow href="https://www.planumplants.de/datenschutz" icon={ShieldIcon}>Datenschutzerklärung</LinkRow>
+          <LinkRow href="https://www.planumplants.de/nutzungsbedingungen" icon={ShieldIcon}>Nutzungsbedingungen</LinkRow>
           <LinkRow href="https://www.planumplants.de/impressum" icon={ShieldIcon}>Impressum</LinkRow>
           <LinkRow href={`mailto:${CONTACT}?subject=PlanumPlants`} icon={MailIcon}>Hilfe und Kontakt</LinkRow>
         </div>
@@ -243,7 +244,10 @@ export default function Settings() {
         <AiConsentBody />
         {!ui.aiConsent ? (
           <div className="mt-6 flex flex-col gap-2">
-            <button className="btn-primary w-full" onClick={async () => { await ui.setAiConsent(true); setAiInfo(false); ui.toast('KI-Funktionen sind eingeschaltet.', { tone: 'ok' }) }}>Einverstanden</button>
+            <button className="btn-primary w-full" onClick={async () => {
+              try { await ui.setAiConsent(true); setAiInfo(false); ui.toast('KI-Funktionen sind eingeschaltet.', { tone: 'ok' }) }
+              catch { ui.toast('Die Einwilligung ließ sich gerade nicht speichern. Bitte prüfe die Verbindung.', { tone: 'error' }) }
+            }}>Einverstanden</button>
             <button className="btn-ghost w-full" onClick={() => setAiInfo(false)}>Nicht jetzt</button>
           </div>
         ) : <button className="btn-secondary w-full mt-6" onClick={() => setAiInfo(false)}>Schließen</button>}

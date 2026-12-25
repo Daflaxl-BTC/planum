@@ -163,8 +163,8 @@ export default function Dashboard() {
                           <Link to={`/plant/${t.plant.id}`} className="flex items-center gap-3 flex-1 min-w-0">
                             <PlantImage plant={t.plant} className="w-11 h-11 flex-shrink-0" rounded="rounded-xl" />
                             <span className="min-w-0">
-                              <span className="block font-semibold truncate">{t.plant.nickname}</span>
-                              <span className={`block text-xs truncate ${late ? 'text-clay-300' : 'text-forest-200'}`}>
+                              <span className="block font-semibold leading-snug line-clamp-2 break-words">{t.plant.nickname}</span>
+                              <span className={`block text-xs leading-snug mt-0.5 ${late ? 'text-clay-300' : 'text-forest-200'}`}>
                                 {formatDueLabel(t.due, meta.verb)}
                               </span>
                             </span>

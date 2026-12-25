@@ -28,3 +28,9 @@ marketing/packaging/.proof/
 
 # Encoding-Generator: Aktivierungscodes und Seed mit Codes nie ins Repo
 scripts/output/**/*-intern-*
+
+# Testreihe: Ergebnisse und Bildschirmfotos (in GitHub Actions als Artefakt)
+tests/screens/
+tests/test-results/
+tests/playwright-report/
+app/dist-test/
