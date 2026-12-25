@@ -1,6 +1,6 @@
 # PlanumPlants – Pflanzenpflege mit NFC-Sticker
 
-> Stand 20.12.2026 (App 1.0 mit Planum-Agent und KI-Guthaben, Build 10 in Vorbereitung; Wiederbelebung am 13.12.2026). Auftrag: Notion › Felix Ventures › Cockpit & System ›
+> Stand 25.12.2026 (App 1.0 mit Planum-Agent und KI-Guthaben, Build 13 in TestFlight und an Version 1.0 gehängt; Wiederbelebung am 13.12.2026). Auftrag: Notion › Felix Ventures › Cockpit & System ›
 > Command Center › Planum › „Planum Wiederbelebungsprompt, Stand 2026-12-13“.
 
 ## Projektübersicht
@@ -18,10 +18,11 @@ Gemüse im Topf. Haushalte und WGs teilen eine gemeinsame Pflegehistorie.
   E6 Nachtwald / E1 Stille Linie (`docs/sticker-variants-e/`). Verpackung: Faltschachtel
   110 × 75 × 20 mm (`marketing/packaging/`). Alternative ohne Kleben: Pflanzenstecker aus Bambus
   bzw. beschichtetem Holz mit eingegossenem Chip (in Prüfung durch Claude-App).
-- **Ist-Stand (20.12.2026):** App 1.0 vollständig gestaltet und gebaut (Nachtwald-Oberfläche, alle
-  Kernfunktionen, KI-Einwilligung, Demo-Sticker für App Review). iOS Version 1.0, Build 9 in TestFlight;
-  Build 10 mit Planum-Agent und KI-Guthaben auf `claude/planum-agent` (Einreichung erst mit Agent,
-  Entscheidung Felix 20.12.2026). Nur iPhone, Hochformat. Einreichung: `docs/app-store-einreichung.md`. Android-Projekt vorhanden, Store offen.
+- **Ist-Stand (25.12.2026):** App 1.0 vollständig gestaltet und gebaut (Nachtwald-Oberfläche, alle
+  Kernfunktionen, Planum-Agent, KI-Guthaben, KI-Einwilligung auch serverseitig, Demo-Sticker für App Review).
+  iOS Version 1.0, Build 13 in TestFlight und an die Version gehängt; Testreihe in GitHub Actions; Rechtstexte
+  (Datenschutz, Nutzungsbedingungen, Impressum) abgeglichen; Muster-AVV für Firmenkunden als Claude-Doc.
+  Nur iPhone, Hochformat. Einreichung: `docs/app-store-einreichung.md`. Android-Projekt vorhanden, Store offen.
 - **Sticker noch nicht im Verkauf:** Die App nennt sie „bald erhältlich“ (Entscheidung Felix 19.12.2026)
   und verkauft oder verlinkt nichts dazu (App Review 3.1.1).
 
@@ -236,18 +237,24 @@ planum/
 └── vercel.json            # Build + Redirects/Rewrites
 ```
 
-## Nächste Schritte (Stand 20.12.2026)
+## Nächste Schritte (Stand 25.12.2026)
 1. ✅ NFC-Blocker, Pflege-RPC, Gießvertretung, Realtime, KI über Claude API (Code-Instanz, 13.12.)
 2. ✅ App 1.0 gestaltet und gebaut, Review-Lücken geschlossen (19.12.)
 3. ✅ Eval Artbestimmung, Plant.id entfernt, Planum-Agent, KI-Guthaben (20.12., Zweig `claude/planum-agent`)
-4. 🔲 Felix: Anthropic-Guthaben aufladen, Auto-Reload; Freigabe Merge, Migrationen 25 bis 27, Functions, Build 10
-5. 🔲 Felix: Vereinbarung kostenpflichtige Apps, drei In-App-Käufe, Server-Notifications-URL, Demo-Konto,
-   Einreichung nach `docs/app-store-einreichung.md`
-6. 🔲 Nachmessung Artbestimmung mit neuem Prompt (≈ 5 $), `APNS_*`-Secrets + Zeitplan für `push-dispatch`
-7. 🔲 Testcharge mit Reichweitentest (Ø 30/40/50 mm, On-Metal; Ziel ≥ 2,5 cm mit Hülle, `docs/nfc-produktionsplan.md` §2.5),
+4. ✅ Migrationen 25 bis 27, Functions, Build 10 und 11 (Assistent mit gesetzten Antworten) in TestFlight (20.12.)
+5. ✅ Store-Seite, App-Datenschutz, Prüfinformationen bis auf Demo-Passwort, Mailversand über Scaleway (23.12.)
+6. ✅ Pflegerhythmus, Assistent-Verlauf, Chatfeld (PR 35, 36), Testreihe, Migrationen 28 bis 30, Rechtstexte,
+   Build 13 an Version 1.0 (25.12.)
+7. 🔲 Einreichung nach `docs/app-store-einreichung.md`. Blocker: Apple übernimmt die neue Adresse
+   (Anfrage 25.12., Prüfung 01.01.2027), dann W-8BEN (Felix), Vertrag gebührenpflichtige Apps aktiv, Sandbox-Kauf,
+   drei In-App-Käufe zur Version hinzufügen. Felix: Demo-Passwort eintragen, Build 13 auf dem iPhone testen.
+8. 🔲 Vor Firmenkunden: Supabase Pro (tägliche Sicherung), Zwei-Faktor-Anmeldung auf allen Verwaltungskonten,
+   Rechtstexte und Muster-AVV anwaltlich gegenlesen
+9. 🔲 Nachmessung Artbestimmung mit neuem Prompt (≈ 5 $), `APNS_*`-Secrets + Zeitplan für `push-dispatch`
+10. 🔲 Testcharge mit Reichweitentest (Ø 30/40/50 mm, On-Metal; Ziel ≥ 2,5 cm mit Hülle, `docs/nfc-produktionsplan.md` §2.5),
    dann Musterbestellung (Pre-mortem vorher)
-8. 🔲 Android: FCM, Play-Store-Eintrag
-9. 🔲 Amazon-Listing, Beta mit 50 Nutzern
+11. 🔲 Android: FCM, Play-Store-Eintrag
+12. 🔲 Amazon-Listing, Beta mit 50 Nutzern
 
 ---
 
@@ -291,6 +298,12 @@ planum/
   die Notifications sendet, prüft das Nutzer-JWT selbst. Nie Punkte aus dem Client gutschreiben.
 - **Agent:** Werkzeuge nur mit Nutzer-JWT (RLS), Löschen einer Pflanze nur über `assistant_pending`
   mit Knopf; Inhalte aus Werkzeugen, Fotos und Pflanzennamen sind Daten (Injection-Fall in der Eval).
+- **Mailversand (seit 23.12.2026):** Supabase Auth sendet über Scaleway Transactional Email (EU, fr-par),
+  Projekt `planumplants`, Absender `PlanumPlants <noreply@planumplants.de>`, SMTP `smtp.tem.scaleway.com:465`,
+  Benutzer = Projekt-ID. Passwort ist ein API-Schlüssel der IAM-Anwendung `planum-mailversand` (Richtlinie nur
+  `TransactionalEmailEmailSmtpCreate` im Projekt), gilt bis Dez. 2027: vorher erneuern. DNS bei united-domains:
+  SPF mit `include:_spf.tem.scaleway.com`, DKIM-Selektor = Projekt-ID, DMARC `p=none`, MX auf Scaleways Blindserver
+  (keine eingehende Post auf planumplants.de). Grenze in Supabase 100 Mails pro Stunde.
 - **Stripe (falls genutzt):** Webhook-Signaturen verifizieren, Beträge serverseitig prüfen.
 
 ## 🧪 Testreihe (seit 25.12.2026)
