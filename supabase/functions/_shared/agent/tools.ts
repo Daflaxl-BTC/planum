@@ -53,8 +53,9 @@ export const TOOLS = [
   {
     name: "pflanze_lesen",
     description:
-      "Liest eine Pflanze mit Artprofil, Fälligkeiten und den letzten 25 Pflegeeinträgen (mit Eintrags-ID, Datum, Quelle). " +
-      "Nutze das vor dem Löschen eines Eintrags und für genaue Fragen zum Verlauf.",
+      "Liest eine Pflanze vollständig: Art und Artprofil, Standort, Licht, Pflegeplan (Rhythmus fest oder automatisch, " +
+      "letzte und nächste Termine für Gießen, Düngen, Umtopfen), letzter Gesundheitscheck und die letzten 25 Pflegeeinträge " +
+      "(mit Eintrags-ID, Datum, Quelle). Nutze das vor dem Löschen eines Eintrags und für genaue Fragen.",
     input_schema: {
       type: "object",
       properties: { plant_id: { type: "string" } },
@@ -73,8 +74,9 @@ export const TOOLS = [
   {
     name: "pflanze_aendern",
     description:
-      "Ändert Name, Standort, Lichtverhältnis, Gießrhythmus oder Art einer Pflanze. Nur Felder angeben, die sich ändern sollen. " +
-      "giessrhythmus_tage 0 bedeutet automatisch (nach Art, Jahreszeit und Licht).",
+      "Ändert eine Pflanze: Name, Standort, Licht, Art, Pflegerhythmus (Gießen, Düngen, Umtopfen) und die nächsten Termine. " +
+      "Nur Felder angeben, die sich ändern sollen. Ein Rhythmus gilt fest und genau so (ohne Jahreszeitfaktor); " +
+      "0 bedeutet automatisch nach Art. Fälligkeiten rechnet die App sofort neu. Die Antwort enthält den neuen Pflegeplan.",
     input_schema: {
       type: "object",
       properties: {
@@ -82,8 +84,19 @@ export const TOOLS = [
         name: { type: "string" },
         standort: { type: "string", description: "z. B. Wohnzimmer, Küche, Balkon; leerer Text entfernt den Standort" },
         licht: { type: "string", enum: [...LIGHTS], description: "low Schatten, medium Halbschatten, bright hell, direct volle Sonne" },
-        giessrhythmus_tage: { type: "integer", minimum: 0, maximum: 90 },
         art: { type: "string", description: "Botanischer oder deutscher Artname" },
+        giessrhythmus_tage: {
+          type: "integer", minimum: 0, maximum: 90,
+          description: "Gießen alle n Tage, fest. 0 = automatisch nach Art, Jahreszeit, Heizperiode und Licht.",
+        },
+        duengerhythmus_tage: { type: "integer", minimum: 0, maximum: 365, description: "Düngen alle n Tage. 0 = nach Art." },
+        umtopfrhythmus_monate: { type: "integer", minimum: 0, maximum: 120, description: "Umtopfen alle n Monate. 0 = nach Art." },
+        naechstes_giessen: {
+          type: "string",
+          description: "Nur den nächsten Gießtermin verschieben, ohne Rhythmus zu ändern: Datum YYYY-MM-DD, heute oder später.",
+        },
+        naechstes_duengen: { type: "string", description: "Nächsten Düngetermin verschieben: YYYY-MM-DD, heute oder später." },
+        naechstes_umtopfen: { type: "string", description: "Nächsten Umtopftermin verschieben: YYYY-MM-DD, heute oder später." },
       },
       required: ["plant_id"],
     },
@@ -98,6 +111,7 @@ export const TOOLS = [
         art: { type: "string", description: "Botanischer oder deutscher Artname, falls bekannt" },
         standort: { type: "string" },
         licht: { type: "string", enum: [...LIGHTS] },
+        giessrhythmus_tage: { type: "integer", minimum: 1, maximum: 90, description: "Nur wenn die Person einen festen Rhythmus nennt" },
       },
       required: ["name"],
     },
@@ -190,6 +204,13 @@ export const TOOLS = [
     },
   },
   {
+    name: "haushalt",
+    description:
+      "Zeigt den Haushalt: Name, Mitglieder mit Rolle, ob „Gießen ohne Anmeldung“ an ist, laufende Gießvertretung und " +
+      "wie viele der fünf Gratis-Plätze (Pflanzen ohne PlanumPlants-Sticker) belegt sind.",
+    input_schema: { type: "object", properties: {} },
+  },
+  {
     name: "kontingent",
     description: "Zeigt, wie viele KI-Anfragen in diesem Monat noch frei sind.",
     input_schema: { type: "object", properties: {} },
@@ -280,6 +301,126 @@ function parseWhen(raw: unknown): { at: Date; isNow: boolean } | { error: string
   return { at: isNow ? new Date() : d, isNow };
 }
 
+// ---------------------------------------------------------------------------
+// Pflanzendetails und Pflegeplan (für pflanze_lesen, pflanze_aendern und den Kontext der Pflanzenseite)
+// ---------------------------------------------------------------------------
+type PlanRow = {
+  nickname: string; location: string | null; light_condition: string | null; created_at: string; slot_uuid: string | null;
+  detected_species_name: string | null;
+  water_interval_days: number | null; fertilize_interval_days: number | null; repot_interval_months: number | null;
+  last_watered_at: string | null; next_water_due_at: string | null;
+  last_fertilized_at: string | null; next_fertilize_due_at: string | null;
+  last_repotted_at: string | null; next_repot_due_at: string | null;
+  plant_species: {
+    scientific_name: string; common_name_de: string | null; light_requirement: string | null;
+    water_interval_days: number | null; fertilize_interval_days: number | null; repot_interval_months: number | null;
+    care_notes: string | null; origin_summary: string | null; care_profile: Record<string, unknown> | null;
+  } | null;
+};
+
+const PLAN_COLUMNS =
+  "nickname, location, light_condition, created_at, slot_uuid, detected_species_name, " +
+  "water_interval_days, fertilize_interval_days, repot_interval_months, " +
+  "last_watered_at, next_water_due_at, last_fertilized_at, next_fertilize_due_at, last_repotted_at, next_repot_due_at, " +
+  "plant_species(scientific_name, common_name_de, light_requirement, water_interval_days, fertilize_interval_days, " +
+  "repot_interval_months, care_notes, origin_summary, care_profile)";
+
+export type CarePlan = {
+  giessen: { alle_tage: number; festgelegt: boolean; erklaerung: string; zuletzt: string | null; naechstes: string | null };
+  duengen: { alle_tage: number; festgelegt: boolean; zuletzt: string | null; naechstes: string | null };
+  umtopfen: { alle_monate: number; festgelegt: boolean; zuletzt: string | null; naechstes: string | null };
+};
+
+function planOf(row: PlanRow, waterDays: number | null): CarePlan {
+  const s = row.plant_species;
+  const manualWater = row.water_interval_days != null;
+  return {
+    giessen: {
+      alle_tage: waterDays ?? row.water_interval_days ?? s?.water_interval_days ?? 7,
+      festgelegt: manualWater,
+      erklaerung: manualWater
+        ? "fest, selbst eingestellt"
+        : "automatisch nach Art, Jahreszeit, Heizperiode und Licht",
+      zuletzt: fmtDay(row.last_watered_at), naechstes: fmtDay(row.next_water_due_at),
+    },
+    duengen: {
+      alle_tage: row.fertilize_interval_days ?? s?.fertilize_interval_days ?? 30,
+      festgelegt: row.fertilize_interval_days != null,
+      zuletzt: fmtDay(row.last_fertilized_at), naechstes: fmtDay(row.next_fertilize_due_at),
+    },
+    umtopfen: {
+      alle_monate: row.repot_interval_months ?? s?.repot_interval_months ?? 24,
+      festgelegt: row.repot_interval_months != null,
+      zuletzt: fmtDay(row.last_repotted_at), naechstes: fmtDay(row.next_repot_due_at),
+    },
+  };
+}
+
+export async function loadPlan(ctx: AgentCtx, plantId: string): Promise<{ row: PlanRow; plan: CarePlan } | null> {
+  const [{ data }, { data: days }] = await Promise.all([
+    ctx.user.from("plants").select(PLAN_COLUMNS).eq("id", plantId).maybeSingle(),
+    ctx.user.rpc("water_interval_days", { p_plant_id: plantId, p_at: new Date().toISOString() }),
+  ]);
+  if (!data) return null;
+  const row = data as unknown as PlanRow;
+  return { row, plan: planOf(row, typeof days === "number" ? days : null) };
+}
+
+export async function plantDetail(ctx: AgentCtx, plantId: string, logLimit = 25) {
+  const [loaded, { data: logs }, { count: photos }, { data: lastPhoto }] = await Promise.all([
+    loadPlan(ctx, plantId),
+    ctx.user.from("care_logs").select("id, action, logged_at, source, guest_name, notes")
+      .eq("plant_id", plantId).order("logged_at", { ascending: false }).limit(logLimit),
+    ctx.user.from("plant_photos").select("id", { count: "exact", head: true }).eq("plant_id", plantId).eq("status", "confirmed"),
+    ctx.user.from("plant_photos").select("taken_at, assessment").eq("plant_id", plantId).eq("status", "confirmed")
+      .not("assessment", "is", null).order("taken_at", { ascending: false }).limit(1).maybeSingle(),
+  ]);
+  if (!loaded) return null;
+  const { row, plan } = loaded;
+  const s = row.plant_species;
+  const lastBy = (a: string) =>
+    fmtDay(((logs ?? []) as { action: string; logged_at: string }[]).find((l) => l.action === a)?.logged_at ?? null);
+  const health = lastPhoto as { taken_at: string; assessment: { is_healthy?: boolean | null; summary?: string } | null } | null;
+  return {
+    pflanze: {
+      name: row.nickname,
+      art: s ? `${s.common_name_de ?? s.scientific_name} (${s.scientific_name})` : row.detected_species_name ?? "unbekannt",
+      standort: row.location, licht: row.light_condition ? LIGHT_DE[row.light_condition] ?? row.light_condition : null,
+      seit: fmtDay(row.created_at), sticker: !!row.slot_uuid, fotos: photos ?? 0,
+      zuletzt_besprueht: lastBy("mist"), zuletzt_geschnitten: lastBy("prune"),
+      letzter_gesundheitscheck: health?.assessment
+        ? {
+          am: fmtDay(health.taken_at),
+          gesund: health.assessment.is_healthy ?? null,
+          kurz: typeof health.assessment.summary === "string" ? health.assessment.summary.slice(0, 300) : null,
+        }
+        : null,
+    },
+    pflegeplan: plan,
+    artprofil: s
+      ? {
+        licht: s.light_requirement ? LIGHT_DE[s.light_requirement] ?? s.light_requirement : null,
+        hinweise: s.care_notes?.slice(0, 600) ?? null, herkunft: s.origin_summary?.slice(0, 300) ?? null,
+        winterruhe: (s.care_profile as { winter_rest?: unknown } | null)?.winter_rest ?? null,
+      }
+      : null,
+    eintraege: ((logs ?? []) as Record<string, string | null>[]).map((l) => ({
+      eintrag_id: l.id, aktion: ACTION_DONE[l.action as CareAction] ?? l.action, zeitpunkt: fmtDayTime(l.logged_at!),
+      quelle: l.source === "vertretung" ? `Gast${l.guest_name ? ` ${l.guest_name}` : ""}` : l.source, notiz: l.notes,
+    })),
+  };
+}
+
+function parseDay(raw: unknown): { iso: string } | { error: string } {
+  if (typeof raw !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(raw.trim())) return { error: "Datum als YYYY-MM-DD angeben" };
+  const d = new Date(`${raw.trim()}T12:00:00+01:00`);
+  if (Number.isNaN(d.getTime())) return { error: "Datum nicht lesbar" };
+  const today = new Date(new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Berlin" }) + "T00:00:00+01:00");
+  if (d < today) return { error: "Termin liegt in der Vergangenheit" };
+  if (d.getTime() - Date.now() > 400 * 86_400_000) return { error: "Termin liegt zu weit in der Zukunft" };
+  return { iso: d.toISOString() };
+}
+
 export async function runTool(ctx: AgentCtx, name: string, input: Record<string, unknown>): Promise<string> {
   switch (name) {
     case "pflege_eintragen": {
@@ -324,34 +465,9 @@ export async function runTool(ctx: AgentCtx, name: string, input: Record<string,
     case "pflanze_lesen": {
       const plant = plantOf(ctx, input.plant_id);
       if (!plant) return err("Pflanze nicht im Haushalt");
-      const [{ data: p }, { data: logs }, { count: photos }] = await Promise.all([
-        ctx.user.from("plants").select(
-          "nickname, location, light_condition, water_interval_days, fertilize_interval_days, last_watered_at, " +
-            "next_water_due_at, last_fertilized_at, next_fertilize_due_at, last_repotted_at, next_repot_due_at, created_at, " +
-            "detected_species_name, slot_uuid, " +
-            "plant_species(scientific_name, common_name_de, light_requirement, water_interval_days, fertilize_interval_days, care_notes, origin_summary, care_profile)",
-        ).eq("id", plant.id).maybeSingle(),
-        ctx.user.from("care_logs").select("id, action, logged_at, source, guest_name, notes")
-          .eq("plant_id", plant.id).order("logged_at", { ascending: false }).limit(25),
-        ctx.user.from("plant_photos").select("id", { count: "exact", head: true }).eq("plant_id", plant.id),
-      ]);
-      if (!p) return err("Pflanze nicht gefunden");
-      const row = p as unknown as Record<string, unknown> & { plant_species: Record<string, unknown> | null };
-      return ok({
-        pflanze: {
-          name: row.nickname, standort: row.location, licht: row.light_condition ? LIGHT_DE[row.light_condition as string] : null,
-          giessrhythmus_tage: row.water_interval_days ?? "automatisch",
-          zuletzt_gegossen: fmtDay(row.last_watered_at as string | null), naechstes_giessen: fmtDay(row.next_water_due_at as string | null),
-          zuletzt_gedüngt: fmtDay(row.last_fertilized_at as string | null), naechstes_duengen: fmtDay(row.next_fertilize_due_at as string | null),
-          zuletzt_umgetopft: fmtDay(row.last_repotted_at as string | null),
-          seit: fmtDay(row.created_at as string), mit_sticker: !!row.slot_uuid, fotos: photos ?? 0,
-          art: row.plant_species ?? row.detected_species_name ?? null,
-        },
-        eintraege: ((logs ?? []) as Record<string, string | null>[]).map((l) => ({
-          eintrag_id: l.id, aktion: ACTION_DONE[l.action as CareAction] ?? l.action, zeitpunkt: fmtDayTime(l.logged_at!),
-          quelle: l.source === "vertretung" ? `Gast${l.guest_name ? ` ${l.guest_name}` : ""}` : l.source, notiz: l.notes,
-        })),
-      });
+      const detail = await plantDetail(ctx, plant.id);
+      if (!detail) return err("Pflanze nicht gefunden");
+      return ok(detail);
     }
 
     case "pflegeeintrag_loeschen": {
@@ -377,6 +493,7 @@ export async function runTool(ctx: AgentCtx, name: string, input: Record<string,
       const plant = plantOf(ctx, input.plant_id);
       if (!plant) return err("Pflanze nicht im Haushalt");
       const patch: Record<string, unknown> = {};
+      const dues: Record<string, unknown> = {};
       const said: string[] = [];
       if (typeof input.name === "string" && input.name.trim()) {
         patch.nickname = clip(input.name, 60);
@@ -390,11 +507,27 @@ export async function runTool(ctx: AgentCtx, name: string, input: Record<string,
         patch.light_condition = input.licht;
         said.push(`Licht ${LIGHT_DE[input.licht]}`);
       }
-      if (typeof input.giessrhythmus_tage === "number") {
-        const d = Math.round(input.giessrhythmus_tage);
-        patch.water_interval_days = d >= 1 && d <= 90 ? d : null;
-        said.push(patch.water_interval_days ? `gießen alle ${d} Tage` : "Gießrhythmus automatisch");
-      }
+      const rhythm = (key: string, max: number) => {
+        const v = input[key];
+        if (typeof v !== "number" || !Number.isFinite(v)) return undefined;
+        const n = Math.round(v);
+        return n >= 1 && n <= max ? n : n === 0 ? null : undefined;
+      };
+      const water = rhythm("giessrhythmus_tage", 90);
+      if (water !== undefined) {
+        patch.water_interval_days = water;
+        said.push(water === 1 ? "gießen jeden Tag" : water ? `gießen fest alle ${water} Tage` : "Gießrhythmus automatisch");
+      } else if (input.giessrhythmus_tage != null) return err("Gießrhythmus: 1 bis 90 Tage oder 0 für automatisch");
+      const fert = rhythm("duengerhythmus_tage", 365);
+      if (fert !== undefined) {
+        patch.fertilize_interval_days = fert;
+        said.push(fert ? `düngen alle ${fert} Tage` : "Düngen nach Art");
+      } else if (input.duengerhythmus_tage != null) return err("Düngerhythmus: 1 bis 365 Tage oder 0 für nach Art");
+      const repot = rhythm("umtopfrhythmus_monate", 120);
+      if (repot !== undefined) {
+        patch.repot_interval_months = repot;
+        said.push(repot ? `umtopfen alle ${repot} Monate` : "Umtopfen nach Art");
+      } else if (input.umtopfrhythmus_monate != null) return err("Umtopfrhythmus: 1 bis 120 Monate oder 0 für nach Art");
       if (typeof input.art === "string" && input.art.trim()) {
         const found = await resolveSpecies(ctx, input.art);
         const best = found[0];
@@ -405,13 +538,35 @@ export async function runTool(ctx: AgentCtx, name: string, input: Record<string,
         patch.detected_species_name = null;
         said.push(`Art ${best.common_name_de ?? best.scientific_name}`);
       }
-      if (!Object.keys(patch).length) return err("nichts zu ändern");
-      const { error } = await ctx.user.from("plants").update(patch).eq("id", plant.id);
-      if (error) return err(error.message.slice(0, 160));
+      for (const [key, col, label] of [
+        ["naechstes_giessen", "next_water_due_at", "nächstes Gießen"],
+        ["naechstes_duengen", "next_fertilize_due_at", "nächstes Düngen"],
+        ["naechstes_umtopfen", "next_repot_due_at", "nächstes Umtopfen"],
+      ] as const) {
+        if (input[key] == null || input[key] === "") continue;
+        const d = parseDay(input[key]);
+        if ("error" in d) return err(`${label}: ${d.error}`);
+        dues[col] = d.iso;
+        said.push(`${label} am ${fmtDay(d.iso)}`);
+      }
+      if (!Object.keys(patch).length && !Object.keys(dues).length) return err("nichts zu ändern");
+      // Erst Stammdaten und Rhythmus (der Trigger rechnet die Fälligkeiten neu), danach ausdrücklich
+      // genannte Termine, damit sie die Neuberechnung nicht überschreibt.
+      if (Object.keys(patch).length) {
+        const { error } = await ctx.user.from("plants").update(patch).eq("id", plant.id);
+        if (error) return err(/_interval_chk/.test(error.message) ? "Rhythmus außerhalb der Grenzen" : error.message.slice(0, 160));
+      }
+      if (Object.keys(dues).length) {
+        const { error } = await ctx.user.from("plants").update(dues).eq("id", plant.id);
+        if (error) return err(error.message.slice(0, 160));
+      }
       if (patch.nickname) plant.nickname = patch.nickname as string;
+      if (patch.location !== undefined) plant.location = patch.location as string | null;
+      const loaded = await loadPlan(ctx, plant.id);
+      if (loaded) plant.next_water_due_at = loaded.row.next_water_due_at;
       ctx.changed = true;
       ctx.events.push({ type: "plant", plant_id: plant.id, plant_name: plant.nickname, text: said.join(", ") });
-      return ok({ pflanze: plant.nickname, geaendert: said });
+      return ok({ pflanze: plant.nickname, geaendert: said, pflegeplan: loaded?.plan ?? null });
     }
 
     case "pflanze_anlegen": {
@@ -425,6 +580,8 @@ export async function runTool(ctx: AgentCtx, name: string, input: Record<string,
       }
       const now = Date.now();
       const water = species?.water_interval_days ?? 7;
+      const ownRaw = typeof input.giessrhythmus_tage === "number" ? Math.round(input.giessrhythmus_tage) : null;
+      const ownWater = ownRaw != null && ownRaw >= 1 && ownRaw <= 90 ? ownRaw : null;
       const fert = species?.fertilize_interval_days ?? 30;
       const payload: Record<string, unknown> = {
         user_id: ctx.userId,
@@ -434,7 +591,8 @@ export async function runTool(ctx: AgentCtx, name: string, input: Record<string,
         detected_species_name: species ? null : clip(input.art, 120) || null,
         location: clip(input.standort, 60) || null,
         light_condition: (LIGHTS as readonly string[]).includes(input.licht as string) ? input.licht : null,
-        next_water_due_at: new Date(now + water * 86_400_000).toISOString(),
+        water_interval_days: ownWater,
+        next_water_due_at: new Date(now + (ownWater ?? water) * 86_400_000).toISOString(),
         next_fertilize_due_at: new Date(now + fert * 86_400_000).toISOString(),
       };
       const { data, error } = await ctx.user.from("plants").insert(payload).select("id").single();
@@ -611,6 +769,37 @@ export async function runTool(ctx: AgentCtx, name: string, input: Record<string,
       return ok({ knopf: nav.label });
     }
 
+    case "haushalt": {
+      if (!ctx.householdId) return err("kein Haushalt");
+      const nowIso = new Date().toISOString();
+      const [{ data: hh }, { data: members }, { data: free }, { data: cover }] = await Promise.all([
+        ctx.user.from("households").select("name, guest_logging").eq("id", ctx.householdId).maybeSingle(),
+        ctx.admin.from("household_members").select("user_id, role").eq("household_id", ctx.householdId),
+        ctx.user.rpc("free_plant_usage"),
+        ctx.user.from("care_covers").select("starts_at, ends_at").eq("household_id", ctx.householdId)
+          .gt("ends_at", nowIso).order("starts_at").limit(1).maybeSingle(),
+      ]);
+      const list = (members ?? []) as { user_id: string; role: string }[];
+      const { data: profs } = list.length
+        ? await ctx.admin.from("profiles").select("id, display_name").in("id", list.map((m) => m.user_id))
+        : { data: [] };
+      const names = new Map(((profs ?? []) as { id: string; display_name: string | null }[]).map((p) => [p.id, p.display_name]));
+      const roleDe: Record<string, string> = { owner: "Eigentümer", admin: "Admin", member: "Mitglied" };
+      const h = hh as { name: string | null; guest_logging: boolean | null } | null;
+      const c = cover as { starts_at: string; ends_at: string } | null;
+      return ok({
+        name: h?.name ?? null,
+        mitglieder: list.map((m) => ({
+          name: names.get(m.user_id) || (m.user_id === ctx.userId ? "du" : "ohne Namen"),
+          rolle: roleDe[m.role] ?? m.role, ich: m.user_id === ctx.userId,
+        })),
+        giessen_ohne_anmeldung: h?.guest_logging ?? null,
+        vertretung: c ? { von: fmtDayTime(c.starts_at), bis: fmtDayTime(c.ends_at) } : null,
+        pflanzen: ctx.plants.size,
+        gratis_plaetze: { belegt: typeof free === "number" ? free : null, von: 5 },
+      });
+    }
+
     case "kontingent": {
       const { data, error } = await ctx.user.rpc("ai_quota_status");
       if (error) return err("Kontingent nicht lesbar");
@@ -663,7 +852,7 @@ export function toolLabel(name: string): string {
     pflanze_aendern: "Ändere die Pflanze", pflanze_anlegen: "Lege die Pflanze an", pflanze_loeschen: "Bereite das Löschen vor",
     wissen_suchen: "Schlage nach", art_info: "Schlage die Art nach", foto_art_bestimmen: "Bestimme die Art",
     foto_speichern: "Speichere das Foto", vertretung: "Gießvertretung", gastzugang: "Gastzugang", app_oeffnen: "Bereite vor",
-    kontingent: "Sehe nach",
+    kontingent: "Sehe nach", haushalt: "Sehe nach",
   };
   return labels[name] ?? "Arbeite";
 }

@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext.jsx'
 import { clearThread, confirmAssistant, loadThread, streamAssistant, undoCareLog } from '../lib/assistantApi.js'
+import { chipKey, getThread, threadKey, updateMessages, updateThread, useThread } from '../lib/chatStore.js'
 import { CARE } from '../lib/careMeta.js'
 import { useUi } from './ui.jsx'
 import { CameraIcon, CheckIcon, CopyIcon, SendIcon, SparklesIcon, XIcon } from './Icons.jsx'
@@ -59,62 +60,85 @@ function EventChip({ ev, onUndo, onConfirm, onCancel, state }) {
   return <div className={`${base} bg-moss-50 text-moss-800`}><CheckIcon className="w-4 h-4 flex-shrink-0" /><span className="flex-1">{text}</span></div>
 }
 
+// Vom Server geladene Nachrichten ersetzen den lokalen Stand. Fotos, die in dieser Sitzung geschickt
+// wurden, bleiben als Vorschau sichtbar (der Server speichert nur den Hinweis auf ein Foto).
+function withLocalImages(local, server) {
+  const pool = (local ?? []).filter((m) => m.role === 'user' && m.imageUrl)
+  return server.map((m) => {
+    if (m.role !== 'user' || !m.has_image) return m
+    const i = pool.findIndex((x) => x.content === m.content)
+    if (i < 0) return m
+    const [hit] = pool.splice(i, 1)
+    return { ...m, imageUrl: hit.imageUrl }
+  })
+}
+
 export default function AssistantChat({ plant = null, compact = false }) {
   const ui = useUi()
   const { user } = useAuth()
   const navigate = useNavigate()
-  const [messages, setMessages] = useState(null)
-  const [input, setInput] = useState('')
-  const [image, setImage] = useState(null)
-  const [busy, setBusy] = useState(false)
-  const [status, setStatus] = useState(null)
-  const [error, setError] = useState(null)
-  const [chipState, setChipState] = useState({})
-  const abortRef = useRef(null)
+  const plantId = plant?.id ?? null
+  const key = threadKey(user?.id, plantId)
+  const { messages, input, image, busy, status, error, chipState } = useThread(key)
   const endRef = useRef(null)
   const fileRef = useRef(null)
-  const plantId = plant?.id ?? null
+  const mounted = useRef(true)
 
   useEffect(() => {
-    setMessages(null)
-    loadThread(plantId).then(setMessages).catch(() => setMessages([]))
-    return () => abortRef.current?.abort()
-  }, [plantId])
+    mounted.current = true
+    return () => { mounted.current = false }
+  }, [])
+
+  // Verlauf laden. Läuft gerade eine Antwort (auch eine, die beim Wegwechseln begonnen hat), bleibt der
+  // lokale Stand; sonst gilt der Server, der jede fertige Antwort gespeichert hat.
+  useEffect(() => {
+    if (getThread(key).busy) return
+    let active = true
+    loadThread(plantId)
+      .then((server) => {
+        if (!active) return
+        updateThread(key, (cur) => (cur.busy ? {} : { messages: withLocalImages(cur.messages, server), loaded: true }))
+      })
+      .catch(() => { if (active) updateThread(key, (cur) => (cur.loaded ? {} : { messages: cur.messages ?? [], loaded: true })) })
+    return () => { active = false }
+  }, [key, plantId])
 
   useEffect(() => { endRef.current?.scrollIntoView({ block: 'end' }) }, [messages, status])
 
-  useEffect(() => () => { if (image?.url) URL.revokeObjectURL(image.url) }, [image])
+  const setInput = (text) => updateThread(key, { input: text })
+  const setChip = (k, v) => updateThread(key, (cur) => ({ chipState: { ...cur.chipState, [k]: v } }))
 
   async function send(text) {
     const q = (text ?? '').trim()
-    if ((!q && !image) || busy) return
+    const t0 = getThread(key)
+    if ((!q && !t0.image) || t0.busy) return
     if (!(await ui.ensureAiConsent())) return
-    setBusy(true)
-    setError(null)
-    setInput('')
-    const sentImage = image
-    setImage(null)
+    const sentImage = getThread(key).image
     const draftId = `a${Date.now()}`
-    setMessages((m) => [...(m ?? []),
-      { id: `u${Date.now()}`, role: 'user', content: q || 'Was siehst du auf dem Foto?', imageUrl: sentImage?.url, has_image: !!sentImage },
-      { id: draftId, role: 'assistant', content: '', events: [], streaming: true }])
-    const patch = (fn) => setMessages((m) => m.map((x) => (x.id === draftId ? fn(x) : x)))
-    abortRef.current = new AbortController()
+    updateThread(key, (cur) => ({
+      busy: true, error: null, input: '', image: null, status: null,
+      messages: [...(cur.messages ?? []),
+        { id: `u${Date.now()}`, role: 'user', content: q || 'Was siehst du auf dem Foto?', imageUrl: sentImage?.url, has_image: !!sentImage },
+        { id: draftId, role: 'assistant', content: '', events: [], streaming: true }],
+    }))
+    const patch = (fn) => updateMessages(key, (m) => m.map((x) => (x.id === draftId ? fn(x) : x)))
     try {
+      // Kein Abbruch beim Verlassen der Seite: Die Antwort schreibt im Hintergrund weiter und steht da,
+      // wenn man zurückkommt.
       await streamAssistant({ message: q, plantId, imageFile: sentImage?.file }, {
-        onDelta: (d) => { setStatus(null); patch((x) => ({ ...x, content: x.content + d })) },
-        onTool: (label) => setStatus(label),
+        onDelta: (d) => { updateThread(key, { status: null }); patch((x) => ({ ...x, content: x.content + d })) },
+        onTool: (label) => updateThread(key, { status: label }),
         onEvents: (evs) => patch((x) => ({ ...x, events: [...(x.events ?? []), ...evs] })),
-      }, abortRef.current.signal)
+      })
     } catch (e) {
-      if (e.name === 'AbortError') return
-      setError(e.message)
-      setMessages((m) => m.filter((x) => x.id !== draftId || x.content || x.events?.length))
-      if (q) setInput((cur) => cur || q)
+      updateThread(key, (cur) => ({
+        error: e.message,
+        messages: (cur.messages ?? []).filter((x) => x.id !== draftId || x.content || x.events?.length),
+        input: cur.input || q,
+      }))
     } finally {
       patch((x) => ({ ...x, streaming: false }))
-      setBusy(false)
-      setStatus(null)
+      updateThread(key, { busy: false, status: null })
     }
   }
 
@@ -131,30 +155,38 @@ export default function AssistantChat({ plant = null, compact = false }) {
     const file = e.target.files?.[0]
     e.target.value = ''
     if (!file) return
-    setImage({ file, url: URL.createObjectURL(file) })
+    const prev = getThread(key).image
+    if (prev?.url) URL.revokeObjectURL(prev.url)
+    updateThread(key, { image: { file, url: URL.createObjectURL(file) } })
   }
 
-  async function undo(key, ev) {
-    setChipState((s) => ({ ...s, [key]: 'busy' }))
+  function removeImage() {
+    const prev = getThread(key).image
+    if (prev?.url) URL.revokeObjectURL(prev.url)
+    updateThread(key, { image: null })
+  }
+
+  async function undo(k, ev) {
+    setChip(k, 'busy')
     try {
       await undoCareLog(ev.log_id)
-      setChipState((s) => ({ ...s, [key]: 'undone' }))
+      setChip(k, 'undone')
       ui.toast('Eintrag zurückgenommen.')
     } catch {
-      setChipState((s) => ({ ...s, [key]: undefined }))
+      setChip(k, undefined)
       ui.toast('Rückgängig ging nicht.', { tone: 'error' })
     }
   }
 
-  async function confirm(key, ev) {
-    setChipState((s) => ({ ...s, [key]: 'busy' }))
+  async function confirm(k, ev) {
+    setChip(k, 'busy')
     try {
       const res = await confirmAssistant(ev.id)
-      setChipState((s) => ({ ...s, [key]: 'done' }))
-      setMessages((m) => [...m, { id: `c${Date.now()}`, role: 'assistant', content: res.text, events: [] }])
-      if (plantId && res.events?.some((x) => x.type === 'plant_deleted')) navigate('/', { replace: true })
+      setChip(k, 'done')
+      updateMessages(key, (m) => [...m, { id: `c${Date.now()}`, role: 'assistant', content: res.text, events: [] }])
+      if (plantId && mounted.current && res.events?.some((x) => x.type === 'plant_deleted')) navigate('/', { replace: true })
     } catch (e) {
-      setChipState((s) => ({ ...s, [key]: undefined }))
+      setChip(k, undefined)
       ui.toast(e.message, { tone: 'error' })
     }
   }
@@ -162,7 +194,10 @@ export default function AssistantChat({ plant = null, compact = false }) {
   async function reset() {
     const yes = await ui.confirm({ title: 'Neues Gespräch?', text: 'Der bisherige Verlauf dieses Gesprächs wird gelöscht. Eingetragene Pflege bleibt erhalten.', confirmLabel: 'Neu beginnen', cancelLabel: 'Abbrechen' })
     if (!yes) return
-    try { await clearThread(user.id, plantId); setMessages([]) } catch { ui.toast('Das ging gerade nicht.', { tone: 'error' }) }
+    try {
+      await clearThread(user.id, plantId)
+      updateThread(key, { messages: [], chipState: {}, error: null })
+    } catch { ui.toast('Das ging gerade nicht.', { tone: 'error' }) }
   }
 
   const suggestions = plant ? PLANT_SUGGESTIONS : GLOBAL_SUGGESTIONS
@@ -177,7 +212,7 @@ export default function AssistantChat({ plant = null, compact = false }) {
             <h3 className="font-semibold text-forest-900 truncate">Planum-Assistent</h3>
             <p className="text-xs text-sage-500">Fragen, Pflege eintragen, nachtragen oder ändern.</p>
           </div>
-          {messages?.length > 0 && <button onClick={reset} className="text-xs font-semibold text-sage-600 underline underline-offset-2">Neu</button>}
+          {messages?.length > 0 && !busy && <button onClick={reset} className="text-xs font-semibold text-sage-600 underline underline-offset-2">Neu</button>}
         </div>
       )}
 
@@ -211,11 +246,11 @@ export default function AssistantChat({ plant = null, compact = false }) {
             {m.events?.length > 0 && (
               <div className="w-full space-y-1.5">
                 {m.events.map((ev, i) => {
-                  const key = `${m.id}-${i}`
-                  return <EventChip key={key} ev={ev} state={chipState[key]}
-                    onUndo={ev.type === 'care' && ev.log_id ? () => undo(key, ev) : null}
-                    onConfirm={() => confirm(key, ev)}
-                    onCancel={() => setChipState((s) => ({ ...s, [key]: 'cancelled' }))} />
+                  const k = chipKey(m.id, ev, i)
+                  return <EventChip key={`${m.id}-${i}`} ev={ev} state={chipState[k]}
+                    onUndo={ev.type === 'care' && ev.log_id ? () => undo(k, ev) : null}
+                    onConfirm={() => confirm(k, ev)}
+                    onCancel={() => setChip(k, 'cancelled')} />
                 })}
               </div>
             )}
@@ -239,7 +274,7 @@ export default function AssistantChat({ plant = null, compact = false }) {
           <div className="flex items-center gap-3 mb-2 px-1">
             <img src={image.url} alt="Ausgewähltes Foto" className="w-14 h-14 rounded-2xl object-cover" />
             <span className="flex-1 text-sm text-sage-700">Foto wird mitgeschickt</span>
-            <button onClick={() => setImage(null)} aria-label="Foto entfernen" className="w-9 h-9 rounded-full bg-forest-800/5 flex items-center justify-center"><XIcon className="w-4 h-4" /></button>
+            <button onClick={removeImage} aria-label="Foto entfernen" className="w-9 h-9 rounded-full bg-forest-800/5 flex items-center justify-center"><XIcon className="w-4 h-4" /></button>
           </div>
         )}
         <form onSubmit={(e) => { e.preventDefault(); send(input) }} className="flex gap-2 items-end">
@@ -251,7 +286,7 @@ export default function AssistantChat({ plant = null, compact = false }) {
           <textarea value={input} onChange={(e) => setInput(e.target.value)} maxLength={2000} rows={1}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(input) } }}
             placeholder={plant ? `Frag zu ${plant.nickname}` : 'Frag oder sag, was du erledigt hast'} aria-label="Nachricht an den Assistenten"
-            className="input !rounded-3xl !min-h-[3rem] !py-3 flex-1 min-w-0 resize-none max-h-32" disabled={busy} />
+            className="input !rounded-3xl !min-h-[3rem] !py-3 flex-1 min-w-0 resize-none max-h-32" />
           <button type="submit" disabled={busy || (!input.trim() && !image)} aria-label="Senden"
             className="w-12 h-12 rounded-full bg-forest-800 text-paper-50 flex items-center justify-center flex-shrink-0 disabled:opacity-40">
             <SendIcon className="w-5 h-5" />

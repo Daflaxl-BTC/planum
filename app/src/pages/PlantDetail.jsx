@@ -20,7 +20,7 @@ const TABS = [['care', 'Pflege'], ['assistant', 'Assistent'], ['photos', 'Fotos'
 
 export default function PlantDetail() {
   const { id } = useParams()
-  const [params] = useSearchParams()
+  const [params, setParams] = useSearchParams()
   const startTab = ['care', 'assistant', 'photos', 'history'].includes(params.get('tab')) ? params.get('tab') : 'care'
   const navigate = useNavigate()
   const ui = useUi()
@@ -29,7 +29,7 @@ export default function PlantDetail() {
   const [photos, setPhotos] = useState([])
   const [interval, setIntervalDays] = useState(null)
   const [loading, setLoading] = useState(true)
-  const [tab, setTab] = useState('care')
+  const [tab, setTabState] = useState(startTab)
   const [pending, setPending] = useState(null)
   const [editing, setEditing] = useState(false)
   const [rhythm, setRhythm] = useState(false)
@@ -50,7 +50,20 @@ export default function PlantDetail() {
     setLoading(false)
   }, [id])
 
-  useEffect(() => { setLoading(true); setTab(startTab); load() }, [load]) // eslint-disable-line react-hooks/exhaustive-deps
+  // Reiter steht in der Adresse (?tab=assistant): Wer kurz woanders hin- und zurückgeht, landet wieder
+  // im selben Reiter statt in "Pflege".
+  function setTab(next) {
+    setTabState(next)
+    setParams((p) => {
+      const q = new URLSearchParams(p)
+      if (next === 'care') q.delete('tab')
+      else q.set('tab', next)
+      return q
+    }, { replace: true })
+  }
+
+  useEffect(() => { setLoading(true); load() }, [load])
+  useEffect(() => { setTabState(startTab) }, [startTab])
   useDataChanged(load)
   useLiveCare(() => load(), id)
   const logCare = useLogCare(load)
@@ -253,67 +266,159 @@ function ActionTile({ action, plant, pending, disabled, onPress }) {
   )
 }
 
+const fertDays = (plant) => plant.fertilize_interval_days ?? plant.species?.fertilize_interval_days ?? 30
+const repotMonths = (plant) => plant.repot_interval_months ?? plant.species?.repot_interval_months ?? 24
+const everyDays = (n) => (n === 1 ? 'Jeden Tag' : `Alle ${n} Tage`)
+const everyMonths = (n) => (n === 1 ? 'Jeden Monat' : `Alle ${n} Monate`)
+
+function RhythmRow({ label, value, note, due }) {
+  return (
+    <div className="flex items-start justify-between gap-3 py-3 first:pt-0 last:pb-0">
+      <div className="min-w-0">
+        <p className="text-sm text-sage-600">{label}</p>
+        <p className="font-semibold text-forest-900 mt-0.5">{value}</p>
+        {note && <p className="text-xs text-sage-500 mt-0.5 leading-snug">{note}</p>}
+      </div>
+      {due && <p className="text-xs text-sage-600 text-right flex-shrink-0 mt-0.5">nächstes Mal<br /><span className="font-semibold text-forest-800">{prettyDate(due)}</span></p>}
+    </div>
+  )
+}
+
 function RhythmCard({ plant, interval, onEdit }) {
   const { season, heating } = seasonOf()
   const manual = plant.water_interval_days != null
   const light = plant.light_condition
-  const factors = [season, heating && 'Heizperiode', light && LIGHT[light]?.label].filter(Boolean)
+  const factors = [season, heating && 'Heizperiode', light && LIGHT[light] && `Licht (${LIGHT[light].label.toLowerCase()})`].filter(Boolean)
+  const factorText = factors.length > 1 ? `${factors.slice(0, -1).join(', ')} und ${factors[factors.length - 1]}` : factors[0]
+  const water = manual ? plant.water_interval_days : interval ?? 7
   return (
-    <div className="card p-4">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="eyebrow">Gießrhythmus</p>
-          <p className="font-display text-2xl text-forest-900 mt-1">
-            {interval ? (interval === 1 ? 'Jeden Tag' : `Alle ${interval} Tage`) : 'Alle 7 Tage'}
-          </p>
-        </div>
+    <div className="card p-4" data-testid="rhythm-card">
+      <div className="flex items-center justify-between gap-3 mb-3">
+        <p className="eyebrow">Pflegerhythmus</p>
         <button onClick={onEdit} className="btn-secondary btn-sm">Anpassen</button>
       </div>
-      <p className="text-sm text-sage-600 mt-2 leading-relaxed">
-        {manual
-          ? 'Von dir als Grundwert festgelegt.'
-          : plant.species ? `Abgeleitet aus dem Bedarf der Art.` : 'Standardwert, solange die Art unbekannt ist.'}
-        {' '}Angepasst an: {factors.join(', ')}.
-      </p>
+      <div className="divide-y divide-forest-800/[.06]">
+        <RhythmRow label="Gießen" value={everyDays(water)} due={plant.next_water_due_at}
+          note={manual ? 'Fest, von dir eingestellt.' : `Automatisch${plant.species ? ' nach Art' : ''}, angepasst an ${factorText}.`} />
+        <RhythmRow label="Düngen" value={everyDays(fertDays(plant))} due={plant.next_fertilize_due_at}
+          note={plant.fertilize_interval_days != null ? 'Von dir eingestellt. Im Winter meist pausieren.' : 'Nach Art, in der Wachstumszeit.'} />
+        <RhythmRow label="Umtopfen" value={everyMonths(repotMonths(plant))} due={plant.next_repot_due_at}
+          note={plant.repot_interval_months != null ? 'Von dir eingestellt.' : 'Nach Art.'} />
+      </div>
+    </div>
+  )
+}
+
+function Stepper({ value, onChange, min, max, unit, label }) {
+  return (
+    <div className="flex items-center justify-center gap-5" role="group" aria-label={label}>
+      <button type="button" onClick={() => onChange(Math.max(min, value - 1))} aria-label={`${label}: eins weniger`}
+        className="w-12 h-12 rounded-full bg-paper-50 border border-forest-800/15 text-2xl font-semibold text-forest-800 disabled:opacity-40" disabled={value <= min}>−</button>
+      <div className="text-center w-24">
+        <input type="number" inputMode="numeric" min={min} max={max} value={value} aria-label={label}
+          onChange={(e) => { const n = parseInt(e.target.value, 10); if (!Number.isNaN(n)) onChange(Math.min(max, Math.max(min, n))) }}
+          className="w-full bg-transparent text-center font-display text-4xl text-forest-900 tabular-nums focus:outline-none" />
+        <p className="text-sm text-sage-600">{unit(value)}</p>
+      </div>
+      <button type="button" onClick={() => onChange(Math.min(max, value + 1))} aria-label={`${label}: eins mehr`}
+        className="w-12 h-12 rounded-full bg-paper-50 border border-forest-800/15 text-2xl font-semibold text-forest-800 disabled:opacity-40" disabled={value >= max}>+</button>
+    </div>
+  )
+}
+
+function ModeSwitch({ auto, onChange, autoLabel, fixedLabel }) {
+  return (
+    <div className="bg-paper-300/70 rounded-full p-1 flex" role="radiogroup">
+      {[[true, autoLabel], [false, fixedLabel]].map(([val, label]) => (
+        <button key={label} type="button" role="radio" aria-checked={auto === val} onClick={() => onChange(val)}
+          className={`flex-1 h-9 rounded-full text-sm font-semibold transition-colors ${auto === val ? 'bg-forest-800 text-paper-50' : 'text-forest-700'}`}>
+          {label}
+        </button>
+      ))}
     </div>
   )
 }
 
 function RhythmSheet({ plant, interval, open, onClose, onSaved }) {
   const ui = useUi()
-  const [days, setDays] = useState(7)
+  const [waterAuto, setWaterAuto] = useState(true)
+  const [water, setWater] = useState(7)
+  const [fertAuto, setFertAuto] = useState(true)
+  const [fert, setFert] = useState(30)
+  const [repotAuto, setRepotAuto] = useState(true)
+  const [repot, setRepot] = useState(24)
   const [busy, setBusy] = useState(false)
-  useEffect(() => { if (open) setDays(plant.water_interval_days ?? interval ?? 7) }, [open, plant.water_interval_days, interval])
 
-  async function save(value) {
+  useEffect(() => {
+    if (!open) return
+    setWaterAuto(plant.water_interval_days == null)
+    setWater(plant.water_interval_days ?? interval ?? 7)
+    setFertAuto(plant.fertilize_interval_days == null)
+    setFert(fertDays(plant))
+    setRepotAuto(plant.repot_interval_months == null)
+    setRepot(repotMonths(plant))
+  }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  async function save() {
     setBusy(true)
-    const { error } = await supabase.from('plants').update({ water_interval_days: value }).eq('id', plant.id)
+    const patch = {
+      water_interval_days: waterAuto ? null : water,
+      fertilize_interval_days: fertAuto ? null : fert,
+      repot_interval_months: repotAuto ? null : repot,
+    }
+    const { error } = await supabase.from('plants').update(patch).eq('id', plant.id)
+    if (error) { setBusy(false); ui.toast(friendlyError(error), { tone: 'error' }); return }
+    // Getrennt lesen: Die neuen Termine setzt ein Trigger erst nach dem Speichern.
+    const { data } = await supabase.from('plants').select('next_water_due_at').eq('id', plant.id).maybeSingle()
     setBusy(false)
-    if (error) { ui.toast(friendlyError(error), { tone: 'error' }); return }
-    ui.toast(value == null ? 'Rhythmus folgt wieder der Art.' : 'Rhythmus gespeichert. Er gilt ab dem nächsten Gießen.', { tone: 'ok' })
+    const next = data?.next_water_due_at ? ` Nächstes Gießen: ${prettyDate(data.next_water_due_at)}.` : ''
+    ui.toast(`Pflegerhythmus gespeichert.${next}`, { tone: 'ok' })
     onSaved?.()
     onClose()
   }
 
   return (
-    <Sheet open={open} onClose={onClose} title="Gießrhythmus anpassen">
+    <Sheet open={open} onClose={onClose} title="Pflegerhythmus anpassen">
       <p className="text-[15px] text-sage-700 leading-relaxed">
-        Du kennst deine Pflanze am besten. Lege einen eigenen Grundwert fest. Jahreszeit, Heizperiode und Licht rechnet PlanumPlants weiterhin ein.
+        Du kennst deine Pflanze am besten. Ein eigener Rhythmus gilt genau so und ab sofort; der nächste Termin wird gleich neu berechnet.
       </p>
-      <div className="flex items-center justify-center gap-6 my-7">
-        <button onClick={() => setDays((d) => Math.max(1, d - 1))} aria-label="Einen Tag kürzer"
-          className="w-14 h-14 rounded-full bg-paper-50 border border-forest-800/15 text-2xl font-semibold text-forest-800">−</button>
-        <div className="text-center w-28">
-          <p className="font-display text-5xl text-forest-900 tabular-nums">{days}</p>
-          <p className="text-sm text-sage-600">{days === 1 ? 'Tag' : 'Tage'}</p>
-        </div>
-        <button onClick={() => setDays((d) => Math.min(60, d + 1))} aria-label="Einen Tag länger"
-          className="w-14 h-14 rounded-full bg-paper-50 border border-forest-800/15 text-2xl font-semibold text-forest-800">+</button>
-      </div>
-      <button className="btn-primary w-full" disabled={busy} onClick={() => save(days)}>Speichern</button>
-      {plant.water_interval_days != null && (
-        <button className="btn-ghost w-full mt-2" disabled={busy} onClick={() => save(null)}>Wieder automatisch nach Art</button>
-      )}
+
+      <section className="mt-6">
+        <h3 className="font-semibold text-forest-900 mb-2">Gießen</h3>
+        <ModeSwitch auto={waterAuto} onChange={setWaterAuto} autoLabel="Automatisch" fixedLabel="Eigener Rhythmus" />
+        {waterAuto ? (
+          <p className="text-sm text-sage-600 mt-3 leading-relaxed">
+            Zurzeit {everyDays(interval ?? 7).toLowerCase()}. PlanumPlants passt das an Art, Jahreszeit, Heizperiode und Licht an.
+          </p>
+        ) : (
+          <div className="mt-4"><Stepper label="Gießen alle" value={water} onChange={setWater} min={1} max={90} unit={(n) => (n === 1 ? 'Tag' : 'Tage')} /></div>
+        )}
+      </section>
+
+      <section className="mt-7">
+        <h3 className="font-semibold text-forest-900 mb-2">Düngen</h3>
+        <ModeSwitch auto={fertAuto} onChange={setFertAuto} autoLabel="Nach Art" fixedLabel="Eigener Rhythmus" />
+        {fertAuto ? (
+          <p className="text-sm text-sage-600 mt-3">Zurzeit alle {plant.species?.fertilize_interval_days ?? 30} Tage.</p>
+        ) : (
+          <div className="mt-4"><Stepper label="Düngen alle" value={fert} onChange={setFert} min={1} max={365} unit={(n) => (n === 1 ? 'Tag' : 'Tage')} /></div>
+        )}
+      </section>
+
+      <section className="mt-7">
+        <h3 className="font-semibold text-forest-900 mb-2">Umtopfen</h3>
+        <ModeSwitch auto={repotAuto} onChange={setRepotAuto} autoLabel="Nach Art" fixedLabel="Eigener Rhythmus" />
+        {repotAuto ? (
+          <p className="text-sm text-sage-600 mt-3">Zurzeit alle {plant.species?.repot_interval_months ?? 24} Monate.</p>
+        ) : (
+          <div className="mt-4"><Stepper label="Umtopfen alle" value={repot} onChange={setRepot} min={1} max={120} unit={(n) => (n === 1 ? 'Monat' : 'Monate')} /></div>
+        )}
+      </section>
+
+      <button className="btn-primary w-full mt-8" disabled={busy} onClick={save}>
+        {busy ? <Spinner className="w-5 h-5" /> : null}Speichern
+      </button>
+      <p className="text-xs text-sage-500 mt-3 text-center">Du kannst das auch dem Assistenten sagen, etwa „Ich gieße sie nur alle 4 Tage“.</p>
     </Sheet>
   )
 }

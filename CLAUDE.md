@@ -88,7 +88,9 @@ Gemüse im Topf. Haushalte und WGs teilen eine gemeinsame Pflegehistorie.
 5. **Herkunftskarte (Pflicht):** Etikett/EAN fotografieren → Art erkennen → geografische Herkunft
    auf eigener SVG-Karte → daraus Pflegeregeln (Licht, Luftfeuchte, Winterruhe).
 6. **Adaptiver Gießplan** nach Jahreszeit, Heizperiode und Standort; Ampel 🟢 gut · 🟡 Bedarf ·
-   🔴 hoher Bedarf.
+   🔴 hoher Bedarf. **Eigener Pflegerhythmus** je Pflanze (Karte „Pflegerhythmus“ › Anpassen, oder per
+   Assistent): Gießen, Düngen, Umtopfen; ein eigener Wert gilt fest, ohne Jahreszeitfaktor; Trigger
+   `plants_rhythm_changed` rechnet die Fälligkeiten sofort neu (Migration 28, Test `mock/mig28.mjs`).
 7. **Bild-Pipeline & Wachstum:** Fotoverlauf, Zeitraffer, Gesundheitsbewertung.
 8. **Haushalte & Slot-Pakete:** Beitritt per Sticker-Scan, Paketaktivierung per Code.
 9. **Push-Erinnerungen** bei fälligen Aktionen (Opt-in im Profil; Versand braucht `APNS_*`-Secrets und
@@ -114,8 +116,13 @@ Gemüse im Topf. Haushalte und WGs teilen eine gemeinsame Pflegehistorie.
    Werkzeuge in `_shared/agent/tools.ts`: Pflege eintragen und nachtragen (`log_care_at`, ±2 h
    Dublettenschutz, keine Zukunft), Einträge löschen, Pflanze lesen, ändern, anlegen, löschen (nur mit
    Bestätigungsknopf), Wissen (`search_plant_knowledge`, 70 Artikel in `supabase/knowledge/`), Art,
-   Foto bestimmen und speichern, Vertretung, Gastzugang, App-Bereiche öffnen, Kontingent. Werkzeuge
-   laufen mit dem JWT der Person (RLS). Verlauf in `assistant_messages`. Agent-Eval 40/40.
+   Foto bestimmen und speichern, Vertretung, Gastzugang, Haushalt, App-Bereiche öffnen, Kontingent;
+   `pflanze_aendern` stellt auch Rhythmus (Gießen, Düngen, Umtopfen) und nächste Termine um. Auf der
+   Pflanzenseite bekommt der Agent den ganzen Pflegeplan samt letzten Einträgen in den Kontext. Werkzeuge
+   laufen mit dem JWT der Person (RLS). Verlauf in `assistant_messages` (bis 25.12.2026 scheiterte das
+   Speichern still an einem Pflichtfeld, behoben). Gesprächszustand im Client in `lib/chatStore.js`:
+   Verlauf, Entwurf, Foto und laufende Antwort überstehen Reiter- und Seitenwechsel; die Antwort läuft
+   serverseitig auch ohne Client zu Ende. Agent-Eval 40/40 (20.12.).
 15. **KI-Guthaben:** Profil › „KI-Guthaben“, `CreditsSheet.jsx` öffnet sich auch bei 429. Plugin
    `PlanumStorePlugin.swift` (registriert in `MainViewController.swift`), Client `lib/store.js`.
    Erst Gutschrift auf dem Server, dann `finish()`; offene Käufe holt `StoreSync` beim Start nach.
