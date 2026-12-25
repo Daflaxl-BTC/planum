@@ -1,6 +1,6 @@
-# App-Store-Einreichung PlanumPlants 1.0 (Build 11)
+# App-Store-Einreichung PlanumPlants 1.0 (Build 13)
 
-Stand 23.12.2026. Texte zum Einfügen in App Store Connect, In-App-Käufe, Antworten für die
+Stand 25.12.2026. Texte zum Einfügen in App Store Connect, In-App-Käufe, Antworten für die
 Datenschutzangaben und die Notiz für App Review. Bundle-ID `de.planumplants.app`, Apple-ID 6790192019,
 nur iPhone, Hochformat, iOS 15 oder neuer.
 
@@ -9,17 +9,18 @@ nur iPhone, Hochformat, iOS 15 oder neuer.
 In App Store Connect am 23.12.2026 eingetragen: Name, Untertitel, Kategorien, Altersfreigabe (4+),
 Preis kostenlos, Verfügbarkeit Deutschland, Österreich, Schweiz (kein Mac, keine Vision Pro),
 Datenschutz-URL und Datenschutzangaben (Entwurf), Werbetext, Beschreibung, Schlüsselwörter,
-Support- und Marketing-URL, Copyright, sechs Bildschirmfotos 1206 × 2622, Build 11, Prüfnotiz,
-manuelle Veröffentlichung.
+Support- und Marketing-URL, Copyright, sechs Bildschirmfotos 1206 × 2622, Prüfnotiz, manuelle Veröffentlichung.
+Am 25.12.2026 Build 13 statt Build 11 an Version 1.0 gehängt (Stand main cf8ab78: Pflegerhythmus,
+Assistent-Verlauf, serverseitige KI-Einwilligung, Fotolöschung, Nutzungsbedingungen).
 
 | Nr. | Punkt | Zuständig | Status |
 |---|---|---|---|
 | 1 | Anthropic-Guthaben und Auto-Reload | Felix | erledigt 20.12. |
-| 2 | Vertrag „Gebührenpflichtige Apps“ aktiv: Steuerformular W-8BEN ausfüllen, Bankdaten bestätigt; Vertragsadresse prüfen (steht auf Scharnhorststr. 46) | Felix | offen, Blocker für Testkauf und Prüfung der Käufe |
+| 2 | Vertrag „Gebührenpflichtige Apps“ aktiv (Stand 25.12.: „Benutzerinfos ausstehend“, Bankkonto „In Bearbeitung“): Apple übernimmt die neue Adresse (Anfrage 25.12., Erinnerung 01.01.2027), danach W-8BEN ausfüllen und unterschreiben | Felix | offen, Blocker für Testkauf und Prüfung der Käufe |
 | 3 | Eigener Mailversand (SMTP) für Supabase Auth: Scaleway Transactional Email, Projekt planumplants, Absender PlanumPlants <noreply@planumplants.de>, Grenze 100 Mails pro Stunde | Claude mit Felix | erledigt 23.12., Testmail mit DKIM, SPF und DMARC „pass“ im Posteingang |
-| 4 | Datenschutzangaben veröffentlichen (App-Datenschutz › Veröffentlichen, Zusicherung durch Felix) | Felix | offen |
-| 5 | Prüfinformationen: Demo-Konto (Benutzername, Passwort) und Kontakt (Name, Telefon, E-Mail) | Felix | offen |
-| 6 | Testlauf Build 11 in TestFlight: Kauf 100 Punkte (Punkte im Profil), Assistent, Gieß-Tap mit echtem Sticker, Kontolöschung mit Code-Mail | Felix | offen |
+| 4 | Datenschutzangaben veröffentlichen (App-Datenschutz › Veröffentlichen, Zusicherung durch Felix) | Felix | erledigt |
+| 5 | Prüfinformationen: Kontakt und Demo-Benutzername eingetragen; Passwort des Demo-Kontos fehlt (Version 1.0 › Informationen zur App-Prüfung › Passwort, dann Sichern) | Felix | offen |
+| 6 | Testlauf Build 13 in TestFlight (KI-Einwilligung einmal neu bestätigen): Kauf 100 Punkte (Punkte im Profil), Assistent, Gieß-Tap mit echtem Sticker, Kontolöschung mit Code-Mail | Felix | offen |
 | 7 | Einreichen: auf jeder der drei In-App-Kauf-Seiten „Zur Prüfung hinzufügen“, dann Version 1.0 „Zur Prüfung hinzufügen“ und im Prüfentwurf „Zur Prüfung einreichen“ | Felix | offen |
 | 8 | Nebentätigkeit: Umsätze aus Apple-Abrechnungen zählen zur 10.000-€-Grenze | Felix | Prüfpunkt |
 
