@@ -8,7 +8,7 @@ import { AiRefusal, checkImage, claude, MODEL_SONNET, todayBerlin, type Usage } 
 import { corsHeaders, isUuid, json, preflight, readJson, requireUser } from "../_shared/http.ts";
 import { AGENT_SYSTEM, agentContext } from "../_shared/agent/prompt.ts";
 import {
-  ACTION_DONE, type AgentCtx, type AgentEvent, type CareAction, deletePlant, type PlantLite, runTool, toolLabel, TOOLS,
+  ACTION_DONE, type AgentCtx, type AgentEvent, type CareAction, deletePlant, type PlantLite, plantDetail, runTool, toolLabel, TOOLS,
 } from "../_shared/agent/tools.ts";
 
 const MAX_MESSAGE = 2000;
@@ -59,12 +59,19 @@ Deno.serve(async (req) => {
       ? auth.admin.from("household_members").select("role").eq("household_id", householdId).eq("user_id", auth.userId).maybeSingle()
       : Promise.resolve({ data: null }),
     auth.admin.from("plants")
-      .select("id, nickname, household_id, species_id, location, slot_uuid, photo_url, next_water_due_at, detected_species_name, plant_species(common_name_de, scientific_name)")
+      .select(
+        "id, nickname, household_id, species_id, location, slot_uuid, photo_url, next_water_due_at, detected_species_name, " +
+          "light_condition, water_interval_days, last_watered_at, next_fertilize_due_at, plant_species(common_name_de, scientific_name)",
+      )
       .in("household_id", auth.householdIds.length ? auth.householdIds : ["00000000-0000-0000-0000-000000000000"])
       .is("archived_at", null).order("nickname").limit(150),
   ]);
   const rows = (plantRows ?? []) as unknown as (Omit<PlantLite, "art"> & {
     detected_species_name: string | null;
+    light_condition: string | null;
+    water_interval_days: number | null;
+    last_watered_at: string | null;
+    next_fertilize_due_at: string | null;
     plant_species: { common_name_de: string | null; scientific_name: string } | null;
   })[];
   const slotIds = rows.map((r) => r.slot_uuid).filter(Boolean) as string[];
@@ -104,9 +111,10 @@ Deno.serve(async (req) => {
     if (p.kind !== "delete_plant" || !plant) return json({ error: "Pflanze nicht mehr vorhanden." }, 404);
     const result = JSON.parse(await deletePlant(ctx, plant, p.id)) as { ok: boolean; fehler?: string };
     const text = result.ok ? `${plant.nickname} ist gelöscht.` : `Das Löschen ging nicht: ${result.fehler ?? "unbekannter Fehler"}.`;
-    await auth.admin.from("assistant_messages").insert({
-      user_id: auth.userId, household_id: householdId, role: "assistant", content: text, events: ctx.events,
+    const { error: saveError } = await auth.admin.from("assistant_messages").insert({
+      user_id: auth.userId, household_id: householdId, role: "assistant", content: text, events: ctx.events, has_image: false,
     });
+    if (saveError) console.error("assistant_messages", saveError.message);
     return json({ text, events: ctx.events, changed: ctx.changed });
   }
 
@@ -159,17 +167,28 @@ Deno.serve(async (req) => {
   while (history.length && history[0].role !== "user") history.shift();
   if (history.length && history[history.length - 1].role === "user") history.pop();
 
+  const short = (iso: string | null) =>
+    iso ? new Date(iso).toLocaleDateString("de-DE", { timeZone: "Europe/Berlin", day: "numeric", month: "short" }) : null;
+  const extra = new Map(rows.map((r) => [r.id, r]));
+  const detail = currentPlant ? await plantDetail(ctx, currentPlant.id, 10).catch(() => null) : null;
+
   const contextText = agentContext({
     today: todayBerlin(askedAt),
     nowIso: askedAt.toISOString(),
-    plants: [...plants.values()].map((p) => ({
-      id: p.id, name: p.nickname, art: p.art, standort: p.location,
-      sticker: p.slot_uuid ? (kinds.get(p.slot_uuid) === "eigen" ? "eigener" : "PlanumPlants") : "keiner",
-      giessen_faellig: p.next_water_due_at
-        ? new Date(p.next_water_due_at).toLocaleDateString("de-DE", { timeZone: "Europe/Berlin", day: "numeric", month: "short" })
-        : null,
-    })),
+    plants: [...plants.values()].map((p) => {
+      const r = extra.get(p.id);
+      return {
+        id: p.id, name: p.nickname, art: p.art, standort: p.location,
+        licht: r?.light_condition ?? null,
+        sticker: p.slot_uuid ? (kinds.get(p.slot_uuid) === "eigen" ? "eigener" : "PlanumPlants") : "keiner",
+        rhythmus: r?.water_interval_days ? `fest alle ${r.water_interval_days} Tage` : "automatisch",
+        zuletzt_gegossen: short(r?.last_watered_at ?? null),
+        giessen_faellig: short(p.next_water_due_at),
+        duengen_faellig: short(r?.next_fertilize_due_at ?? null),
+      };
+    }),
     currentPlant: currentPlant ? `${currentPlant.nickname} (id ${currentPlant.id})` : null,
+    currentPlantDetail: detail,
     isOwnerOrAdmin: isAdmin,
     hasImage: !!image,
   });
@@ -180,11 +199,20 @@ Deno.serve(async (req) => {
   const messages: Msg[] = [...history, { role: "user", content: userContent }];
 
   const enc = new TextEncoder();
-  const send = (c: ReadableStreamDefaultController<Uint8Array>, ev: Record<string, unknown>) =>
-    c.enqueue(enc.encode(`data: ${JSON.stringify(ev)}\n\n`));
+  // Wechselt die Person den Reiter oder schließt die App, bricht die Verbindung ab. Die Antwort läuft
+  // trotzdem zu Ende und landet im Verlauf; Senden an einen geschlossenen Strom wird still übergangen.
+  let clientGone = false;
+  const send = (c: ReadableStreamDefaultController<Uint8Array>, ev: Record<string, unknown>) => {
+    if (clientGone) return;
+    try {
+      c.enqueue(enc.encode(`data: ${JSON.stringify(ev)}\n\n`));
+    } catch {
+      clientGone = true;
+    }
+  };
 
-  const stream = new ReadableStream<Uint8Array>({
-    async start(c) {
+  const run = async (c: ReadableStreamDefaultController<Uint8Array>) => {
+    {
       let answer = "";
       let usage: Usage = { input_tokens: 0, output_tokens: 0, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 };
       ctx.onIdentifyUsage = (u) => { usage = addUsage(usage, u as Usage); };
@@ -247,16 +275,20 @@ Deno.serve(async (req) => {
         for (const extra of reservations.slice(1)) {
           await finish(auth.admin, extra, MODEL_SONNET, { input_tokens: 0, output_tokens: 0 });
         }
-        await auth.admin.from("assistant_messages").insert([
+        // Beide Zeilen mit allen Spalten: Bei einer Sammeleinfügung setzt PostgREST fehlende Felder auf
+        // null statt auf ihren Standardwert, und events/has_image sind not null. Bis 25.12.2026 scheiterte
+        // daran jedes Speichern, der Verlauf blieb leer.
+        const { error: saveError } = await auth.admin.from("assistant_messages").insert([
           {
             user_id: auth.userId, household_id: householdId, plant_id: currentPlant?.id ?? null, role: "user",
-            content: message.slice(0, 8000), has_image: !!image, created_at: askedAt.toISOString(),
+            content: message.slice(0, 8000), events: [], has_image: !!image, created_at: askedAt.toISOString(),
           },
           {
             user_id: auth.userId, household_id: householdId, plant_id: currentPlant?.id ?? null, role: "assistant",
-            content: answer.slice(0, 8000), events: ctx.events, created_at: new Date().toISOString(),
+            content: answer.slice(0, 8000), events: ctx.events, has_image: false, created_at: new Date().toISOString(),
           },
         ]);
+        if (saveError) console.error("assistant_messages", saveError.message);
         send(c, { type: "done", quota: quotaInfo(reservations[0]), changed: ctx.changed });
       } catch (e) {
         if (ctx.events.length > sentEvents) send(c, { type: "events", events: ctx.events.slice(sentEvents) });
@@ -270,8 +302,19 @@ Deno.serve(async (req) => {
           send(c, { type: "error", code: "failed", message: "Der Assistent ist gerade nicht erreichbar.", changed: ctx.changed });
         }
       } finally {
-        c.close();
+        try { c.close(); } catch { /* Client schon weg */ }
       }
+    }
+  };
+
+  const stream = new ReadableStream<Uint8Array>({
+    cancel() {
+      clientGone = true;
+    },
+    start(c) {
+      const work = run(c);
+      (globalThis as { EdgeRuntime?: { waitUntil(p: Promise<unknown>): void } }).EdgeRuntime?.waitUntil(work);
+      return work;
     },
   });
 

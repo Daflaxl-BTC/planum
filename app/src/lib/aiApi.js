@@ -196,36 +196,6 @@ export async function resizeImage(file, maxSide = 2048, quality = 0.85) {
   throw new AiError('Dein Browser gibt das Foto nicht frei. Ist der Blockierungsmodus aktiv, nimm ihn für PlanumPlants aus oder wähle ein kleineres Foto.', { code: 'decode' })
 }
 
-// Streaming-Chat. onDelta(text) je Textstück; liefert { quota, truncated }.
-export async function streamChat(plantId, message, onDelta, signal) {
-  const res = await fetch(`${FN_BASE}/plant-chat`, {
-    method: 'POST', headers: await authHeaders(), signal,
-    body: JSON.stringify({ plant_id: plantId, message }),
-  })
-  if (!res.ok || !res.body) throw friendly(res.status, await res.json().catch(() => ({})))
-
-  const reader = res.body.getReader()
-  const dec = new TextDecoder()
-  let buf = ''
-  let result = null
-  for (;;) {
-    const { done, value } = await reader.read()
-    if (done) break
-    buf += dec.decode(value, { stream: true })
-    let i
-    while ((i = buf.indexOf('\n\n')) >= 0) {
-      const line = buf.slice(0, i).trim()
-      buf = buf.slice(i + 2)
-      if (!line.startsWith('data:')) continue
-      const ev = JSON.parse(line.slice(5))
-      if (ev.type === 'delta') onDelta(ev.text)
-      else if (ev.type === 'done') result = ev
-      else if (ev.type === 'error') throw new AiError(ev.message, { code: ev.code })
-    }
-  }
-  return result ?? {}
-}
-
 export const diagnosePlant = async (plantId, file, note) =>
   call('plant-diagnose', { plant_id: plantId, image_base64: await resizeImage(file), note: note || undefined })
 
