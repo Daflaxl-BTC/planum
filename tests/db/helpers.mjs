@@ -1,16 +1,18 @@
 // Gemeinsame Helfer für die Integrationstests gegen eine lokale Supabase (supabase start).
-// Adresse und Schlüssel kommen aus der Umgebung (CI: `supabase status -o env`), sonst gelten die
-// festen Standardwerte des lokalen Stacks. Gegen die Produktion laufen diese Tests nie.
+// Gegen die Produktion laufen diese Tests nie: nur lokale Adressen sind erlaubt.
 import { createClient } from '@supabase/supabase-js'
 import { randomUUID } from 'node:crypto'
 
-export const URL = process.env.SUPABASE_URL ?? process.env.API_URL ?? 'http://127.0.0.1:55421'
-export const ANON = process.env.SUPABASE_ANON_KEY ?? process.env.ANON_KEY ??
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0'
-export const SERVICE = process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SERVICE_ROLE_KEY ??
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImV4cCI6MTk4MzgxMjk5Nn0.EGIM96RAZx35lJzdJsyH-qQwv8Hdp7fsn3W0YpN81IU'
-
-export const DB_URL = process.env.DB_URL ?? 'postgresql://postgres:postgres@127.0.0.1:55422/postgres'
+// Adresse und Schlüssel des lokalen Stacks kommen immer aus der Umgebung, nie aus dem Code:
+//   eval "$(supabase status -o env)"   (setzt API_URL, ANON_KEY, SERVICE_ROLE_KEY, DB_URL)
+function env(...names) {
+  for (const n of names) if (process.env[n]) return process.env[n]
+  throw new Error(`Umgebungsvariable fehlt: ${names.join(' oder ')}. Vorher: eval "$(supabase status -o env)"`)
+}
+export const URL = env('SUPABASE_URL', 'API_URL')
+export const ANON = env('SUPABASE_ANON_KEY', 'ANON_KEY')
+export const SERVICE = env('SUPABASE_SERVICE_ROLE_KEY', 'SERVICE_ROLE_KEY')
+export const DB_URL = env('DB_URL')
 
 if (!/^http:\/\/(127\.0\.0\.1|localhost|kong|host\.docker\.internal)/.test(URL)) {
   throw new Error(`Integrationstests laufen nur gegen eine lokale Supabase, nicht gegen ${URL}`)

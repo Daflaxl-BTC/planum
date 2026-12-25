@@ -16,7 +16,8 @@ cd planum/tests && npm ci && npx playwright install chromium
 npm run test:e2e
 ```
 
-Für `db/` und `functions/` vorher die lokale Supabase starten und die Functions mit Deno bereitstellen,
+Für `db/` und `functions/` vorher die lokale Supabase starten, ihre Zugangsdaten mit
+`eval "$(supabase status -o env)"` in die Umgebung holen und die Functions mit Deno bereitstellen,
 genau wie im Workflow beschrieben (Schritte „Lokale Supabase starten“ und „Edge Functions und KI-Nachbau
 starten“). Die Bildschirmfotos des Rundgangs liegen danach in `tests/screens/`.
 
